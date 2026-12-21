@@ -1,0 +1,36 @@
+import type { MetadataRoute } from "next";
+import { brand } from "@/lib/brand";
+import { allTags, categories, games } from "@/lib/games";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = brand.siteUrl;
+  const now = new Date();
+  return [
+    { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
+    { url: `${base}/games`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    ...categories.map((c) => ({
+      url: `${base}/games/${c.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.8
+    })),
+    ...games.map((g) => ({
+      url: `${base}/game/${g.slug}`,
+      lastModified: new Date(g.publishedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.9
+    })),
+    ...allTags().map((tag) => ({
+      url: `${base}/tag/${tag}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.6
+    })),
+    ...["about", "contact", "privacy", "terms", "cookies", "dmca"].map((slug) => ({
+      url: `${base}/${slug}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.4
+    }))
+  ];
+}

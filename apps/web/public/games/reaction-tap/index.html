@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Reaction Tap - KhelDuniya</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: system-ui, sans-serif; }
+  body { background:#061633; color:#fff; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; }
+  h1 { font-size:24px; } h1 span { color:#fbbf24; }
+  #hud { display:flex; gap:20px; font-weight:700; } #hud b { color:#fbbf24; }
+  #zone { width:min(92vw,520px); height:min(58vh,420px); border:0; border-radius:22px; cursor:pointer; color:#fff;
+          background:linear-gradient(145deg,#6d28d9,#06b6d4); box-shadow:0 16px 44px rgba(0,0,0,.45);
+          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:24px; text-align:center;
+          transition: background .12s; touch-action:manipulation; }
+  #zone.waiting { background:linear-gradient(145deg,#b91c1c,#ef4444); }
+  #zone.go { background:linear-gradient(145deg,#16a34a,#7ed321); }
+  #zone .big { font-size:34px; font-weight:900; }
+  #zone .small { font-size:15px; font-weight:600; opacity:.92; }
+  p { color:#a8b8d8; font-size:13px; text-align:center; }
+</style>
+</head>
+<body>
+<h1>Reaction <span>Tap</span></h1>
+<div id="hud"><span>Last <b id="last">-</b></span><span>Best <b id="best">-</b></span><span>Tries <b id="tries">0</b></span></div>
+<button id="zone" aria-live="polite">
+  <span class="big" id="zoneTitle">Tap to start</span>
+  <span class="small" id="zoneSub">Wait for green, then tap as fast as you can.</span>
+</button>
+<p>Under 250ms is sharp. Under 200ms is pro level. Do not tap early.</p>
+<script>
+(function () {
+  var zone = document.getElementById('zone');
+  var title = document.getElementById('zoneTitle');
+  var sub = document.getElementById('zoneSub');
+  var lastEl = document.getElementById('last');
+  var bestEl = document.getElementById('best');
+  var triesEl = document.getElementById('tries');
+  var state = 'idle'; // idle | waiting | go | done
+  var timer = null, goAt = 0, tries = 0;
+  var best = Number(localStorage.getItem('kd_reaction_best') || 0);
+  if (best) bestEl.textContent = best + 'ms';
+
+  function setZone(cls, t, s) {
+    zone.className = cls;
+    title.textContent = t;
+    sub.textContent = s;
+  }
+  function verdict(ms) {
+    if (ms < 180) return 'Lightning fast. Pro level.';
+    if (ms < 230) return 'Very sharp.';
+    if (ms < 300) return 'Good reaction.';
+    if (ms < 400) return 'Warm up and try again.';
+    return 'Sleepy fingers. One more try.';
+  }
+  zone.addEventListener('pointerdown', function () {
+    if (state === 'idle' || state === 'done') {
+      state = 'waiting';
+      setZone('waiting', 'Wait for green...', 'Do not tap yet.');
+      timer = setTimeout(function () {
+        state = 'go';
+        goAt = performance.now();
+        setZone('go', 'TAP!', 'Now now now.');
+      }, 1200 + Math.random() * 2800);
+    } else if (state === 'waiting') {
+      clearTimeout(timer);
+      state = 'done';
+      setZone('', 'Too early!', 'Tap to try again.');
+    } else if (state === 'go') {
+      var ms = Math.round(performance.now() - goAt);
+      tries++; triesEl.textContent = tries;
+      lastEl.textContent = ms + 'ms';
+      if (!best || ms < best) {
+        best = ms;
+        localStorage.setItem('kd_reaction_best', String(best));
+        bestEl.textContent = best + 'ms';
+      }
+      state = 'done';
+      setZone('', ms + 'ms', verdict(ms) + ' Tap to go again.');
+    }
+  });
+})();
+</script>
+</body>
+</html>

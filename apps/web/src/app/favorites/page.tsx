@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import LibraryClient from "@/components/LibraryClient";
+
+export const metadata: Metadata = {
+  title: "Your Favorite Games",
+  description: "Your favorite free games on KhelDuniya, saved on this device.",
+  robots: { index: false, follow: true }
+};
+
+export default function FavoritesPage() {
+  return (
+    <div className="py-6">
+      <h1 className="font-heading text-3xl font-black text-white">Your favorites</h1>
+      <p className="mt-2 text-sm text-muted">Saved on this device. Accounts with cloud favorites are coming in a later milestone.</p>
+      <LibraryClient mode="favorites" />
+    </div>
+  );
+}

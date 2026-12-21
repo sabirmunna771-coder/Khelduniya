@@ -1,0 +1,23 @@
+export default function LegalPage({
+  title,
+  intro,
+  sections
+}: {
+  title: string;
+  intro: string;
+  sections: { heading: string; body: string }[];
+}) {
+  return (
+    <article className="mx-auto max-w-3xl py-8">
+      <h1 className="font-heading text-3xl font-black text-white">{title}</h1>
+      <p className="mt-3 text-sm leading-relaxed text-muted">{intro}</p>
+      {sections.map((s) => (
+        <section key={s.heading} className="mt-7">
+          <h2 className="font-heading text-lg font-extrabold text-white">{s.heading}</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.body}</p>
+        </section>
+      ))}
+      <p className="mt-10 text-xs text-muted">Last updated: 21 December 2026.</p>
+    </article>
+  );
+}

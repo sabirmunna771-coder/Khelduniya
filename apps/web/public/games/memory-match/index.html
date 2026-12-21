@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Match - KhelDuniya</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: system-ui, sans-serif; }
+  body { background: linear-gradient(160deg,#1b1040,#061633); color:#fff; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; }
+  h1 { font-size:24px; } h1 span { color:#22c3ee; }
+  #hud { display:flex; gap:20px; font-weight:700; } #hud b { color:#fbbf24; }
+  #board { display:grid; grid-template-columns:repeat(4, min(19vw,84px)); gap:10px; }
+  .card { aspect-ratio: 3/4; border:0; border-radius:14px; cursor:pointer; font-size:34px; font-weight:900; color:#fff;
+          background: linear-gradient(145deg,#6d28d9,#06b6d4); box-shadow:0 8px 22px rgba(0,0,0,.4); transition:transform .18s, background .18s; }
+  .card:hover { transform: translateY(-2px); }
+  .card.open { background:#0b2149; outline:2px solid rgba(255,255,255,.35); cursor:default; }
+  .card.matched { background: linear-gradient(145deg,#16a34a,#7ed321); cursor:default; }
+  #msg { min-height:24px; font-weight:800; color:#fbbf24; text-align:center; }
+  button.action { background:linear-gradient(90deg,#6d28d9,#06b6d4); color:#fff; border:0; border-radius:999px; padding:10px 26px; font-size:16px; font-weight:800; cursor:pointer; }
+  p { color:#a8b8d8; font-size:13px; }
+</style>
+</head>
+<body>
+<h1>Memory <span>Match</span></h1>
+<div id="hud"><span>Moves <b id="moves">0</b></span><span>Pairs <b id="pairs">0/8</b></span><span>Best <b id="best">-</b></span></div>
+<div id="board" role="grid" aria-label="Memory cards"></div>
+<div id="msg" aria-live="polite"></div>
+<button class="action" id="restart">Shuffle and Restart</button>
+<p>Flip two cards. Match all 8 pairs in as few moves as you can.</p>
+<script>
+(function () {
+  var SYMBOLS = [
+    { ch: '\u2605', color: '#fbbf24' }, { ch: '\u2665', color: '#fb7185' },
+    { ch: '\u25CF', color: '#22c3ee' }, { ch: '\u25B2', color: '#7ed321' },
+    { ch: '\u25A0', color: '#f97316' }, { ch: '\u2726', color: '#e879f9' },
+    { ch: '\u2666', color: '#38bdf8' }, { ch: '\u273F', color: '#fda4af' }
+  ];
+  var board = document.getElementById('board');
+  var movesEl = document.getElementById('moves');
+  var pairsEl = document.getElementById('pairs');
+  var bestEl = document.getElementById('best');
+  var msg = document.getElementById('msg');
+  var first = null, lock = false, moves = 0, matched = 0;
+  var best = Number(localStorage.getItem('kd_memory_best') || 0);
+  if (best) bestEl.textContent = best;
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function starsFor(m) { return m <= 12 ? 3 : m <= 18 ? 2 : 1; }
+  function start() {
+    first = null; lock = false; moves = 0; matched = 0;
+    movesEl.textContent = '0'; pairsEl.textContent = '0/8'; msg.textContent = '';
+    board.innerHTML = '';
+    var deck = shuffle(SYMBOLS.concat(SYMBOLS).slice());
+    deck.forEach(function (sym, idx) {
+      var btn = document.createElement('button');
+      btn.className = 'card';
+      btn.textContent = '?';
+      btn.setAttribute('aria-label', 'Card ' + (idx + 1));
+      btn.addEventListener('click', function () { flip(btn, sym); });
+      board.appendChild(btn);
+    });
+  }
+  function flip(btn, sym) {
+    if (lock || btn.classList.contains('open') || btn.classList.contains('matched')) return;
+    btn.classList.add('open');
+    btn.textContent = sym.ch;
+    btn.style.color = sym.color;
+    if (!first) { first = { btn: btn, sym: sym }; return; }
+    moves++; movesEl.textContent = moves;
+    if (first.sym.ch === sym.ch) {
+      first.btn.classList.add('matched'); btn.classList.add('matched');
+      first = null; matched++;
+      pairsEl.textContent = matched + '/8';
+      if (matched === 8) {
+        var stars = starsFor(moves);
+        msg.textContent = 'You win in ' + moves + ' moves - ' + stars + ' star' + (stars > 1 ? 's' : '') + '!';
+        if (!best || moves < best) {
+          best = moves;
+          localStorage.setItem('kd_memory_best', String(best));
+          bestEl.textContent = best;
+        }
+      }
+    } else {
+      lock = true;
+      var a = first.btn; first = null;
+      setTimeout(function () {
+        [a, btn].forEach(function (b) {
+          b.classList.remove('open'); b.textContent = '?'; b.style.color = '#fff';
+        });
+        lock = false;
+      }, 750);
+    }
+  }
+  document.getElementById('restart').addEventListener('click', start);
+  start();
+})();
+</script>
+</body>
+</html>

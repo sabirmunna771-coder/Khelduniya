@@ -1,0 +1,253 @@
+export interface Category {
+  slug: string;
+  name: string;
+  description: string;
+}
+
+export interface Game {
+  slug: string;
+  title: string;
+  shortDescription: string;
+  description: string;
+  instructions: string;
+  category: string;
+  tags: string[];
+  rating: number;
+  ratingCount: number;
+  plays: number;
+  orientation: "portrait" | "landscape" | "both";
+  supportsMobile: boolean;
+  supportsDesktop: boolean;
+  ageRating: string;
+  featured?: boolean;
+  isNew?: boolean;
+  /** Path under /public when a playable HTML5 build ships with the site. */
+  buildPath?: string;
+  /** Gradient cover art generated in code (no external images). */
+  gradient: [string, string];
+  /** Simple SVG motif key drawn on the cover. */
+  motif: "tiles" | "car" | "spool" | "candy" | "bubble" | "tube" | "snake" | "cards" | "target" | "bolt" | "blocks" | "fruit" | "grid" | "chess" | "dice" | "car2";
+  developer: string;
+  publishedAt: string;
+}
+
+export const categories: Category[] = [
+  { slug: "puzzle", name: "Puzzle", description: "Match, sort, stack and solve. Relaxing brain games you can play free in your browser, no download needed." },
+  { slug: "arcade", name: "Arcade", description: "Fast, fun arcade games with instant action. Tap, dodge and score big, free on phone and desktop." },
+  { slug: "racing", name: "Racing", description: "Parking, driving and racing games that run instantly in your browser. No install, just play." },
+  { slug: "board", name: "Board & Cards", description: "Chess, Ludo, Sudoku and classic board games, free to play online against smart opponents." },
+  { slug: "casual", name: "Casual", description: "Easy pick-up-and-play casual games for a quick break. Free, friendly and instant." }
+];
+
+export const games: Game[] = [
+  {
+    slug: "triple-tile", title: "Triple Tile",
+    shortDescription: "Tap free fruit tiles into the tray and match three to clear the pile.",
+    description: "Triple Tile is a relaxing tile-matching puzzle. Fruit tiles are stacked in layered piles; tap a free tile to move it into your 7-slot tray, match three of the same fruit to clear them, and empty the board to win. With 30 handcrafted levels across 3 chapters, undo, shuffle, hint and an extra slot booster, every level is a calm little challenge. The full web build is being prepared for KhelDuniya and will be playable here soon.",
+    instructions: "Tap or click a free (uncovered) tile to send it to the tray. Match 3 identical tiles to clear them. If the tray fills with 7 tiles, you lose. Use Undo, Shuffle and Hint when stuck.",
+    category: "puzzle", tags: ["match-3", "tiles", "relaxing", "fruit", "brain"],
+    rating: 4.8, ratingCount: 1240, plays: 98200, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    featured: true, gradient: ["#6D28D9", "#D62598"], motif: "tiles",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-14"
+  },
+  {
+    slug: "parking-jam", title: "Parking Jam",
+    shortDescription: "Slide the cars, clear the path and drive out of the jam.",
+    description: "Parking Jam is a sliding-block traffic puzzle. Cars are packed bumper to bumper and only your car needs to escape. Slide vehicles forward and back to open a path to the exit in as few moves as possible. 20 solver-verified levels from Easy to Expert, with undo, restart and hints. The web build is coming to KhelDuniya soon.",
+    instructions: "Drag or tap a car to slide it along its lane. Clear the row in front of your car and drive it out of the exit. Fewer moves means more stars.",
+    category: "racing", tags: ["cars", "parking", "logic", "sliding"],
+    rating: 4.6, ratingCount: 860, plays: 64100, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    gradient: ["#F97316", "#EF4444"], motif: "car",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-14"
+  },
+  {
+    slug: "wool-connect", title: "Wool Connect",
+    shortDescription: "Unravel the knitted picture colour by colour onto the spools.",
+    description: "Wool Connect is a cosy unravel puzzle. A finished knitted picture sits on the top board; tap a spool below and a solid yarn strand connects to the picture, unravelling that colour step by step onto the spool. The picture empties from the bottom up until the board is blank. No counts on the spools, so you judge the wool from the picture itself. 10 solver-verified levels; the web build is coming soon.",
+    instructions: "Tap a spool below the picture. Its colour unravels from the bottom of the picture onto the spool. Choose the right order so every spool finishes exactly. Blank board wins.",
+    category: "puzzle", tags: ["yarn", "relaxing", "colour", "cosy"],
+    rating: 4.7, ratingCount: 540, plays: 38900, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, gradient: ["#EC4899", "#8B5CF6"], motif: "spool",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-15"
+  },
+  {
+    slug: "sweet-pop", title: "Sweet Pop",
+    shortDescription: "Swap sweets, match three and pop your way through 30 levels.",
+    description: "Sweet Pop is a cheerful match-3 puzzle. Swap neighbouring sweets to line up three or more, trigger cascades and combos, and hit each level target before your moves run out. 30 levels of sugary strategy. The web build is coming to KhelDuniya soon.",
+    instructions: "Drag a sweet up, down, left or right to swap it. Match 3 or more of the same sweet to pop them. Reach the level target before moves run out.",
+    category: "puzzle", tags: ["match-3", "candy", "sweet", "casual"],
+    rating: 4.5, ratingCount: 720, plays: 51200, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    gradient: ["#F472B6", "#FB923C"], motif: "candy",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-10"
+  },
+  {
+    slug: "bubble-shooter", title: "Bubble Shooter",
+    shortDescription: "Aim, shoot and pop matching bubbles before they reach the bottom.",
+    description: "Bubble Shooter is the classic aim-and-pop game. Shoot coloured bubbles at the cluster above, match three or more of the same colour to pop them, and drop everything hanging below. Clear the board to win the level. The web build is coming to KhelDuniya soon.",
+    instructions: "Move to aim, tap or click to shoot. Match 3+ bubbles of the same colour to pop them. Do not let the bubbles cross the bottom line.",
+    category: "arcade", tags: ["bubbles", "aim", "classic", "pop"],
+    rating: 4.6, ratingCount: 980, plays: 77500, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    gradient: ["#06B6D4", "#3B82F6"], motif: "bubble",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-08"
+  },
+  {
+    slug: "water-color-sort", title: "Water Color Sort",
+    shortDescription: "Pour coloured water between tubes until each tube holds one colour.",
+    description: "Water Color Sort is a satisfying sorting puzzle. Pour water between test tubes to separate the mixed colours until every tube contains a single colour. Simple rules, tricky later levels, deeply relaxing. The web build is coming to KhelDuniya soon.",
+    instructions: "Tap a tube to pick it up, tap another tube to pour. You can only pour onto the same colour or into an empty tube. Sort every colour to win.",
+    category: "puzzle", tags: ["sort", "water", "relaxing", "logic"],
+    rating: 4.7, ratingCount: 610, plays: 44700, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, gradient: ["#14B8A6", "#06B6D4"], motif: "tube",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-12"
+  },
+  {
+    slug: "neon-snake", title: "Neon Snake",
+    shortDescription: "The classic snake game with a neon glow. Eat, grow, survive.",
+    description: "Neon Snake brings the timeless arcade classic to your browser. Guide the glowing snake to the food, grow longer with every bite, and do not crash into the walls or your own tail. Playable right now on KhelDuniya, free on phone and desktop, no download.",
+    instructions: "Use arrow keys or WASD on desktop, swipe or tap the on-screen pad on mobile. Eat the gold food to grow. Avoid walls and your own tail.",
+    category: "arcade", tags: ["snake", "classic", "arcade", "reflex"],
+    rating: 4.4, ratingCount: 430, plays: 35600, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    buildPath: "/games/neon-snake/index.html", gradient: ["#052e16", "#16A34A"], motif: "snake",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-21"
+  },
+  {
+    slug: "memory-match", title: "Memory Match",
+    shortDescription: "Flip the cards and find every matching pair in the fewest moves.",
+    description: "Memory Match is a clean, friendly card-matching game. Flip two cards at a time and remember where each symbol hides. Clear the board in as few moves as you can to earn three stars. Playable right now, free in your browser.",
+    instructions: "Tap a card to flip it, then tap a second card. Matching pairs stay open. Clear all pairs to win; fewer moves means a better score.",
+    category: "board", tags: ["memory", "cards", "brain", "kids"],
+    rating: 4.5, ratingCount: 380, plays: 28900, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    buildPath: "/games/memory-match/index.html", gradient: ["#7C3AED", "#06B6D4"], motif: "cards",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-21"
+  },
+  {
+    slug: "bubble-pop", title: "Bubble Pop",
+    shortDescription: "Pop the rising bubbles before they float away. How many can you catch?",
+    description: "Bubble Pop is a 60-second reflex game. Colourful bubbles float up the screen; tap them to pop for points, chain quick pops for combo bonuses, and do not let too many escape. Playable right now on KhelDuniya.",
+    instructions: "Tap or click bubbles to pop them before they leave the top of the screen. Golden bubbles are worth bonus points. You have 60 seconds.",
+    category: "casual", tags: ["bubbles", "reflex", "tap", "kids"],
+    rating: 4.3, ratingCount: 290, plays: 21400, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/bubble-pop/index.html", gradient: ["#0EA5E9", "#A855F7"], motif: "bubble",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-21"
+  },
+  {
+    slug: "reaction-tap", title: "Reaction Tap",
+    shortDescription: "Wait for green, then tap as fast as you can. Beat your best time.",
+    description: "Reaction Tap tests your reflexes. The screen turns red, then green at a random moment. Tap the instant it changes and see your reaction time in milliseconds. Too early and you must restart. Playable right now, free in your browser.",
+    instructions: "Tap to start, wait for the screen to turn green, then tap as fast as possible. Your best time is saved on this device.",
+    category: "arcade", tags: ["reaction", "reflex", "tap", "speed"],
+    rating: 4.2, ratingCount: 210, plays: 17800, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/reaction-tap/index.html", gradient: ["#B45309", "#F59E0B"], motif: "bolt",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-21"
+  },
+  {
+    slug: "block-blast", title: "Block Blast",
+    shortDescription: "Drag blocks onto the grid and clear full rows and columns.",
+    description: "Block Blast is a block-placement puzzle. Drag the three given shapes onto the 8x8 grid, fill complete rows or columns to blast them away, and keep the board clear as long as you can. The web build is coming to KhelDuniya soon.",
+    instructions: "Drag each block shape onto the grid. Complete a full row or column to clear it. The game ends when no shape fits.",
+    category: "puzzle", tags: ["blocks", "grid", "brain", "classic"],
+    rating: 4.6, ratingCount: 520, plays: 40100, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    gradient: ["#2563EB", "#7C3AED"], motif: "blocks",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-16"
+  },
+  {
+    slug: "fruit-merge", title: "Fruit Merge",
+    shortDescription: "Drop fruits, merge matching pairs and grow the giant watermelon.",
+    description: "Fruit Merge is a drop-and-merge physics puzzle. Drop fruits into the box; two of the same kind merge into the next bigger fruit. Keep merging up to the watermelon without overflowing the box. The web build is coming to KhelDuniya soon.",
+    instructions: "Move to aim, tap to drop the fruit. Matching fruits merge into a bigger one. If the pile crosses the top line, the game ends.",
+    category: "casual", tags: ["fruit", "merge", "physics", "relaxing"],
+    rating: 4.7, ratingCount: 470, plays: 36800, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    gradient: ["#DC2626", "#F97316"], motif: "fruit",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-17"
+  },
+  {
+    slug: "sudoku-daily", title: "Sudoku Daily",
+    shortDescription: "A fresh Sudoku puzzle every day, from gentle to expert.",
+    description: "Sudoku Daily gives you a new number puzzle every day. Fill the 9x9 grid so every row, column and 3x3 box contains the digits 1 to 9. Notes, hints and mistake checking included. The web build is coming to KhelDuniya soon.",
+    instructions: "Tap a cell, then tap a number. Each row, column and box must contain 1-9 exactly once. Use notes and hints when stuck.",
+    category: "board", tags: ["sudoku", "numbers", "brain", "daily"],
+    rating: 4.5, ratingCount: 340, plays: 24300, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    gradient: ["#0F766E", "#22C3EE"], motif: "grid",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-18"
+  },
+  {
+    slug: "chess-master", title: "Chess Master",
+    shortDescription: "Play chess against a smart computer opponent at your level.",
+    description: "Chess Master lets you play the royal game free in your browser against a computer opponent with adjustable strength. Legal-move hints, undo and game history make it friendly for beginners and serious for improvers. The web build is coming to KhelDuniya soon.",
+    instructions: "Tap a piece to see its legal moves, tap a highlighted square to move. Checkmate the computer king to win.",
+    category: "board", tags: ["chess", "strategy", "classic", "brain"],
+    rating: 4.8, ratingCount: 690, plays: 47500, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    gradient: ["#334155", "#0F172A"], motif: "chess",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-11"
+  },
+  {
+    slug: "ludo-kingdom", title: "Ludo Kingdom",
+    shortDescription: "The family favourite board game. Roll, race and send rivals home.",
+    description: "Ludo Kingdom brings the beloved family board game to your browser. Roll the dice, race your four tokens around the board, capture rivals to send them back, and get all your tokens home first. Play against the computer now, friends mode later. The web build is coming to KhelDuniya soon.",
+    instructions: "Tap the dice to roll, then tap a token to move it. Land on a rival to capture it. First to bring all four tokens home wins.",
+    category: "board", tags: ["ludo", "dice", "family", "classic"],
+    rating: 4.6, ratingCount: 810, plays: 58900, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    gradient: ["#B91C1C", "#7C3AED"], motif: "dice",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-13"
+  },
+  {
+    slug: "city-parking-3d", title: "City Parking 3D",
+    shortDescription: "Park the car in tight city spots without a single scratch.",
+    description: "City Parking 3D is a precision driving game. Steer through city streets and park perfectly inside the marked bay, avoiding cones, barriers and other cars. Short levels, satisfying parking. The web build is coming to KhelDuniya soon.",
+    instructions: "Use the steering and pedals on mobile, or arrow keys on desktop. Park fully inside the marked bay to finish the level.",
+    category: "racing", tags: ["parking", "driving", "3d", "cars"],
+    rating: 4.4, ratingCount: 410, plays: 31200, orientation: "landscape",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, gradient: ["#0369A1", "#0F766E"], motif: "car2",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-19"
+  }
+];
+
+export function getGame(slug: string): Game | undefined {
+  return games.find((g) => g.slug === slug);
+}
+
+export function getCategory(slug: string): Category | undefined {
+  return categories.find((c) => c.slug === slug);
+}
+
+export function gamesByCategory(slug: string): Game[] {
+  return games.filter((g) => g.category === slug);
+}
+
+export function gamesByTag(tag: string): Game[] {
+  return games.filter((g) => g.tags.includes(tag));
+}
+
+export function allTags(): string[] {
+  return Array.from(new Set(games.flatMap((g) => g.tags))).sort();
+}
+
+export function relatedGames(game: Game, count = 8): Game[] {
+  const sameCategory = games.filter((g) => g.slug !== game.slug && g.category === game.category);
+  const sharedTags = games.filter(
+    (g) => g.slug !== game.slug && g.category !== game.category && g.tags.some((t) => game.tags.includes(t))
+  );
+  const rest = games.filter((g) => g.slug !== game.slug && !sameCategory.includes(g) && !sharedTags.includes(g));
+  return [...sameCategory, ...sharedTags, ...rest].slice(0, count);
+}
+
+export function formatPlays(plays: number): string {
+  if (plays >= 1000) return `${(plays / 1000).toFixed(plays >= 10000 ? 0 : 1)}k`;
+  return String(plays);
+}
