@@ -42,6 +42,10 @@ export default function Footer() {
         <nav aria-label="Company">
           <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-white">Company</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted">
+            <li><Link href="/developer" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Developer portal</Link></li>
+            <li><Link href="/developer/submit" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Submit your game</Link></li>
+            <li><Link href="/login" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Sign in</Link></li>
+            <li><Link href="/register" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Create account</Link></li>
             <li><Link href="/about" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">About us</Link></li>
             <li><Link href="/contact" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Contact</Link></li>
             <li><Link href="/privacy" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Privacy policy</Link></li>

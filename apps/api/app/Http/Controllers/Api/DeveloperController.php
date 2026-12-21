@@ -3,23 +3,56 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreDeveloperProfileRequest;
+use App\Http\Resources\DeveloperResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Developer portal endpoints (Phase 2).
- * Milestone 1 returns honest placeholder responses so the frontend and
- * documentation agree on the contract before the portal is built.
+ * Developer profile + reporting (Milestone 2).
+ * Game submissions themselves live in GameSubmissionController.
  */
 class DeveloperController extends Controller
 {
-    /** POST /api/v1/developer/games - ZIP upload pipeline lands in Phase 2. */
-    public function storeGame(Request $request): JsonResponse
+    /** GET /api/v1/developer/profile */
+    public function profile(Request $request): JsonResponse
     {
+        $developer = $request->user()?->developer;
+        if (! $developer) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'No developer profile yet. Create one to start publishing.',
+            ], 404);
+        }
+
         return response()->json([
-            'ok' => false,
-            'message' => 'Developer game submission opens in Phase 2. Email hello@khelduniya.gg to publish meanwhile.',
-        ], 501);
+            'data' => new DeveloperResource($developer->loadCount('games')),
+        ]);
+    }
+
+    /** POST /api/v1/developer/profile - create or update the profile. */
+    public function storeProfile(StoreDeveloperProfileRequest $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $developer = $user->developer()->updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'studio_name' => $request->string('studio_name'),
+                'website' => $request->input('website'),
+                'bio' => $request->input('bio'),
+                'country' => $request->input('country') ? strtoupper($request->string('country')) : null,
+                'status' => $user->developer?->status ?? 'active',
+            ]
+        );
+
+        if ($user->role === 'player') {
+            $user->forceFill(['role' => 'developer'])->save();
+        }
+
+        return response()->json([
+            'data' => new DeveloperResource($developer->loadCount('games')),
+        ], $developer->wasRecentlyCreated ? 201 : 200);
     }
 
     /** GET /api/v1/developer/analytics */
@@ -32,8 +65,10 @@ class DeveloperController extends Controller
 
         return response()->json([
             'data' => $developer->games()
-                ->withSum('reports', 'id')
-                ->get(['id', 'title', 'slug', 'status', 'plays_count', 'rating_avg']),
+                ->orderByDesc('plays_count')
+                ->get(['id', 'title', 'slug', 'status', 'plays_count', 'rating_avg', 'rating_count']),
+            // CTR / playtime arrive with test-launch stats aggregation.
+            'message' => 'Plays and ratings are live; CTR and revenue begin with test-launch analytics.',
         ]);
     }
 
@@ -42,7 +77,7 @@ class DeveloperController extends Controller
     {
         return response()->json([
             'data' => [],
-            'message' => 'Earnings begin when advertising launches in Phase 2.',
+            'message' => 'Earnings begin when advertising launches. Proposed split is 70/30 with a $50 payout threshold (proposal, not final).',
         ]);
     }
 }

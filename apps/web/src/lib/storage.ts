@@ -57,3 +57,14 @@ export function setUserRating(slug: string, stars: number) {
     // Storage may be unavailable in private mode; rating still shows for the session.
   }
 }
+
+/** How many games this device has rated (profile stat). */
+export function getRatingsCount(): number {
+  try {
+    const raw = localStorage.getItem(RATINGS_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    return Object.values(map).filter((v) => typeof v === "number" && v > 0).length;
+  } catch {
+    return 0;
+  }
+}

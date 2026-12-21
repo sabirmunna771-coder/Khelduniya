@@ -32,6 +32,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.6
     })),
+    { url: `${base}/developer`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}/login`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${base}/register`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
     ...["about", "contact", "privacy", "terms", "cookies", "dmca"].map((slug) => ({
       url: `${base}/${slug}`,
       lastModified: now,

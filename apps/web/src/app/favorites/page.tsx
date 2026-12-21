@@ -11,7 +11,7 @@ export default function FavoritesPage() {
   return (
     <div className="py-6">
       <h1 className="font-heading text-4xl font-black tracking-tight text-white">Your favorites</h1>
-      <p className="mt-2 text-sm text-muted">Saved on this device. Accounts with cloud favorites are coming in a later milestone.</p>
+      <p className="mt-2 text-sm text-muted">Saved on this device. Sign in to keep your account and developer games together; cloud sync arrives with the API launch.</p>
       <LibraryClient mode="favorites" />
     </div>
   );

@@ -9,7 +9,7 @@ players and earn from advertising (Phase 2).
 
 Full plan: [docs/KhelDuniya-Complete-Documentation-v3.md](docs/KhelDuniya-Complete-Documentation-v3.md)
 
-## Status: Phase 1, Milestone 1
+## Status: Milestone 2 (accounts + developer portal)
 
 Built and verified:
 
@@ -34,24 +34,45 @@ Built and verified:
   "Coming Soon" state in the player instead of a broken iframe.
 - First-party analytics helper posting to a Next.js stub route
   (`/api/events`) until the Laravel API is live.
+- Milestone 2 web: accounts (`/login`, `/register`, `/forgot-password`,
+  `/profile`) with a demo localStorage adapter (salted SHA-256 password
+  hashes, never plaintext) that switches to the Laravel API automatically
+  when `NEXT_PUBLIC_API_URL` is set; header account menu + mobile Profile
+  tab; developer portal (`/developer`, `/developer/submit`,
+  `/developer/games`, `/developer/games/[id]`) with a 4-step submission
+  form, in-browser ZIP inspection (central-directory parse: file count,
+  index.html at root or single top folder, blocked executables, 50 MB /
+  1500-file limits), draft autosave, QA checklist, pipeline and timeline.
+  Seeded demo submissions show the test-launch / in-QA / changes-requested
+  stages. Demo-mode submissions and accounts live on the device only and
+  are labelled as such in the UI; stats (plays/CTR/revenue) are
+  placeholders until analytics and ads launch. Production build passes
+  with the new routes.
 
 Written as code, NOT yet executed:
 
-- `apps/api` - Laravel API skeleton: `/api/v1` routes, models, migrations
-  for the core tables, controllers, Filament admin resource stubs and a
-  catalogue seeder. PHP was not available in the build environment, so
-  this has not been run, migrated or tested. See `apps/api/README.md`
-  for the first-run steps.
+- `apps/api` - Laravel API: `/api/v1` routes, models, migrations,
+  controllers, Filament admin and a catalogue seeder. Milestone 2 adds
+  Sanctum auth (register/login/logout/me/forgot-password), developer
+  profiles, game submissions with ZIP upload validation/extraction
+  (zip-slip protection, index.html rules), a `GameStatus` enum with
+  guarded transitions, QA reviews, policies, form requests, API
+  resources, and Filament QA decision actions (approve test launch /
+  request changes / publish / reject). PHP was not available in the build
+  environment, so this has not been run, migrated or tested. See
+  `apps/api/README.md` for endpoints and first-run steps.
 
 Not done yet (next milestones):
 
-1. Accounts (email + Google) with cloud favorites and progress.
-2. Real web builds for the owner's 6 games + admin ZIP upload pipeline
-   with validation, preview and QA approval (Filament).
-3. Laravel API live (PostgreSQL + Redis) and the web app reading from it.
-4. Developer portal, test-launch workflow, KhelDuniya SDK, ads
-   (banner / midgame / rewarded) and revenue share with payouts.
-5. Domain, hosting, analytics accounts and ad partner approval
+1. Laravel API live (PostgreSQL + Redis, mail for password resets) and
+   the web app switched to it via `NEXT_PUBLIC_API_URL`; then cloud
+   favorites/progress and Google sign-in.
+2. Real web builds for the owner's 6 games; playable QA preview of
+   uploaded builds in the developer portal.
+3. Test-launch traffic splitting + CTR/playtime aggregation, KhelDuniya
+   SDK, ads (banner / midgame / rewarded) and revenue share with payouts
+   (70/30, $50 threshold is still a proposal, not final terms).
+4. Domain, hosting, analytics accounts and ad partner approval
    (owner buys the domain: khelduniya.gg recommended).
 
 ## Run the website
@@ -77,6 +98,9 @@ Optional environment variables (`apps/web/.env.local`):
 ```bash
 NEXT_PUBLIC_SITE_URL=https://khelduniya.gg
 NEXT_PUBLIC_ANALYTICS_URL=/api/events
+# Milestone 2: set this to switch accounts/developer portal from the
+# device-local demo adapter to the Laravel API (no trailing /api/v1).
+# NEXT_PUBLIC_API_URL=https://api.khelduniya.gg
 ```
 
 ## Repository layout
