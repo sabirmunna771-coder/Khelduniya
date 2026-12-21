@@ -102,103 +102,103 @@ export default function Player({ game }: { game: Game }) {
     track("report", { slug: game.slug });
   }
 
+  const controlClass =
+    "flex min-h-[44px] items-center gap-2 rounded-full bg-white/[0.06] px-4 py-2 text-sm font-bold text-white ring-1 ring-white/10 backdrop-blur transition hover:bg-white/[0.13] hover:ring-cyan2/50 active:scale-95";
+
   return (
     <div>
-      <div
-        ref={frameWrapRef}
-        className="relative overflow-hidden rounded-3xl bg-black shadow-card ring-1 ring-white/15"
-      >
-        <div className="relative aspect-[16/10] w-full sm:aspect-[16/9]">
-          {started && game.buildPath ? (
-            <iframe
-              src={game.buildPath}
-              title={`${game.title} - play free on KhelDuniya`}
-              className="absolute inset-0 h-full w-full border-0"
-              sandbox="allow-scripts allow-same-origin allow-pointer-lock"
-              allow="fullscreen; autoplay"
-              loading="lazy"
-            />
-          ) : (
-            <>
-              <div className="absolute inset-0">
-                <GameCover game={game} large />
-              </div>
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/45 p-6 text-center">
-                {game.buildPath ? (
-                  <>
-                    <button
-                      onClick={start}
-                      className="group flex items-center gap-3 rounded-full bg-gradient-to-r from-violet2 to-cyan2 py-3.5 pl-5 pr-8 font-heading text-xl font-extrabold text-white shadow-glow transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-cyan2/60"
-                      aria-label={`Play ${game.title}`}
-                    >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-violet2 transition group-hover:scale-105">
-                        <PlayIcon className="ml-0.5 h-6 w-6" />
+      <div className="rounded-[2rem] bg-gradient-to-br from-violet2 via-cyan2/70 to-gold/80 p-[1.5px] shadow-[0_30px_80px_rgba(6,182,212,0.28)]">
+        <div
+          ref={frameWrapRef}
+          className="relative overflow-hidden rounded-[calc(2rem-1.5px)] bg-black"
+        >
+          <div className="relative aspect-[16/10] w-full sm:aspect-[16/9]">
+            {started && game.buildPath ? (
+              <iframe
+                src={game.buildPath}
+                title={`${game.title} - play free on KhelDuniya`}
+                className="absolute inset-0 h-full w-full border-0"
+                sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+                allow="fullscreen; autoplay"
+                loading="lazy"
+              />
+            ) : (
+              <>
+                <div className="absolute inset-0">
+                  <GameCover game={game} large hideBadges />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#040f27f0] via-[#040f277a] to-violet-950/40" />
+                <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 52%, rgba(4,15,39,0.42), transparent 46%)" }} />
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                  {game.buildPath ? (
+                    <>
+                      <p className="chip text-cyan-100">{game.title}</p>
+                      <button
+                        onClick={start}
+                        className="btn-gold animate-pulse-ring group mt-5 flex items-center gap-3 rounded-full py-4 pl-6 pr-10 font-heading text-2xl font-black focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60"
+                        aria-label={`Play ${game.title}`}
+                      >
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3a2400] text-gold transition group-hover:scale-110">
+                          <PlayIcon className="ml-0.5 h-6 w-6" />
+                        </span>
+                        Play Now
+                      </button>
+                      <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[13px] font-bold text-white/90">
+                        <span className="chip">Free</span>
+                        <span className="chip">No download</span>
+                        <span className="chip">Plays in your browser</span>
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <span className="btn-gold rounded-full px-5 py-2 font-heading text-sm font-black uppercase tracking-widest">
+                        Coming Soon
                       </span>
-                      Play Now
-                    </button>
-                    <p className="mt-3 text-sm font-semibold text-white/90">
-                      Free - No download - Plays in your browser
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <span className="rounded-full bg-gold px-4 py-1.5 font-heading text-sm font-extrabold uppercase tracking-wide text-ink">
-                      Coming Soon
-                    </span>
-                    <p className="mt-4 max-w-md text-base font-semibold leading-relaxed text-white">
-                      {game.title} is being prepared for KhelDuniya. The playable web build will
-                      appear here soon - meanwhile, try one of our playable games below.
-                    </p>
-                  </>
-                )}
-              </div>
-            </>
-          )}
+                      <p className="mt-5 max-w-md text-base font-semibold leading-relaxed text-white drop-shadow">
+                        {game.title} is being prepared for KhelDuniya. The playable web build will
+                        appear here soon - meanwhile, try one of our playable games below.
+                      </p>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button
-          onClick={fullscreen}
-          className="flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-bold text-white ring-1 ring-white/10 transition hover:bg-surface2"
-        >
-          <ExpandIcon className="h-4 w-4" /> Fullscreen
+      <div className="glass-soft mt-3.5 flex flex-wrap items-center gap-2 rounded-[1.6rem] p-2">
+        <button onClick={fullscreen} className={controlClass}>
+          <ExpandIcon className="h-4 w-4 text-cyan-300" /> Fullscreen
         </button>
-        <button
-          onClick={() => setMuted((m) => !m)}
-          aria-pressed={muted}
-          className="flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-bold text-white ring-1 ring-white/10 transition hover:bg-surface2"
-        >
-          <VolumeIcon className="h-4 w-4" muted={muted} /> {muted ? "Unmute" : "Mute"}
+        <button onClick={() => setMuted((m) => !m)} aria-pressed={muted} className={controlClass}>
+          <VolumeIcon className="h-4 w-4 text-cyan-300" muted={muted} /> {muted ? "Unmute" : "Mute"}
         </button>
         <button
           onClick={onFavorite}
           aria-pressed={favorite}
-          className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1 transition ${
+          className={`flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1 backdrop-blur transition active:scale-95 ${
             favorite
-              ? "bg-coral text-white ring-coral"
-              : "bg-surface text-white ring-white/10 hover:bg-surface2"
+              ? "bg-gradient-to-r from-rose-500 to-coral text-white shadow-[0_10px_28px_rgba(255,90,78,0.45)] ring-rose-300/60"
+              : "bg-white/[0.06] text-white ring-white/10 hover:bg-white/[0.13] hover:ring-rose-400/50"
           }`}
         >
           <HeartIcon className="h-4 w-4" filled={favorite} />
           {favorite ? "Favorited" : "Favorite"}
         </button>
-        <button
-          onClick={onShare}
-          className="flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-bold text-white ring-1 ring-white/10 transition hover:bg-surface2"
-        >
-          <ShareIcon className="h-4 w-4" /> {shared ? "Link copied" : "Share"}
+        <button onClick={onShare} className={controlClass}>
+          <ShareIcon className="h-4 w-4 text-cyan-300" /> {shared ? "Link copied" : "Share"}
         </button>
         <button
           onClick={onReport}
           disabled={reported}
-          className="ml-auto flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-muted transition hover:bg-white/10 hover:text-white disabled:opacity-70"
+          className="ml-auto flex min-h-[44px] items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold text-muted transition hover:bg-white/10 hover:text-white disabled:opacity-70"
         >
           <FlagIcon className="h-4 w-4" /> {reported ? "Reported - thank you" : "Report"}
         </button>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-4 ring-1 ring-white/10">
+      <div className="glass-soft mt-3.5 flex flex-wrap items-center gap-3 rounded-[1.6rem] p-4 sm:p-5">
         <span className="font-heading text-sm font-extrabold text-white">Rate this game</span>
         <div className="flex items-center gap-1" role="radiogroup" aria-label={`Rate ${game.title}`}>
           {[1, 2, 3, 4, 5].map((stars) => {
@@ -212,7 +212,7 @@ export default function Player({ game }: { game: Game }) {
                 onClick={() => onRate(stars)}
                 onMouseEnter={() => setHoverRating(stars)}
                 onMouseLeave={() => setHoverRating(0)}
-                className={`rounded-full p-1 transition hover:scale-110 ${active ? "text-gold" : "text-muted"}`}
+                className={`rounded-full p-1.5 transition duration-150 hover:scale-125 active:scale-95 ${active ? "text-gold drop-shadow-[0_0_10px_rgba(255,184,28,0.7)]" : "text-muted"}`}
               >
                 <StarIcon className="h-6 w-6" filled={active} />
               </button>
@@ -220,9 +220,7 @@ export default function Player({ game }: { game: Game }) {
           })}
         </div>
         <span className="text-sm text-muted">
-          {rating > 0
-            ? `You rated it ${rating}/5. `
-            : ""}
+          {rating > 0 ? `You rated it ${rating}/5. ` : ""}
           Community rating {game.rating.toFixed(1)}/5 from {game.ratingCount.toLocaleString()} players.
         </span>
       </div>

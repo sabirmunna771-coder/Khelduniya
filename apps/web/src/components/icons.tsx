@@ -85,3 +85,74 @@ export function GridIcon({ className = "h-5 w-5" }: IconProps) {
     </svg>
   );
 }
+
+export function ChevronIcon({ className = "h-5 w-5", dir = "right" }: IconProps & { dir?: "left" | "right" }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={dir === "left" ? { transform: "scaleX(-1)" } : undefined}>
+      <path d="m9 5 7 7-7 7" />
+    </svg>
+  );
+}
+export function HomeIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m3.5 10.5 8.5-7 8.5 7" /><path d="M5.5 9.5V20h13V9.5" /><path d="M9.5 20v-5.5h5V20" />
+    </svg>
+  );
+}
+export function GamepadIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7.5 8h9a5 5 0 0 1 4.9 6l-.7 2.8a3 3 0 0 1-5.3 1.5L14 16.5h-4l-1.4 1.8a3 3 0 0 1-5.3-1.5L2.6 14A5 5 0 0 1 7.5 8Z" />
+      <path d="M7.5 11v4M5.5 13h4" /><circle cx="16" cy="11.5" r="0.6" fill="currentColor" /><circle cx="18.2" cy="14" r="0.6" fill="currentColor" />
+    </svg>
+  );
+}
+export function TrophyIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M7 5H4a3 3 0 0 0 3.2 4M17 5h3a3 3 0 0 1-3.2 4" />
+      <path d="M12 14v3M8.5 20.5h7M10 17h4l.7 3.5H9.3L10 17Z" />
+    </svg>
+  );
+}
+export function CheckIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m4.5 12.5 5 5 10-11" />
+    </svg>
+  );
+}
+export function PuzzleIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round">
+      <path d="M10 4a2.2 2.2 0 1 1 4 0h6v6h-2.2a2.2 2.2 0 1 0 0 4H20v6h-6v-2.2a2.2 2.2 0 1 0-4 0V20H4v-6h2.2a2.2 2.2 0 1 0 0-4H4V4h6Z" />
+    </svg>
+  );
+}
+export function CarIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 16.5 5.6 10A2 2 0 0 1 7.5 8.5h9A2 2 0 0 1 18.4 10L20 16.5" />
+      <path d="M3 16.5h18V20h-2.5M3 20h2.5" /><circle cx="7.5" cy="17.8" r="1.6" /><circle cx="16.5" cy="17.8" r="1.6" />
+      <path d="M8.5 12.5h7" />
+    </svg>
+  );
+}
+export function DiceIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+      <circle cx="8.2" cy="8.2" r="1.5" fill="currentColor" stroke="none" /><circle cx="15.8" cy="8.2" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="8.2" cy="15.8" r="1.5" fill="currentColor" stroke="none" /><circle cx="15.8" cy="15.8" r="1.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+export function BoltIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M13 2 4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2Z" />
+    </svg>
+  );
+}

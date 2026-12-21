@@ -78,12 +78,12 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   ];
 
   return (
-    <div className="py-5">
+    <div className="animate-rise py-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <nav aria-label="Breadcrumb" className="text-xs font-semibold text-muted">
+      <nav aria-label="Breadcrumb" className="glass-soft inline-flex flex-wrap items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold text-muted">
         <Link href="/" className="hover:text-cyan2">Home</Link>
         {" / "}
         <Link href="/games" className="hover:text-cyan2">Games</Link>
@@ -97,10 +97,10 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-3xl font-black text-white sm:text-4xl">{game.title}</h1>
+          <h1 className="font-heading text-4xl font-black tracking-tight text-white drop-shadow sm:text-5xl">{game.title}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">{game.shortDescription}</p>
         </div>
-        <div className="flex items-center gap-4 rounded-2xl bg-surface px-4 py-3 text-sm ring-1 ring-white/10">
+        <div className="glass flex items-center gap-4 rounded-3xl px-5 py-3.5 text-sm">
           <span className="flex items-center gap-1 font-bold text-gold">
             <StarIcon className="h-4 w-4" /> {game.rating.toFixed(1)}
             <span className="font-medium text-muted">({game.ratingCount.toLocaleString()})</span>
@@ -114,29 +114,29 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
         <div>
           <Player game={game} />
 
-          <section className="mt-8 rounded-3xl bg-surface p-6 ring-1 ring-white/10" aria-label={`About ${game.title}`}>
+          <section className="glass mt-8 rounded-[2rem] p-6 sm:p-8" aria-label={`About ${game.title}`}>
             <h2 className="font-heading text-xl font-extrabold text-white">About {game.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">{game.description}</p>
             <h3 className="mt-5 font-heading text-base font-extrabold text-white">How to play</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">{game.instructions}</p>
-            <dl className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-              <div>
-                <dt className="font-bold text-white">Category</dt>
-                <dd className="capitalize text-muted">{category?.name ?? game.category}</dd>
+            <dl className="mt-6 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+              <div className="glass-soft rounded-2xl p-3.5">
+                <dt className="text-[11px] font-extrabold uppercase tracking-wider text-muted">Category</dt>
+                <dd className="mt-1 font-bold capitalize text-white">{category?.name ?? game.category}</dd>
               </div>
-              <div>
-                <dt className="font-bold text-white">Developer</dt>
-                <dd className="text-muted">{game.developer}</dd>
+              <div className="glass-soft rounded-2xl p-3.5">
+                <dt className="text-[11px] font-extrabold uppercase tracking-wider text-muted">Developer</dt>
+                <dd className="mt-1 font-bold text-white">{game.developer}</dd>
               </div>
-              <div>
-                <dt className="font-bold text-white">Devices</dt>
-                <dd className="text-muted">
+              <div className="glass-soft rounded-2xl p-3.5">
+                <dt className="text-[11px] font-extrabold uppercase tracking-wider text-muted">Devices</dt>
+                <dd className="mt-1 font-bold text-white">
                   {[game.supportsMobile && "Mobile", game.supportsDesktop && "Desktop"].filter(Boolean).join(" + ")}
                 </dd>
               </div>
-              <div>
-                <dt className="font-bold text-white">Orientation</dt>
-                <dd className="capitalize text-muted">{game.orientation}</dd>
+              <div className="glass-soft rounded-2xl p-3.5">
+                <dt className="text-[11px] font-extrabold uppercase tracking-wider text-muted">Orientation</dt>
+                <dd className="mt-1 font-bold capitalize text-white">{game.orientation}</dd>
               </div>
             </dl>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -144,7 +144,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
                 <Link
                   key={tag}
                   href={`/tag/${tag}`}
-                  className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold capitalize text-white transition hover:bg-white/20"
+                  className="rounded-full bg-white/[0.07] px-3.5 py-1.5 text-xs font-bold capitalize text-white ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/[0.14] hover:ring-cyan2/50"
                 >
                   {tag.replace(/-/g, " ")}
                 </Link>
@@ -155,7 +155,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
 
         <aside className="space-y-5">
           <HouseAd slot="rectangle" />
-          <div className="rounded-3xl bg-surface p-5 ring-1 ring-white/10">
+          <div className="glass rounded-[2rem] p-6">
             <h2 className="font-heading text-base font-extrabold text-white">Why play on KhelDuniya?</h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">
               <li>Instant play in your browser, no download or install.</li>
@@ -167,7 +167,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
         </aside>
       </div>
 
-      <Rail title="You may also like" games={related} />
+      <Rail title="You may also like" subtitle="More free games picked for you" games={related} href="/games" />
     </div>
   );
 }

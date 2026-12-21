@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="min-h-screen font-body">
         <Header />
-        <main className="mx-auto w-full max-w-7xl px-3 sm:px-5">{children}</main>
+        <main className="relative mx-auto w-full max-w-7xl px-3 pb-24 sm:px-5 lg:pb-0">{children}</main>
         <Footer />
         <CookieConsent />
       </body>

@@ -133,8 +133,13 @@ function Motif({ motif }: { motif: Game["motif"] }) {
     case "chess":
       return (
         <svg className={common} viewBox="0 0 200 150" aria-hidden="true">
-          <path d="M100 22 l10 16 h-20 z M82 44 h36 l-5 34 h-26 z M74 84 h52 v14 H74 z M66 104 h68 v16 H66 z" fill="#F8FAFC" />
-          <circle cx="100" cy="16" r="7" fill="#FFB81C" />
+          <path d="M100 14 v16 M92 22 h16" stroke="#FFB81C" strokeWidth="6" strokeLinecap="round" />
+          <path d="M84 38 a16 12 0 0 1 32 0 l-4 10 H88 z" fill="#F8FAFC" />
+          <path d="M88 52 h24 l5 30 H83 z" fill="#E2E8F0" />
+          <rect x="76" y="86" width="48" height="12" rx="5" fill="#F8FAFC" />
+          <rect x="66" y="104" width="68" height="15" rx="6" fill="#CBD5E1" />
+          <circle cx="52" cy="112" r="10" fill="#FFB81C" opacity="0.9" />
+          <circle cx="150" cy="112" r="10" fill="#22C3EE" opacity="0.9" />
         </svg>
       );
     case "dice":
@@ -155,22 +160,38 @@ function Motif({ motif }: { motif: Game["motif"] }) {
   }
 }
 
-export function GameCover({ game, large = false }: { game: Game; large?: boolean }) {
+export function GameCover({ game, large = false, hideBadges = false }: { game: Game; large?: boolean; hideBadges?: boolean }) {
   return (
     <div
       className={`relative w-full overflow-hidden ${large ? "aspect-[16/9]" : "aspect-[4/3]"}`}
-      style={{ background: `linear-gradient(135deg, ${game.gradient[0]}, ${game.gradient[1]})` }}
+      style={{ background: `linear-gradient(140deg, ${game.gradient[0]} 0%, ${game.gradient[1]} 100%)` }}
       aria-hidden="true"
     >
-      <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "radial-gradient(circle at 25% 20%, rgba(255,255,255,0.55), transparent 42%), radial-gradient(circle at 85% 90%, rgba(0,0,0,0.45), transparent 45%)" }} />
-      <Motif motif={game.motif} />
-      {!game.buildPath && (
-        <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-gold backdrop-blur">
+      {/* layered scene: glows, dot pattern, horizon, vignette */}
+      <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 22% 14%, rgba(255,255,255,0.6), transparent 44%), radial-gradient(circle at 88% 92%, rgba(2,8,26,0.55), transparent 52%), radial-gradient(circle at 78% 8%, rgba(255,255,255,0.28), transparent 34%)" }} />
+      <div className="absolute inset-0 opacity-[0.16]" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.9) 1.2px, transparent 1.3px)", backgroundSize: "17px 17px" }} />
+      <div className="absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/15 blur-xl" />
+      <div className="absolute -bottom-16 -left-8 h-44 w-44 rounded-full bg-black/25 blur-2xl" />
+      <svg className="absolute inset-x-0 bottom-0 h-1/3 w-full" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 38 Q 50 18 100 32 T 200 26 V60 H0 Z" fill="rgba(4,15,39,0.34)" />
+        <path d="M0 48 Q 60 32 120 44 T 200 40 V60 H0 Z" fill="rgba(4,15,39,0.42)" />
+      </svg>
+      <div className="absolute inset-0 transition duration-500 group-hover:scale-[1.06]" style={{ filter: "drop-shadow(0 14px 18px rgba(2,8,26,0.45))" }}>
+        <Motif motif={game.motif} />
+      </div>
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.14), transparent 34%, transparent 68%, rgba(4,15,39,0.38))" }} />
+      {hideBadges ? null : game.buildPath ? (
+        <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-400/90 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-emerald-950 shadow-lg backdrop-blur">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-900" />
+          Playable
+        </span>
+      ) : (
+        <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-gold ring-1 ring-gold/50 backdrop-blur">
           Coming soon
         </span>
       )}
-      {game.isNew && (
-        <span className="absolute right-2 top-2 rounded-full bg-lime2 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-ink">
+      {!hideBadges && game.isNew && (
+        <span className="absolute right-2 top-2 rounded-full bg-gradient-to-r from-lime2 to-emerald-400 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-emerald-950 shadow-lg">
           New
         </span>
       )}
@@ -178,7 +199,7 @@ export function GameCover({ game, large = false }: { game: Game; large?: boolean
   );
 }
 
-export default function GameCard({ game }: { game: Game }) {
+export default function GameCard({ game, index = 0 }: { game: Game; index?: number }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const seen = useRef(false);
 
@@ -206,24 +227,35 @@ export default function GameCard({ game }: { game: Game }) {
       ref={ref}
       href={`/game/${game.slug}`}
       onClick={() => track("game_card_click", { slug: game.slug })}
-      className="group block overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-white/10 transition duration-200 hover:-translate-y-1 hover:ring-cyan2/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan2"
+      style={{ animationDelay: `${Math.min(index, 11) * 55}ms` }}
+      className="animate-rise group relative block overflow-hidden rounded-[1.35rem] bg-gradient-to-b from-white/[0.09] to-white/[0.03] shadow-[0_16px_38px_rgba(2,8,26,0.5)] ring-1 ring-white/10 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_54px_rgba(6,182,212,0.28)] hover:ring-cyan2/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan2"
     >
-      <div className="relative">
+      <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+      <div className="relative overflow-hidden">
         <GameCover game={game} />
-        <span className="absolute inset-0 flex items-center justify-center bg-ink/0 opacity-0 transition group-hover:bg-ink/35 group-hover:opacity-100">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-cyan2 text-white shadow-glow">
+        <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-ink/70 via-ink/10 to-transparent opacity-0 transition duration-300 group-hover:opacity-100">
+          <span className="btn-gold flex h-14 w-14 scale-75 items-center justify-center rounded-full transition duration-300 group-hover:scale-100">
             <PlayIcon className="ml-1 h-7 w-7" />
           </span>
         </span>
       </div>
-      <div className="p-3">
-        <h3 className="truncate font-heading text-[15px] font-extrabold text-white">{game.title}</h3>
-        <div className="mt-1 flex items-center justify-between text-xs text-muted">
-          <span className="flex items-center gap-1 font-semibold text-gold">
-            <StarIcon className="h-3.5 w-3.5" /> {game.rating.toFixed(1)}
+      <div className="relative p-3 sm:p-3.5">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="truncate font-heading text-[15px] font-extrabold leading-snug text-white transition group-hover:text-cyan-200">
+            {game.title}
+          </h3>
+          <span className="mt-0.5 hidden shrink-0 rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-bold capitalize text-muted ring-1 ring-white/10 xl:inline">
+            {category?.name ?? game.category}
           </span>
-          <span>{formatPlays(game.plays)} plays</span>
-          <span className="hidden capitalize sm:inline">{category?.name ?? game.category}</span>
+        </div>
+        <div className="mt-1.5 flex items-center gap-3 text-xs text-muted">
+          <span className="flex items-center gap-1 font-extrabold text-gold">
+            <StarIcon className="h-3.5 w-3.5" /> {game.rating.toFixed(1)}
+            <span className="font-medium text-muted/80">({game.ratingCount.toLocaleString()})</span>
+          </span>
+          <span className="flex items-center gap-1 font-semibold">
+            <PlayIcon className="h-3 w-3 text-cyan2" /> {formatPlays(game.plays)}
+          </span>
         </div>
       </div>
     </Link>

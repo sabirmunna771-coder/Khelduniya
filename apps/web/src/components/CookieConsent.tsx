@@ -20,7 +20,7 @@ export default function CookieConsent() {
   }
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl rounded-2xl bg-surface2 p-4 shadow-card ring-1 ring-white/15 sm:inset-x-5" role="dialog" aria-label="Cookie consent">
+    <div className="animate-pop glass fixed inset-x-3 bottom-24 z-50 mx-auto max-w-2xl rounded-[1.6rem] p-5 sm:inset-x-5 lg:bottom-5" role="dialog" aria-label="Cookie consent">
       <p className="text-sm leading-relaxed text-white">
         We use cookies to remember your favorites, recently played games and to measure which games
         players love. Read our{" "}
@@ -30,13 +30,13 @@ export default function CookieConsent() {
       <div className="mt-3 flex gap-2">
         <button
           onClick={() => choose("accepted")}
-          className="rounded-full bg-gradient-to-r from-violet2 to-cyan2 px-5 py-2 text-sm font-extrabold text-white transition hover:brightness-110"
+          className="btn-gold rounded-full px-6 py-2.5 font-heading text-sm font-black"
         >
           Accept
         </button>
         <button
           onClick={() => choose("declined")}
-          className="rounded-full bg-white/10 px-5 py-2 text-sm font-bold text-white transition hover:bg-white/20"
+          className="rounded-full bg-white/[0.08] px-6 py-2.5 text-sm font-bold text-white ring-1 ring-white/15 transition hover:bg-white/[0.16]"
         >
           Decline
         </button>

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function GamesPage() {
   return (
     <div className="py-6">
-      <h1 className="font-heading text-3xl font-black text-white">All free games</h1>
+      <h1 className="font-heading text-4xl font-black tracking-tight text-white">All free games</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
         Every game on KhelDuniya is free and runs in your browser. Filter by category, sort by
         popularity or rating, and tap a game to play instantly on phone or desktop.

@@ -47,21 +47,21 @@ export default async function CategoryPage({
         {" / "}
         <span className="text-white">{category.name}</span>
       </nav>
-      <h1 className="mt-2 font-heading text-3xl font-black text-white">{category.name} games</h1>
+      <h1 className="mt-3 font-heading text-4xl font-black tracking-tight text-white">{category.name} games</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{category.description}</p>
 
       {list.length === 0 ? (
-        <div className="mt-8 rounded-3xl bg-surface p-8 text-center ring-1 ring-white/10">
+        <div className="mt-8 glass rounded-[2rem] p-10 text-center">
           <p className="font-heading text-lg font-extrabold text-white">Games are on the way</p>
           <p className="mt-1 text-sm text-muted">This category is being filled. Explore all games meanwhile.</p>
-          <Link href="/games" className="mt-4 inline-block rounded-full bg-gradient-to-r from-violet2 to-cyan2 px-5 py-2.5 font-heading text-sm font-extrabold text-white">
+          <Link href="/games" className="mt-4 inline-block btn-brand rounded-full px-6 py-3 font-heading text-sm font-extrabold text-white">
             Browse all games
           </Link>
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
-          {list.map((g) => (
-            <GameCard key={g.slug} game={g} />
+          {list.map((g, i) => (
+            <GameCard key={g.slug} game={g} index={i} />
           ))}
         </div>
       )}

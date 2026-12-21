@@ -3,7 +3,7 @@ import { brand } from "@/lib/brand";
 /** Clean SVG recreation of the selected logo: tile globe + play triangle + gold orbit. */
 export function LogoMark({ size = 40 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={`${brand.name} logo`}>
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={`${brand.name} logo`} style={{ filter: "drop-shadow(0 8px 18px rgba(109,40,217,0.55))" }}>
       <defs>
         <linearGradient id="kd-mark" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#6D28D9" />
@@ -33,9 +33,9 @@ export function Logo({ compact = false }: { compact?: boolean }) {
     <span className="flex items-center gap-2.5">
       <LogoMark size={compact ? 34 : 42} />
       <span className="leading-none">
-        <span className="font-heading text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+        <span className="font-heading text-xl font-black tracking-tight text-white sm:text-2xl">
           {brand.nameParts[0]}
-          <span className="text-cyan2">{brand.nameParts[1]}</span>
+          <span className="text-gradient">{brand.nameParts[1]}</span>
         </span>
         {!compact && (
           <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">

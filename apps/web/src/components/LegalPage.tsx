@@ -8,8 +8,8 @@ export default function LegalPage({
   sections: { heading: string; body: string }[];
 }) {
   return (
-    <article className="mx-auto max-w-3xl py-8">
-      <h1 className="font-heading text-3xl font-black text-white">{title}</h1>
+    <article className="glass animate-rise mx-auto my-8 max-w-3xl rounded-[2rem] p-6 sm:p-10">
+      <h1 className="font-heading text-3xl font-black tracking-tight text-white sm:text-4xl">{title}</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted">{intro}</p>
       {sections.map((s) => (
         <section key={s.heading} className="mt-7">

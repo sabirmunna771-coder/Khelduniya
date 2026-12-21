@@ -20,7 +20,7 @@ export default function LibraryClient({ mode }: { mode: "favorites" | "recent" }
 
   if (list.length === 0) {
     return (
-      <div className="mt-8 rounded-3xl bg-surface p-8 text-center ring-1 ring-white/10">
+      <div className="mt-8 glass rounded-[2rem] p-10 text-center">
         <p className="font-heading text-lg font-extrabold text-white">
           {mode === "favorites" ? "No favorites yet" : "Nothing played yet"}
         </p>
@@ -31,7 +31,7 @@ export default function LibraryClient({ mode }: { mode: "favorites" | "recent" }
         </p>
         <Link
           href="/games"
-          className="mt-5 inline-block rounded-full bg-gradient-to-r from-violet2 to-cyan2 px-6 py-3 font-heading text-sm font-extrabold text-white"
+          className="mt-5 inline-block btn-gold rounded-full px-7 py-3.5 font-heading text-sm font-black"
         >
           Browse free games
         </Link>
@@ -41,8 +41,8 @@ export default function LibraryClient({ mode }: { mode: "favorites" | "recent" }
 
   return (
     <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
-      {list.map((g) => (
-        <GameCard key={g.slug} game={g} />
+      {list.map((g, i) => (
+        <GameCard key={g.slug} game={g} index={i} />
       ))}
     </div>
   );

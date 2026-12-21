@@ -37,8 +37,8 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
       <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => setCategory("all")}
-          className={`rounded-full px-4 py-2 text-sm font-bold transition ${
-            category === "all" ? "bg-gradient-to-r from-violet2 to-cyan2 text-white" : "bg-surface text-muted ring-1 ring-white/10 hover:text-white"
+          className={`min-h-[42px] rounded-full px-4 py-2 text-sm font-bold transition active:scale-95 ${
+            category === "all" ? "btn-brand text-white" : "bg-white/[0.06] text-muted ring-1 ring-white/10 backdrop-blur hover:bg-white/[0.12] hover:text-white"
           }`}
         >
           All
@@ -47,8 +47,8 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
           <button
             key={c.slug}
             onClick={() => setCategory(c.slug)}
-            className={`rounded-full px-4 py-2 text-sm font-bold transition ${
-              category === c.slug ? "bg-gradient-to-r from-violet2 to-cyan2 text-white" : "bg-surface text-muted ring-1 ring-white/10 hover:text-white"
+            className={`min-h-[42px] rounded-full px-4 py-2 text-sm font-bold transition active:scale-95 ${
+              category === c.slug ? "btn-brand text-white" : "bg-white/[0.06] text-muted ring-1 ring-white/10 backdrop-blur hover:bg-white/[0.12] hover:text-white"
             }`}
           >
             {c.name}
@@ -68,7 +68,7 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            className="rounded-full bg-surface px-3 py-2 text-sm font-bold text-white ring-1 ring-white/10 outline-none focus:ring-cyan2"
+            className="rounded-full bg-[#0a1f47] px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/15 outline-none backdrop-blur transition focus:ring-2 focus:ring-cyan2"
           >
             <option value="popular">Most played</option>
             <option value="rating">Highest rated</option>
@@ -84,14 +84,14 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
       </p>
 
       {visible.length === 0 ? (
-        <div className="mt-8 rounded-3xl bg-surface p-8 text-center ring-1 ring-white/10">
+        <div className="glass mt-8 rounded-[2rem] p-10 text-center">
           <p className="font-heading text-lg font-extrabold text-white">No games match this filter yet</p>
           <p className="mt-1 text-sm text-muted">Try another category, or turn off the playable-only filter.</p>
         </div>
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
-          {visible.map((g) => (
-            <GameCard key={g.slug} game={g} />
+          {visible.map((g, i) => (
+            <GameCard key={g.slug} game={g} index={i} />
           ))}
         </div>
       )}
