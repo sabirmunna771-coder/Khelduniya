@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import { categories, formatPlays, games } from "@/lib/games";
 import { track } from "@/lib/analytics";
 import { Logo } from "./Logo";
-import { ClockIcon, GridIcon, HeartIcon, HomeIcon, PlayIcon, SearchIcon, StarIcon } from "./icons";
+import { BoltIcon, ClockIcon, FlameIcon, GamepadIcon, GridIcon, HeartIcon, HomeIcon, PlayIcon, SearchIcon, SparkleIcon, StarIcon, TrophyIcon } from "./icons";
 
 function SearchBox() {
   const router = useRouter();
@@ -94,16 +94,20 @@ function SearchBox() {
 }
 
 const mainNav = [
-  { href: "/games", label: "All Games", icon: GridIcon },
+  { href: "/games", label: "Games", icon: GamepadIcon },
+  { href: "/categories", label: "Categories", icon: GridIcon },
+  { href: "/trending", label: "Trending", icon: FlameIcon },
+  { href: "/new", label: "New", icon: SparkleIcon },
+  { href: "/popular", label: "Popular", icon: TrophyIcon },
   { href: "/recent", label: "Recent", icon: ClockIcon },
   { href: "/favorites", label: "Favorites", icon: HeartIcon }
 ];
 
 const bottomNav = [
   { href: "/", label: "Home", icon: HomeIcon },
-  { href: "/games", label: "Games", icon: GridIcon },
-  { href: "/search", label: "Search", icon: SearchIcon },
-  { href: "/recent", label: "Recent", icon: ClockIcon },
+  { href: "/games", label: "Games", icon: GamepadIcon },
+  { href: "/categories", label: "Categories", icon: GridIcon },
+  { href: "/playable", label: "Playable", icon: BoltIcon },
   { href: "/favorites", label: "Favorites", icon: HeartIcon }
 ];
 
@@ -136,7 +140,7 @@ export default function Header() {
                   }`}
                 >
                   <Icon className="h-5 w-5" />
-                  <span className="hidden md:inline">{label}</span>
+                  <span className="hidden xl:inline">{label}</span>
                 </Link>
               ))}
             </nav>
@@ -147,14 +151,15 @@ export default function Header() {
           <nav className="border-t border-white/[0.06]" aria-label="Categories">
             <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-3 py-2 sm:px-5">
               <Link
-                href="/games"
+                href="/categories"
+                aria-current={pathname === "/categories" ? "page" : undefined}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-extrabold transition ${
-                  pathname === "/games"
+                  pathname === "/categories"
                     ? "bg-white text-ink shadow-lg"
                     : "bg-white/[0.06] text-white ring-1 ring-white/10 hover:bg-white/[0.12]"
                 }`}
               >
-                All
+                All Categories
               </Link>
               {categories.map((c) => {
                 const active = pathname === `/games/${c.slug}`;
@@ -174,7 +179,7 @@ export default function Header() {
                 );
               })}
               <Link
-                href="/search?q=playable"
+                href="/playable"
                 className="btn-gold ml-1 flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-black"
               >
                 <PlayIcon className="h-3.5 w-3.5" /> Playable Now

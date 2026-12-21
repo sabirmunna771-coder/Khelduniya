@@ -3,7 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, gamesByCategory, getCategory } from "@/lib/games";
 import GameCard from "@/components/GameCard";
+import ExplorePages from "@/components/ExplorePages";
 import HouseAd from "@/components/HouseAd";
+import PageHeader from "@/components/PageHeader";
+import { categoryStyle } from "@/components/CategoryCards";
+import { GamepadIcon } from "@/components/icons";
 
 export function generateStaticParams() {
   return categories.map((c) => ({ category: c.slug }));
@@ -38,17 +42,23 @@ export default async function CategoryPage({
   if (!category) notFound();
   const list = gamesByCategory(slug);
 
+  const style = categoryStyle[category.slug];
+  const Icon = style?.icon ?? GamepadIcon;
+
   return (
     <div className="py-6">
-      <nav aria-label="Breadcrumb" className="text-xs font-semibold text-muted">
-        <Link href="/" className="hover:text-cyan2">Home</Link>
-        {" / "}
-        <Link href="/games" className="hover:text-cyan2">Games</Link>
-        {" / "}
-        <span className="text-white">{category.name}</span>
-      </nav>
-      <h1 className="mt-3 font-heading text-4xl font-black tracking-tight text-white">{category.name} games</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{category.description}</p>
+      <PageHeader
+        title={`${category.name} games`}
+        subtitle={category.description}
+        icon={<Icon className="h-7 w-7" />}
+        iconClass={style?.gradient ?? "from-violet2 to-cyan2"}
+        crumbs={[{ href: "/categories", label: "Categories" }, { label: category.name }]}
+        path={`/games/${category.slug}`}
+      >
+        <p className="mt-4">
+          <span className="chip text-white">{list.length} free games - no download</span>
+        </p>
+      </PageHeader>
 
       {list.length === 0 ? (
         <div className="mt-8 glass rounded-[2rem] p-10 text-center">
@@ -68,6 +78,10 @@ export default async function CategoryPage({
 
       <div className="mt-10">
         <HouseAd slot="leaderboard" />
+      </div>
+
+      <div className="mt-12">
+        <ExplorePages heading="More pages to explore" />
       </div>
     </div>
   );

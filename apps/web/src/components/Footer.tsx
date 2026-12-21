@@ -29,6 +29,11 @@ export default function Footer() {
           <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-white">Discover</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             <li><Link href="/games" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">All games</Link></li>
+            <li><Link href="/categories" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Categories</Link></li>
+            <li><Link href="/trending" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Trending now</Link></li>
+            <li><Link href="/new" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">New games</Link></li>
+            <li><Link href="/popular" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Most popular</Link></li>
+            <li><Link href="/playable" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Playable now</Link></li>
             <li><Link href="/recent" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Recently played</Link></li>
             <li><Link href="/favorites" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Your favorites</Link></li>
             <li><Link href="/search" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Search games</Link></li>

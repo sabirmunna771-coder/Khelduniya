@@ -8,6 +8,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${base}/games`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    ...["categories", "trending", "new", "popular", "playable"].map((slug) => ({
+      url: `${base}/${slug}`,
+      lastModified: now,
+      changeFrequency: "daily" as const,
+      priority: 0.85
+    })),
     ...categories.map((c) => ({
       url: `${base}/games/${c.slug}`,
       lastModified: now,
