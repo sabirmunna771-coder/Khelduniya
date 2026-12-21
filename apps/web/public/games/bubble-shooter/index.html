@@ -10,71 +10,118 @@
   body {
     font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     background:
-      radial-gradient(900px 500px at 50% -10%, rgba(124,58,237,.45), transparent 60%),
-      radial-gradient(700px 500px at 90% 110%, rgba(14,116,233,.35), transparent 60%),
-      linear-gradient(180deg, #070b24 0%, #101038 55%, #1b0f3d 100%);
+      radial-gradient(340px 340px at 88% 4%, rgba(255,233,168,.28), transparent 62%),
+      radial-gradient(900px 520px at 50% -12%, rgba(168,85,247,.55), transparent 62%),
+      radial-gradient(760px 560px at -12% 72%, rgba(34,195,238,.30), transparent 62%),
+      radial-gradient(700px 520px at 96% 108%, rgba(255,95,168,.26), transparent 62%),
+      linear-gradient(180deg, #0a0f33 0%, #17104a 52%, #2a1160 100%);
     color:#f4f1ff;
     display:flex; justify-content:center; align-items:flex-start;
     padding:10px 8px 18px;
     user-select:none; -webkit-user-select:none;
     overflow-x:hidden;
   }
-  #wrap { width:100%; max-width:480px; }
+  body::before{ /* floating clay orbs + sparkle dust behind the game */
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(circle at 8% 16%, rgba(255,255,255,.9) 0 5px, rgba(255,95,168,.75) 6px 26px, rgba(120,20,80,.0) 42px),
+      radial-gradient(circle at 93% 26%, rgba(255,255,255,.9) 0 4px, rgba(47,155,255,.8) 5px 22px, rgba(10,60,140,0) 38px),
+      radial-gradient(circle at 88% 78%, rgba(255,255,255,.85) 0 4px, rgba(53,212,97,.75) 5px 20px, rgba(10,90,40,0) 34px),
+      radial-gradient(circle at 5% 86%, rgba(255,255,255,.85) 0 4px, rgba(255,194,31,.8) 5px 21px, rgba(140,90,0,0) 36px),
+      radial-gradient(2px 2px at 22% 34%, rgba(255,255,255,.8), transparent 60%),
+      radial-gradient(2px 2px at 74% 12%, rgba(255,255,255,.7), transparent 60%),
+      radial-gradient(1.6px 1.6px at 58% 66%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(1.6px 1.6px at 34% 92%, rgba(255,255,255,.55), transparent 60%);
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));
+  }
+  #wrap { width:100%; max-width:480px; position:relative; z-index:1; }
   header { text-align:center; margin:2px 0 10px; }
   h1 {
     font-size:30px; letter-spacing:2px; font-weight:900; line-height:1.05;
-    background:linear-gradient(180deg,#fff7d6,#f6c453 55%,#c98a1b);
+    background:linear-gradient(180deg,#ffffff 0%,#fff3c4 30%,#f6c453 58%,#b97a12 100%);
     -webkit-background-clip:text; background-clip:text; color:transparent;
-    text-shadow:0 2px 18px rgba(246,196,83,.15);
+    filter:drop-shadow(0 2px 0 #7a4d08) drop-shadow(0 5px 0 rgba(58,36,3,.85)) drop-shadow(0 12px 16px rgba(0,0,0,.55));
   }
   .tag { font-size:12px; letter-spacing:3px; color:#b9b3e6; text-transform:uppercase; margin-top:3px; }
   #hud {
     display:flex; gap:8px; align-items:stretch; margin-bottom:8px;
   }
   .glass {
-    background:linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05));
-    border:1px solid rgba(246,196,83,.45);
-    border-radius:14px;
-    box-shadow:0 8px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.06) 42%, rgba(0,0,0,.16) 100%),
+      linear-gradient(165deg, #3b2a8f, #1d1660 70%);
+    border:1.5px solid rgba(255,233,168,.65);
+    border-radius:16px;
+    box-shadow:0 6px 0 rgba(10,6,44,.9), 0 16px 28px rgba(0,0,0,.5),
+      inset 0 2px 0 rgba(255,255,255,.55), inset 0 -8px 14px rgba(0,0,0,.35),
+      inset 2px 0 6px rgba(255,255,255,.14), inset -2px 0 6px rgba(0,0,0,.25);
     backdrop-filter:blur(6px);
   }
+  .stat .val{ text-shadow:0 2px 0 rgba(58,36,3,.9), 0 4px 10px rgba(0,0,0,.5); }
   .stat { flex:1; padding:7px 6px 6px; text-align:center; min-width:0; }
   .stat .lab { font-size:10px; letter-spacing:2px; color:#cfc9f5; text-transform:uppercase; }
   .stat .val { font-size:20px; font-weight:800; color:#ffe9a8; line-height:1.15; white-space:nowrap; }
   .stat .sub { font-size:10px; color:#a79fe0; white-space:nowrap; }
-  #bar { height:6px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:5px; }
-  #barFill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#f6c453,#ff8a5c); transition:width .25s; }
+  #bar { height:9px; border-radius:99px; background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(255,255,255,.14));
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.7), inset 0 -1px 0 rgba(255,255,255,.3); overflow:hidden; margin-top:5px; }
+  #barFill { height:100%; width:0%; border-radius:99px; transition:width .25s;
+    background:linear-gradient(180deg,#fff7d6,#f6c453 45%,#ff8a5c 80%,#c2410c);
+    box-shadow:inset 0 2px 2px rgba(255,255,255,.8), 0 0 12px rgba(246,196,83,.8); }
   #tools { display:flex; gap:8px; margin-bottom:8px; }
   button {
-    font-family:inherit; cursor:pointer; border:none; color:#fff8e1;
-    background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
-    border:1px solid rgba(246,196,83,.5); border-radius:12px;
-    padding:9px 10px; font-size:13px; font-weight:700; letter-spacing:.4px;
-    box-shadow:0 6px 16px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.25);
-    transition:transform .08s, filter .15s;
+    font-family:inherit; cursor:pointer; color:#fff8e1; position:relative;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.08) 46%, rgba(0,0,0,.22) 100%),
+      linear-gradient(165deg,#5b3df0,#2a1a8f 72%);
+    border:1.5px solid rgba(255,233,168,.7); border-radius:14px;
+    padding:9px 10px; font-size:13px; font-weight:800; letter-spacing:.4px;
+    text-shadow:0 1.5px 0 rgba(0,0,0,.45);
+    box-shadow:0 5px 0 #120a4d, 0 12px 20px rgba(0,0,0,.5),
+      inset 0 2px 0 rgba(255,255,255,.65), inset 0 -6px 10px rgba(0,0,0,.35);
+    transition:transform .08s, filter .15s, box-shadow .08s;
   }
-  button:hover { filter:brightness(1.15); }
-  button:active { transform:scale(.96); }
+  button:hover { filter:brightness(1.14); transform:translateY(-1px); }
+  button:active { transform:translateY(4px) scale(.98);
+    box-shadow:0 1px 0 #120a4d, 0 5px 10px rgba(0,0,0,.5),
+      inset 0 2px 0 rgba(255,255,255,.5), inset 0 -4px 8px rgba(0,0,0,.35); }
   button.gold {
-    background:linear-gradient(180deg,#ffe9a8,#f6c453 55%,#d99a26);
-    color:#3a2403; border-color:#ffe9a8;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.1) 44%, rgba(120,64,0,.28) 100%),
+      linear-gradient(180deg,#ffe9a8,#f6c453 55%,#d99a26);
+    color:#3a2403; border-color:#fff3c4; text-shadow:0 1px 0 rgba(255,255,255,.65);
+    box-shadow:0 5px 0 #8a5a08, 0 14px 24px rgba(0,0,0,.5),
+      inset 0 2px 0 rgba(255,255,255,.9), inset 0 -7px 12px rgba(146,90,4,.5);
   }
+  button.gold:active{ box-shadow:0 1px 0 #8a5a08, 0 5px 10px rgba(0,0,0,.5),
+      inset 0 2px 0 rgba(255,255,255,.8), inset 0 -4px 8px rgba(146,90,4,.45); }
   #tools button { flex:1; }
-  #stage { position:relative; border-radius:20px; overflow:hidden;
-    border:1px solid rgba(246,196,83,.55);
-    box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.08);
+  #stage { position:relative; border-radius:24px; overflow:hidden;
+    border:3px solid rgba(255,233,168,.75);
+    box-shadow:0 10px 0 rgba(8,4,38,.95), 0 34px 64px rgba(0,0,0,.65),
+      inset 0 0 0 2px rgba(255,255,255,.14), inset 0 -26px 44px rgba(0,0,0,.4),
+      inset 14px 0 30px rgba(0,0,0,.28), inset -14px 0 30px rgba(0,0,0,.28);
     background:linear-gradient(180deg,#131a4a,#1d1150 70%,#120a33);
   }
   canvas { display:block; width:100%; height:auto; touch-action:none; cursor:crosshair; }
   .overlay {
     position:absolute; inset:0; display:none; flex-direction:column;
     align-items:center; justify-content:center; text-align:center; padding:24px;
-    background:rgba(7,8,32,.78); backdrop-filter:blur(5px); z-index:5;
+    background:
+      radial-gradient(420px 300px at 50% 30%, rgba(124,58,237,.5), transparent 68%),
+      linear-gradient(180deg, rgba(10,10,48,.72), rgba(5,4,28,.88));
+    backdrop-filter:blur(5px); z-index:5;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.22), inset 0 -30px 50px rgba(0,0,0,.5);
   }
+  .overlay::before{ content:""; position:absolute; inset:14px; border-radius:22px; pointer-events:none;
+    background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 40%, rgba(0,0,0,.18));
+    border:1.5px solid rgba(255,233,168,.4);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.4), inset 0 -14px 26px rgba(0,0,0,.35), 0 24px 44px rgba(0,0,0,.45); }
+  .overlay > *{ position:relative; z-index:1; }
   .overlay.show { display:flex; }
   .overlay h2 { font-size:34px; font-weight:900; letter-spacing:1px; margin-bottom:8px;
-    background:linear-gradient(180deg,#fff7d6,#f6c453 60%,#c98a1b);
-    -webkit-background-clip:text; background-clip:text; color:transparent; }
+    background:linear-gradient(180deg,#ffffff,#fff3c4 32%,#f6c453 60%,#b97a12);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 0 #7a4d08) drop-shadow(0 6px 12px rgba(0,0,0,.6)); }
   .overlay p { color:#d9d4ff; font-size:15px; line-height:1.5; margin-bottom:16px; max-width:340px; }
   .overlay .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
   .overlay button { padding:12px 20px; font-size:15px; border-radius:14px; }
@@ -82,17 +129,25 @@
   #levelGrid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; width:100%; max-width:360px; margin-bottom:16px; }
   #levelGrid button { padding:14px 0 10px; font-size:18px; border-radius:14px; position:relative; }
   #levelGrid button small { display:block; font-size:9px; letter-spacing:1px; color:#cfc9f5; margin-top:2px; font-weight:600; }
-  #levelGrid button.locked { opacity:.38; cursor:not-allowed; }
+  #levelGrid button{ font-size:19px; }
+  #levelGrid button.locked { opacity:.4; cursor:not-allowed; filter:grayscale(.55) brightness(.8); }
   #levelGrid button.current { outline:2px solid #ffe9a8; }
   #hint { text-align:center; font-size:12.5px; color:#a79fe0; margin-top:9px; line-height:1.55; padding:0 6px; }
   #hint b { color:#ffe9a8; }
   #toast {
     position:absolute; left:50%; top:14px; transform:translateX(-50%) translateY(-8px);
-    background:rgba(10,10,40,.85); border:1px solid rgba(246,196,83,.6); color:#ffe9a8;
-    padding:7px 16px; border-radius:99px; font-size:13px; font-weight:800; letter-spacing:1px;
+    background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.05) 46%, rgba(0,0,0,.25)),
+      linear-gradient(180deg,#7c3aed,#3b1478);
+    border:1.5px solid rgba(255,233,168,.85); color:#fff3c4; text-shadow:0 1.5px 0 rgba(0,0,0,.5);
+    box-shadow:0 4px 0 rgba(16,6,54,.95), 0 14px 26px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.7);
+    padding:8px 18px; border-radius:99px; font-size:13px; font-weight:900; letter-spacing:1px;
     opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:6; white-space:nowrap;
   }
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    button:hover, button:active{ transform:none; }
+  }
 </style>
 </head>
 <body>
@@ -639,26 +694,59 @@ function stepFx() {
 }
 
 /* ---------- drawing ---------- */
+var REDUCED = false;
+try { REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
 function drawBubble(x, y, radius, colorIdx, alpha) {
   var col = PALETTE[colorIdx];
   ctx.save();
   ctx.globalAlpha = alpha === undefined ? 1 : alpha;
-  var g = ctx.createRadialGradient(x - radius * 0.38, y - radius * 0.42, radius * 0.12, x, y, radius);
-  g.addColorStop(0, col.hi);
-  g.addColorStop(0.35, col.mid);
+  /* cast shadow: sells the sphere floating above the layer behind it */
+  ctx.beginPath();
+  ctx.ellipse(x + radius * 0.14, y + radius * 0.24, radius * 0.9, radius * 0.82, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(4,2,24,.42)";
+  ctx.fill();
+  /* glass sphere body: white-hot core -> colour -> deep rim */
+  var g = ctx.createRadialGradient(x - radius * 0.4, y - radius * 0.46, radius * 0.06, x, y, radius * 1.08);
+  g.addColorStop(0, "#ffffff");
+  g.addColorStop(0.18, col.hi);
+  g.addColorStop(0.48, col.mid);
+  g.addColorStop(0.82, col.lo);
   g.addColorStop(1, col.lo);
   ctx.beginPath();
-  ctx.arc(x, y, radius - 1, 0, Math.PI * 2);
+  ctx.arc(x, y, radius - 0.5, 0, Math.PI * 2);
   ctx.fillStyle = g;
   ctx.fill();
-  ctx.lineWidth = 1.4;
-  ctx.strokeStyle = "rgba(255,255,255,.35)";
-  ctx.stroke();
-  /* inner shade at bottom */
+  /* inner glow pooled at the bottom (light refracting through the sphere) */
+  var ig = ctx.createRadialGradient(x, y + radius * 0.62, radius * 0.08, x, y + radius * 0.5, radius * 0.95);
+  ig.addColorStop(0, "rgba(255,255,255,.5)");
+  ig.addColorStop(0.55, "rgba(255,255,255,.10)");
+  ig.addColorStop(1, "rgba(255,255,255,0)");
   ctx.beginPath();
-  ctx.arc(x, y + radius * 0.18, radius * 0.78, Math.PI * 0.15, Math.PI * 0.85);
-  ctx.strokeStyle = "rgba(0,0,0,.18)";
-  ctx.lineWidth = radius * 0.22;
+  ctx.arc(x, y, radius - 1, 0, Math.PI * 2);
+  ctx.fillStyle = ig;
+  ctx.fill();
+  /* dark crescent shade lower-right + bright bounce-light rim along the bottom */
+  ctx.beginPath();
+  ctx.arc(x, y, radius * 0.9, Math.PI * 0.08, Math.PI * 0.72);
+  ctx.strokeStyle = "rgba(0,0,0,.26)";
+  ctx.lineWidth = radius * 0.2;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, radius * 0.9, Math.PI * 0.22, Math.PI * 0.78);
+  ctx.strokeStyle = "rgba(255,255,255,.55)";
+  ctx.lineWidth = radius * 0.09;
+  ctx.stroke();
+  /* top rim light + crisp outer edge */
+  ctx.beginPath();
+  ctx.arc(x, y, radius * 0.93, Math.PI * 1.12, Math.PI * 1.72);
+  ctx.strokeStyle = "rgba(255,255,255,.75)";
+  ctx.lineWidth = radius * 0.07;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, radius - 0.8, 0, Math.PI * 2);
+  ctx.lineWidth = 1.3;
+  ctx.strokeStyle = "rgba(10,4,40,.4)";
   ctx.stroke();
   /* colour-blind friendly mark */
   ctx.fillStyle = "rgba(255,255,255,.5)";
@@ -682,54 +770,158 @@ function drawBubble(x, y, radius, colorIdx, alpha) {
     }
     ctx.closePath(); ctx.fill();
   }
-  /* glossy highlight */
+  /* specular highlight: soft halo, bright core, pin sparkle, lower bounce dot */
+  var sg = ctx.createRadialGradient(x - radius * 0.38, y - radius * 0.46, 1, x - radius * 0.38, y - radius * 0.46, radius * 0.52);
+  sg.addColorStop(0, "rgba(255,255,255,.95)");
+  sg.addColorStop(0.45, "rgba(255,255,255,.4)");
+  sg.addColorStop(1, "rgba(255,255,255,0)");
   ctx.beginPath();
-  ctx.ellipse(x - radius * 0.36, y - radius * 0.44, radius * 0.30, radius * 0.17, -0.6, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255,255,255,.85)";
+  ctx.arc(x - radius * 0.38, y - radius * 0.46, radius * 0.52, 0, Math.PI * 2);
+  ctx.fillStyle = sg;
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(x + radius * 0.34, y + radius * 0.42, radius * 0.09, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255,255,255,.35)";
+  ctx.ellipse(x - radius * 0.4, y - radius * 0.5, radius * 0.27, radius * 0.15, -0.6, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,.98)";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x - radius * 0.52, y - radius * 0.62, radius * 0.07, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x + radius * 0.36, y + radius * 0.44, radius * 0.1, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,.45)";
   ctx.fill();
   ctx.restore();
 }
 
 function drawBackground() {
+  var t = REDUCED ? 0 : state.time;
   var g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "#141b52");
-  g.addColorStop(0.55, "#1e1260");
-  g.addColorStop(1, "#100833");
+  g.addColorStop(0, "#1b2a7a");
+  g.addColorStop(0.42, "#2c1878");
+  g.addColorStop(0.78, "#3d1166");
+  g.addColorStop(1, "#160a3d");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
-  /* soft drifting orbs */
+  /* moon glow + clay moon, top right */
+  var mg = ctx.createRadialGradient(W - 64, 74, 4, W - 64, 74, 150);
+  mg.addColorStop(0, "rgba(255,243,196,.55)");
+  mg.addColorStop(0.4, "rgba(255,233,168,.18)");
+  mg.addColorStop(1, "rgba(255,233,168,0)");
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.arc(W - 64, 74, 150, 0, Math.PI * 2); ctx.fill();
+  var moon = ctx.createRadialGradient(W - 78, 58, 4, W - 64, 74, 40);
+  moon.addColorStop(0, "#ffffff"); moon.addColorStop(0.55, "#fff3c4"); moon.addColorStop(1, "#e3b959");
+  ctx.beginPath(); ctx.arc(W - 64, 74, 34, 0, Math.PI * 2); ctx.fillStyle = moon; ctx.fill();
+  ctx.fillStyle = "rgba(190,150,70,.35)";
+  ctx.beginPath(); ctx.arc(W - 52, 86, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(W - 80, 64, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(W - 76, 56, 13, 7, -0.6, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fill();
+  /* stars */
+  for (var si = 0; si < 46; si++) {
+    var sx = (si * 83 + 29) % W, sy = (si * 137 + 41) % (H - 140);
+    var tw = 0.35 + 0.4 * (0.5 + 0.5 * Math.sin(t * 0.002 + si * 1.7));
+    ctx.beginPath(); ctx.arc(sx, sy, si % 5 === 0 ? 2 : 1.2, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255," + tw.toFixed(3) + ")"; ctx.fill();
+  }
+  /* distant candy hills, two depth layers */
+  ctx.beginPath();
+  ctx.moveTo(0, H - 150);
+  ctx.quadraticCurveTo(90, H - 236, 205, H - 178);
+  ctx.quadraticCurveTo(320, H - 122, W, H - 196);
+  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+  var hill1 = ctx.createLinearGradient(0, H - 240, 0, H);
+  hill1.addColorStop(0, "rgba(88,52,180,.55)"); hill1.addColorStop(1, "rgba(30,14,84,.75)");
+  ctx.fillStyle = hill1; ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, H - 96);
+  ctx.quadraticCurveTo(130, H - 168, 265, H - 112);
+  ctx.quadraticCurveTo(385, H - 66, W, H - 122);
+  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+  var hill2 = ctx.createLinearGradient(0, H - 170, 0, H);
+  hill2.addColorStop(0, "rgba(24,120,110,.5)"); hill2.addColorStop(1, "rgba(8,40,58,.85)");
+  ctx.fillStyle = hill2; ctx.fill();
+  /* soft drifting glow orbs */
   for (var i = 0; i < 7; i++) {
-    var ox = ((i * 97 + 40) % W) + Math.sin(state.time * 0.0004 + i) * 14;
-    var oy = ((i * 151 + 60) % H) + Math.cos(state.time * 0.0003 + i * 2) * 12;
-    var og = ctx.createRadialGradient(ox, oy, 2, ox, oy, 70);
-    og.addColorStop(0, i % 2 ? "rgba(124,58,237,.20)" : "rgba(47,155,255,.16)");
+    var ox = ((i * 97 + 40) % W) + Math.sin(t * 0.0004 + i) * 14;
+    var oy = ((i * 151 + 60) % H) + Math.cos(t * 0.0003 + i * 2) * 12;
+    var og = ctx.createRadialGradient(ox, oy, 2, ox, oy, 76);
+    og.addColorStop(0, i % 2 ? "rgba(196,110,255,.24)" : "rgba(64,190,255,.2)");
     og.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = og;
-    ctx.beginPath(); ctx.arc(ox, oy, 70, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ox, oy, 76, 0, Math.PI * 2); ctx.fill();
   }
-  /* ceiling bar */
-  if (state.ceiling > 0) {
-    var cg = ctx.createLinearGradient(0, 0, 0, state.ceiling);
-    cg.addColorStop(0, "#3a2a12"); cg.addColorStop(1, "#8a6420");
-    ctx.fillStyle = cg;
-    ctx.fillRect(0, 0, W, state.ceiling);
-    ctx.fillStyle = "#f6c453";
-    ctx.fillRect(0, state.ceiling - 3, W, 3);
+  /* glossy side pillars (the walls bubbles bounce off) */
+  [0, W - 13].forEach(function (px) {
+    var pg = ctx.createLinearGradient(px, 0, px + 13, 0);
+    if (px === 0) { pg.addColorStop(0, "#120a44"); pg.addColorStop(0.55, "#4b2ea6"); pg.addColorStop(1, "rgba(168,120,255,.15)"); }
+    else { pg.addColorStop(0, "rgba(168,120,255,.15)"); pg.addColorStop(0.45, "#4b2ea6"); pg.addColorStop(1, "#120a44"); }
+    ctx.fillStyle = pg;
+    ctx.fillRect(px, 0, 13, H);
+    ctx.fillStyle = "rgba(255,233,168,.75)";
+    ctx.fillRect(px === 0 ? 11 : px, 0, 2, H);
+    for (var ry = 42; ry < H - 20; ry += 86) {
+      var rg = ctx.createRadialGradient(px + 4.5, ry - 1.5, 0.5, px + 6.5, ry, 4);
+      rg.addColorStop(0, "#ffffff"); rg.addColorStop(0.5, "#f6c453"); rg.addColorStop(1, "#8a5a08");
+      ctx.beginPath(); ctx.arc(px + 6.5, ry, 3.6, 0, Math.PI * 2); ctx.fillStyle = rg; ctx.fill();
+    }
+  });
+  /* floor platform the cannon stands on */
+  var floor = ctx.createLinearGradient(0, H - 74, 0, H);
+  floor.addColorStop(0, "#4a2b96"); floor.addColorStop(0.18, "#2c1878"); floor.addColorStop(1, "#0d0630");
+  ctx.fillStyle = floor;
+  ctx.fillRect(0, H - 58, W, 58);
+  ctx.fillStyle = "rgba(255,233,168,.8)";
+  ctx.fillRect(0, H - 59, W, 2.5);
+  ctx.beginPath();
+  ctx.ellipse(CANNON_X, H - 26, 118, 21, 0, 0, Math.PI * 2);
+  var plat = ctx.createRadialGradient(CANNON_X - 30, H - 38, 6, CANNON_X, H - 26, 120);
+  plat.addColorStop(0, "rgba(255,243,196,.85)"); plat.addColorStop(0.45, "rgba(217,154,38,.75)"); plat.addColorStop(1, "rgba(110,66,6,.9)");
+  ctx.fillStyle = plat; ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(CANNON_X, H - 29, 104, 16, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(58,36,3,.35)"; ctx.fill();
+  /* ceiling slab with real depth: top face, front face, cast shadow, rivets */
+  var slab = Math.max(16, state.ceiling);
+  var cast = ctx.createLinearGradient(0, slab, 0, slab + 44);
+  cast.addColorStop(0, "rgba(3,0,20,.55)"); cast.addColorStop(1, "rgba(3,0,20,0)");
+  ctx.fillStyle = cast;
+  ctx.fillRect(0, slab, W, 44);
+  var front = ctx.createLinearGradient(0, 0, 0, slab);
+  front.addColorStop(0, "#8a5a20"); front.addColorStop(0.35, "#d99a26"); front.addColorStop(0.8, "#a8741a"); front.addColorStop(1, "#6e4a0c");
+  ctx.fillStyle = front;
+  ctx.fillRect(0, 0, W, slab);
+  ctx.fillStyle = "rgba(255,247,214,.9)";
+  ctx.fillRect(0, 0, W, 3);
+  ctx.fillStyle = "rgba(255,233,168,.95)";
+  ctx.fillRect(0, slab - 4, W, 4);
+  ctx.fillStyle = "rgba(58,36,3,.55)";
+  ctx.fillRect(0, slab - 1.5, W, 1.5);
+  for (var bx = 26; bx < W; bx += 48) {
+    var bg2 = ctx.createRadialGradient(bx - 1.5, slab / 2 - 2, 0.5, bx, slab / 2, 5.5);
+    bg2.addColorStop(0, "#ffffff"); bg2.addColorStop(0.5, "#ffe9a8"); bg2.addColorStop(1, "#7a4d08");
+    ctx.beginPath(); ctx.arc(bx, slab / 2, 4.6, 0, Math.PI * 2); ctx.fillStyle = bg2; ctx.fill();
   }
-  /* deadline */
+  /* deadline: glowing golden rope with end knobs */
   var danger = false;
   for (var r = 0; r < MAX_ROWS && !danger; r++)
     for (var c = 0; c < rowCols(r); c++)
       if (state.board[r][c] !== null && cellCenter(r, c).y + R > DEADLINE_Y - ROW_H * 1.6) danger = true;
   ctx.save();
-  ctx.setLineDash([10, 8]);
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = danger && Math.floor(state.time / 280) % 2 === 0 ? "#ff5a4e" : "rgba(246,196,83,.75)";
-  ctx.beginPath(); ctx.moveTo(6, DEADLINE_Y); ctx.lineTo(W - 6, DEADLINE_Y); ctx.stroke();
+  ctx.shadowColor = danger ? "rgba(255,90,78,.95)" : "rgba(246,196,83,.9)";
+  ctx.shadowBlur = 12;
+  ctx.setLineDash([12, 8]);
+  ctx.lineWidth = 3.4;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = danger && Math.floor(state.time / 280) % 2 === 0 ? "#ff6a5c" : "#ffd968";
+  ctx.beginPath(); ctx.moveTo(10, DEADLINE_Y); ctx.lineTo(W - 10, DEADLINE_Y); ctx.stroke();
+  ctx.setLineDash([]);
+  [10, W - 10].forEach(function (kx) {
+    var kg = ctx.createRadialGradient(kx - 2, DEADLINE_Y - 2.5, 0.5, kx, DEADLINE_Y, 7);
+    kg.addColorStop(0, "#ffffff"); kg.addColorStop(0.5, "#f6c453"); kg.addColorStop(1, "#8a5a08");
+    ctx.beginPath(); ctx.arc(kx, DEADLINE_Y, 6, 0, Math.PI * 2); ctx.fillStyle = kg; ctx.fill();
+  });
   ctx.restore();
 }
 
@@ -773,10 +965,15 @@ function drawAim() {
     for (var d = 14 - (drawn % 14); d < segLen; d += 14) {
       var t = d / segLen;
       var fade = Math.max(0.25, 1 - (drawn + d) / 900);
-      ctx.beginPath();
-      ctx.arc(p1.x + (p2.x - p1.x) * t, p1.y + (p2.y - p1.y) * t, 3.4, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255,233,168," + (0.85 * fade) + ")";
-      ctx.fill();
+      var bx = p1.x + (p2.x - p1.x) * t, by = p1.y + (p2.y - p1.y) * t;
+      ctx.beginPath(); ctx.arc(bx + 1, by + 1.6, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(6,2,30," + (0.45 * fade) + ")"; ctx.fill();
+      var bead = ctx.createRadialGradient(bx - 1.2, by - 1.4, 0.4, bx, by, 3.8);
+      bead.addColorStop(0, "rgba(255,255,255," + (0.98 * fade) + ")");
+      bead.addColorStop(0.45, "rgba(255,233,168," + (0.95 * fade) + ")");
+      bead.addColorStop(1, "rgba(201,138,27," + (0.9 * fade) + ")");
+      ctx.beginPath(); ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = bead; ctx.fill();
     }
     drawn += segLen;
   }
@@ -792,72 +989,148 @@ function drawAim() {
   ctx.restore();
 }
 
+function clayPanel(cx, cy, w, h) {
+  ctx.save();
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(cx - w / 2, cy - h / 2 + 5, w, h, 18); else ctx.rect(cx - w / 2, cy - h / 2 + 5, w, h);
+  ctx.fillStyle = "rgba(6,2,34,.85)"; ctx.fill();
+  var pg = ctx.createLinearGradient(0, cy - h / 2, 0, cy + h / 2);
+  pg.addColorStop(0, "rgba(255,255,255,.34)");
+  pg.addColorStop(0.4, "rgba(96,64,220,.42)");
+  pg.addColorStop(1, "rgba(16,8,64,.72)");
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 18); else ctx.rect(cx - w / 2, cy - h / 2, w, h);
+  ctx.fillStyle = pg; ctx.fill();
+  ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,233,168,.65)"; ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - h / 2 + 9, w * 0.36, 6, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fill();
+  ctx.restore();
+}
+
 function drawCannon() {
   var a = state.aimAngle;
+  /* side clay panels first (next bubble + drop counter sit on them) */
+  clayPanel(58, H - 56, 92, 104);
+  clayPanel(W - 58, H - 56, 92, 104);
+
   ctx.save();
   ctx.translate(CANNON_X, CANNON_Y);
-  /* base */
-  var bg = ctx.createLinearGradient(0, 6, 0, 46);
-  bg.addColorStop(0, "#ffe9a8"); bg.addColorStop(0.5, "#d99a26"); bg.addColorStop(1, "#8a6420");
+  /* ground shadow + stepped clay base with side faces */
+  ctx.beginPath(); ctx.ellipse(0, 47, 58, 11, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(3,0,22,.55)"; ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(-42, 44); ctx.lineTo(-26, 8); ctx.lineTo(26, 8); ctx.lineTo(42, 44);
-  ctx.closePath(); ctx.fillStyle = bg; ctx.fill();
-  ctx.strokeStyle = "rgba(255,247,214,.8)"; ctx.lineWidth = 1.4; ctx.stroke();
-  /* barrel */
+  ctx.moveTo(-52, 46); ctx.lineTo(-40, 30); ctx.lineTo(40, 30); ctx.lineTo(52, 46);
+  ctx.closePath();
+  var step = ctx.createLinearGradient(0, 28, 0, 48);
+  step.addColorStop(0, "#ffe9a8"); step.addColorStop(0.5, "#c98a1b"); step.addColorStop(1, "#6e4a0c");
+  ctx.fillStyle = step; ctx.fill();
+  ctx.strokeStyle = "rgba(255,247,214,.85)"; ctx.lineWidth = 1.3; ctx.stroke();
+  /* left dark face / centre lit face / right mid face */
+  ctx.beginPath(); ctx.moveTo(-40, 32); ctx.lineTo(-24, 2); ctx.lineTo(-12, 2); ctx.lineTo(-16, 32); ctx.closePath();
+  ctx.fillStyle = "#8a5a10"; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(40, 32); ctx.lineTo(24, 2); ctx.lineTo(12, 2); ctx.lineTo(16, 32); ctx.closePath();
+  ctx.fillStyle = "#b07d1e"; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-16, 32); ctx.lineTo(-12, 2); ctx.lineTo(12, 2); ctx.lineTo(16, 32); ctx.closePath();
+  var face = ctx.createLinearGradient(-16, 0, 16, 0);
+  face.addColorStop(0, "#d99a26"); face.addColorStop(0.45, "#fff3c4"); face.addColorStop(1, "#c98a1b");
+  ctx.fillStyle = face; ctx.fill();
+  ctx.strokeStyle = "rgba(58,36,3,.5)"; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.moveTo(-40, 32); ctx.lineTo(-24, 2); ctx.lineTo(24, 2); ctx.lineTo(40, 32); ctx.stroke();
+  [-30, 30].forEach(function (rx) {
+    var rg = ctx.createRadialGradient(rx - 1.4, 34, 0.4, rx, 37, 5);
+    rg.addColorStop(0, "#ffffff"); rg.addColorStop(0.5, "#ffe9a8"); rg.addColorStop(1, "#7a4d08");
+    ctx.beginPath(); ctx.arc(rx, 37, 4.2, 0, Math.PI * 2); ctx.fillStyle = rg; ctx.fill();
+  });
+  /* barrel: shaded cylinder with clay rings and a deep muzzle */
   ctx.save();
   ctx.rotate(a + Math.PI / 2);
-  var barrel = ctx.createLinearGradient(-13, 0, 13, 0);
-  barrel.addColorStop(0, "#8a6420"); barrel.addColorStop(0.45, "#ffe9a8"); barrel.addColorStop(1, "#b07d1e");
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(-13, -52, 26, 52, 9); else ctx.rect(-13, -52, 26, 52);
+  ctx.ellipse(4, -20, 17, 34, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(4,2,26,.35)"; ctx.fill();
+  var barrel = ctx.createLinearGradient(-15, 0, 15, 0);
+  barrel.addColorStop(0, "#6e4a0c"); barrel.addColorStop(0.28, "#d99a26");
+  barrel.addColorStop(0.5, "#fff7d6"); barrel.addColorStop(0.74, "#f6c453"); barrel.addColorStop(1, "#8a5a10");
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(-15, -56, 30, 58, 11); else ctx.rect(-15, -56, 30, 58);
   ctx.fillStyle = barrel; ctx.fill();
-  ctx.strokeStyle = "rgba(58,36,3,.55)"; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.strokeStyle = "rgba(58,36,3,.6)"; ctx.lineWidth = 1.3; ctx.stroke();
+  [-40, -18].forEach(function (ry) {
+    var ring = ctx.createLinearGradient(-16, 0, 16, 0);
+    ring.addColorStop(0, "#5e430f"); ring.addColorStop(0.5, "#ffe9a8"); ring.addColorStop(1, "#7a4d08");
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-16.5, ry, 33, 9, 4.5); else ctx.rect(-16.5, ry, 33, 9);
+    ctx.fillStyle = ring; ctx.fill();
+    ctx.strokeStyle = "rgba(58,36,3,.55)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.55)";
+    ctx.fillRect(-13, ry + 1.2, 26, 1.6);
+  });
   ctx.beginPath();
-  ctx.ellipse(0, -52, 13, 5, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#5e430f"; ctx.fill();
-  ctx.strokeStyle = "#ffe9a8"; ctx.stroke();
+  ctx.ellipse(0, -56, 15, 6.5, 0, 0, Math.PI * 2);
+  var muzzle = ctx.createRadialGradient(0, -57.5, 1, 0, -56, 15);
+  muzzle.addColorStop(0, "#12081f"); muzzle.addColorStop(0.72, "#3a2403"); muzzle.addColorStop(1, "#8a5a10");
+  ctx.fillStyle = muzzle; ctx.fill();
+  ctx.strokeStyle = "#fff3c4"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(-5, -59.5, 6.5, 2.2, -0.25, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fill();
   ctx.restore();
   /* pivot jewel */
-  var jg = ctx.createRadialGradient(-4, -4, 2, 0, 0, 17);
-  jg.addColorStop(0, "#fff7d6"); jg.addColorStop(0.55, "#f6c453"); jg.addColorStop(1, "#a8741a");
-  ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fillStyle = jg; ctx.fill();
-  ctx.strokeStyle = "rgba(255,247,214,.9)"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(2.5, 4, 18, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(4,2,26,.45)"; ctx.fill();
+  var jg = ctx.createRadialGradient(-6, -7, 2, 0, 0, 19);
+  jg.addColorStop(0, "#ffffff"); jg.addColorStop(0.35, "#ffe9a8");
+  jg.addColorStop(0.72, "#f6c453"); jg.addColorStop(1, "#8a5a10");
+  ctx.beginPath(); ctx.arc(0, 0, 17.5, 0, Math.PI * 2); ctx.fillStyle = jg; ctx.fill();
+  ctx.strokeStyle = "rgba(255,247,214,.95)"; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-6, -8, 6.5, 3.6, -0.6, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+  var hub = ctx.createRadialGradient(-2, -2.5, 0.5, 0, 0, 6);
+  hub.addColorStop(0, "#ffffff"); hub.addColorStop(0.6, "#ff8a5c"); hub.addColorStop(1, "#b83a12");
+  ctx.fillStyle = hub; ctx.fill();
   ctx.restore();
 
   /* loaded bubble */
   if (!state.projectile && state.mode === "playing") {
     drawBubble(CANNON_X + Math.cos(a) * (R + 14), CANNON_Y + Math.sin(a) * (R + 14), R, state.current);
   }
-  /* next bubble preview (tap it to swap) */
+  /* next bubble preview on a clay pedestal (tap it to swap) */
   var nx = 58, ny = H - 52;
   ctx.save();
-  ctx.beginPath(); ctx.arc(nx, ny, 30, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fill();
-  ctx.strokeStyle = "rgba(246,196,83,.65)"; ctx.lineWidth = 1.6; ctx.stroke();
-  ctx.fillStyle = "#cfc9f5"; ctx.font = "700 10px 'Segoe UI', Arial, sans-serif";
+  ctx.beginPath(); ctx.ellipse(nx, ny + 24, 27, 7.5, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(3,0,22,.55)"; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(nx, ny + 21, 27, 8, 0, 0, Math.PI * 2);
+  var ped = ctx.createLinearGradient(0, ny + 13, 0, ny + 30);
+  ped.addColorStop(0, "#fff3c4"); ped.addColorStop(0.55, "#d99a26"); ped.addColorStop(1, "#7a4d08");
+  ctx.fillStyle = ped; ctx.fill();
+  ctx.strokeStyle = "rgba(255,247,214,.85)"; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = "#e9e4ff"; ctx.font = "800 10px 'Segoe UI', Arial, sans-serif";
   ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowOffsetY = 1.5;
   ctx.fillText("NEXT", nx, ny - 38);
   ctx.fillText("TAP = SWAP", nx, ny + 46);
   ctx.restore();
   drawBubble(nx, ny, R * 0.82, state.next);
-  /* shots-to-drop pips on the right */
+  /* shots-to-drop counter on its clay panel */
   var lv = LEVELS[state.level - 1];
   var left = lv.dropEvery - state.shotsSinceDrop;
   ctx.save();
-  ctx.fillStyle = "#cfc9f5"; ctx.font = "700 10px 'Segoe UI', Arial, sans-serif";
   ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowOffsetY = 1.5;
+  ctx.fillStyle = "#e9e4ff"; ctx.font = "800 10px 'Segoe UI', Arial, sans-serif";
   ctx.fillText("DROP IN", W - 58, H - 90);
-  ctx.fillStyle = left <= 2 ? "#ff8a7a" : "#ffe9a8";
-  ctx.font = "900 26px 'Segoe UI', Arial, sans-serif";
-  ctx.fillText(String(left), W - 58, H - 60);
-  ctx.fillStyle = "#a79fe0"; ctx.font = "600 10px 'Segoe UI', Arial, sans-serif";
-  ctx.fillText(left === 1 ? "SHOT" : "SHOTS", W - 58, H - 44);
+  ctx.fillStyle = left <= 2 ? "#ff9a8a" : "#ffe9a8";
+  ctx.font = "900 30px 'Segoe UI', Arial, sans-serif";
+  ctx.fillText(String(left), W - 58, H - 58);
+  ctx.fillStyle = "#c9c2f2"; ctx.font = "700 10px 'Segoe UI', Arial, sans-serif";
+  ctx.fillText(left === 1 ? "SHOT" : "SHOTS", W - 58, H - 42);
   ctx.restore();
 }
 
 function draw() {
   ctx.save();
-  if (state.shake > 0) {
+  if (state.shake > 0 && !REDUCED) {
     ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
   }
   drawBackground();
@@ -874,6 +1147,19 @@ function draw() {
     drawBubble(state.falling[i].x, state.falling[i].y, R, state.falling[i].color, 0.95);
   }
   if (state.projectile) {
+    if (!REDUCED) {
+      for (var ti = 1; ti <= 4; ti++) {
+        var tx = state.projectile.x - state.projectile.vx * ti * 0.85;
+        var ty = state.projectile.y - state.projectile.vy * ti * 0.85;
+        ctx.save();
+        ctx.globalAlpha = 0.3 - ti * 0.055;
+        ctx.beginPath(); ctx.arc(tx, ty, R * (1 - ti * 0.16), 0, Math.PI * 2);
+        ctx.fillStyle = PALETTE[state.projectile.color].mid; ctx.fill();
+        ctx.beginPath(); ctx.arc(tx - R * 0.3, ty - R * 0.34, R * 0.16, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fill();
+        ctx.restore();
+      }
+    }
     drawBubble(state.projectile.x, state.projectile.y, R, state.projectile.color);
   }
   drawCannon();
@@ -881,20 +1167,34 @@ function draw() {
     var pt = state.particles[i];
     ctx.save();
     ctx.globalAlpha = Math.max(0, pt.life);
+    ctx.shadowColor = pt.color; ctx.shadowBlur = 9;
     ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
     ctx.fillStyle = pt.color; ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.arc(pt.x - pt.size * 0.35, pt.y - pt.size * 0.4, Math.max(0.8, pt.size * 0.38), 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.fill();
     ctx.restore();
   }
   for (i = 0; i < state.popups.length; i++) {
     var pp = state.popups[i];
     ctx.save();
     ctx.globalAlpha = Math.max(0, pp.life);
-    ctx.font = "900 22px 'Segoe UI', Arial, sans-serif";
-    ctx.textAlign = "center";
-    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(30,16,0,.75)";
-    ctx.strokeText(pp.text, pp.x, pp.y);
-    ctx.fillStyle = "#ffe9a8";
-    ctx.fillText(pp.text, pp.x, pp.y);
+    ctx.font = "900 21px 'Segoe UI', Arial, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    var pw = ctx.measureText(pp.text).width + 26;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(pp.x - pw / 2, pp.y - 14 + 4, pw, 30, 15); else ctx.rect(pp.x - pw / 2, pp.y - 10, pw, 30);
+    ctx.fillStyle = "rgba(8,3,36,.8)"; ctx.fill();
+    var pill = ctx.createLinearGradient(0, pp.y - 15, 0, pp.y + 16);
+    pill.addColorStop(0, "rgba(255,255,255,.8)");
+    pill.addColorStop(0.42, "#f6c453");
+    pill.addColorStop(1, "#c98a1b");
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(pp.x - pw / 2, pp.y - 15, pw, 30, 15); else ctx.rect(pp.x - pw / 2, pp.y - 15, pw, 30);
+    ctx.fillStyle = pill; ctx.fill();
+    ctx.lineWidth = 1.4; ctx.strokeStyle = "rgba(255,247,214,.95)"; ctx.stroke();
+    ctx.fillStyle = "#3a2403";
+    ctx.fillText(pp.text, pp.x, pp.y + 1);
     ctx.restore();
   }
   ctx.restore();

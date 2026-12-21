@@ -18,6 +18,63 @@
   #zone .big { font-size:34px; font-weight:900; }
   #zone .small { font-size:15px; font-weight:600; opacity:.92; }
   p { color:#a8b8d8; font-size:13px; text-align:center; }
+
+  /* ---- 3D clay-gloss polish (visual only) ---- */
+  body{position:relative;overflow-x:hidden;
+    background:
+      radial-gradient(340px 300px at 88% 2%, rgba(255,233,168,.22), transparent 62%),
+      radial-gradient(620px 460px at -10% 30%, rgba(124,58,237,.34), transparent 62%),
+      radial-gradient(620px 460px at 105% 82%, rgba(34,195,238,.26), transparent 62%),
+      linear-gradient(180deg,#0b1c45,#061633 58%,#040c24) !important;}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(circle at 7% 14%, rgba(255,255,255,.9) 0 4px, rgba(236,72,153,.7) 5px 21px, rgba(140,20,80,0) 36px),
+      radial-gradient(circle at 94% 24%, rgba(255,255,255,.9) 0 4px, rgba(56,189,248,.75) 5px 20px, rgba(10,80,140,0) 34px),
+      radial-gradient(circle at 90% 88%, rgba(255,255,255,.85) 0 4px, rgba(126,211,33,.7) 5px 19px, rgba(60,110,10,0) 32px),
+      radial-gradient(2px 2px at 26% 40%, rgba(255,255,255,.7), transparent 60%),
+      radial-gradient(1.6px 1.6px at 68% 12%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(1.6px 1.6px at 44% 92%, rgba(255,255,255,.5), transparent 60%);
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));}
+  body > *{position:relative;z-index:1;}
+  h1{font-size:30px !important;font-weight:900;letter-spacing:.02em;
+    text-shadow:0 2px 0 rgba(4,10,34,.95),0 5px 0 rgba(4,10,34,.55),0 12px 20px rgba(0,0,0,.6);}
+  #hud{gap:10px !important;flex-wrap:wrap;justify-content:center;}
+  #hud > span{padding:8px 16px;border-radius:99px;
+    background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.05) 46%,rgba(0,0,0,.24)),
+      linear-gradient(165deg,#2c4a9e,#12275c 74%);
+    border:1.5px solid rgba(255,233,168,.55);
+    box-shadow:0 4px 0 rgba(4,10,34,.95),0 12px 22px rgba(0,0,0,.5),
+      inset 0 2px 0 rgba(255,255,255,.6),inset 0 -6px 10px rgba(0,0,0,.35);
+    text-shadow:0 1.5px 0 rgba(0,0,0,.5);}
+  button{transition:transform .1s ease,box-shadow .1s ease,filter .15s ease;}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;}
+    button:hover,button:active{transform:none !important;}
+  }
+
+  #zone{border-radius:30px !important;border:2.5px solid rgba(255,243,214,.8) !important;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.06) 42%,rgba(0,0,0,.28)),
+      linear-gradient(150deg,#8b5cf6,#6d28d9 48%,#06b6d4) !important;
+    box-shadow:0 10px 0 rgba(30,8,80,.98),0 40px 70px rgba(0,0,0,.65),
+      inset 0 3px 0 rgba(255,255,255,.8),inset 0 -22px 36px rgba(0,0,0,.38),
+      inset 18px 0 36px rgba(255,255,255,.14),inset -18px 0 36px rgba(0,0,0,.26) !important;
+    transition:transform .09s ease,box-shadow .09s ease,filter .15s ease,background .12s !important;}
+  #zone:hover{filter:brightness(1.1);transform:translateY(-2px);}
+  #zone:active{transform:translateY(7px) scale(.985);
+    box-shadow:0 3px 0 rgba(30,8,80,.98),0 16px 30px rgba(0,0,0,.6),
+      inset 0 3px 0 rgba(255,255,255,.7),inset 0 -14px 26px rgba(0,0,0,.36) !important;}
+  #zone.waiting{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.06) 42%,rgba(0,0,0,.3)),
+      linear-gradient(150deg,#f87171,#dc2626 52%,#991b1b) !important;
+    box-shadow:0 10px 0 rgba(80,8,8,.98),0 40px 70px rgba(0,0,0,.65),0 0 44px rgba(239,68,68,.45),
+      inset 0 3px 0 rgba(255,255,255,.8),inset 0 -22px 36px rgba(0,0,0,.4) !important;}
+  #zone.go{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.07) 42%,rgba(0,0,0,.26)),
+      linear-gradient(150deg,#4ade80,#16a34a 52%,#7ed321) !important;
+    box-shadow:0 10px 0 rgba(6,60,28,.98),0 40px 70px rgba(0,0,0,.65),0 0 54px rgba(74,222,128,.6),
+      inset 0 3px 0 rgba(255,255,255,.85),inset 0 -22px 36px rgba(0,0,0,.34) !important;}
+  #zone .big{font-size:42px !important;font-weight:900;
+    text-shadow:0 2px 0 rgba(10,4,44,.8),0 5px 0 rgba(10,4,44,.45),0 12px 22px rgba(0,0,0,.55);}
+  #zone .small{text-shadow:0 1.5px 0 rgba(10,4,44,.7);}
+
 </style>
 </head>
 <body>

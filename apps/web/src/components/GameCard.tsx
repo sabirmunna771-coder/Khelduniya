@@ -176,22 +176,27 @@ export function GameCover({ game, large = false, hideBadges = false }: { game: G
         <path d="M0 38 Q 50 18 100 32 T 200 26 V60 H0 Z" fill="rgba(4,15,39,0.34)" />
         <path d="M0 48 Q 60 32 120 44 T 200 40 V60 H0 Z" fill="rgba(4,15,39,0.42)" />
       </svg>
-      <div className="absolute inset-0 transition duration-500 group-hover:scale-[1.06]" style={{ filter: "drop-shadow(0 14px 18px rgba(2,8,26,0.45))" }}>
+      <div className="absolute inset-0 transition duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-[1.09] group-hover:-rotate-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0" style={{ filter: "drop-shadow(0 18px 16px rgba(2,8,26,0.55)) drop-shadow(0 4px 0 rgba(2,8,26,0.35))" }}>
         <Motif motif={game.motif} />
       </div>
-      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.14), transparent 34%, transparent 68%, rgba(4,15,39,0.38))" }} />
+      {/* clay-gloss: top light, deep bottom shade, inner frame shadow */}
+      <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.05) 30%, transparent 52%, rgba(4,15,39,0.52) 100%)" }} />
+      <div className="pointer-events-none absolute inset-0 shadow-[inset_0_2px_0_rgba(255,255,255,0.55),inset_0_-18px_28px_rgba(2,8,26,0.55),inset_14px_0_28px_rgba(2,8,26,0.28),inset_-14px_0_28px_rgba(2,8,26,0.28)] ring-1 ring-inset ring-white/25" />
+      {/* diagonal sheen that sweeps across the cover on hover */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-2/3 -translate-x-[160%] -skew-x-[18deg] bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[240%] motion-reduce:hidden" />
+      <div className="pointer-events-none absolute left-[12%] top-[7%] h-[26%] w-[46%] rounded-full bg-white/35 blur-md" />
       {hideBadges ? null : game.buildPath ? (
-        <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-400/90 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-emerald-950 shadow-lg backdrop-blur">
+        <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-emerald-200 via-emerald-400 to-emerald-500 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-emerald-950 shadow-[0_3px_0_rgba(6,60,28,0.9),0_10px_18px_rgba(2,8,26,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-white/60 backdrop-blur">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-900" />
           Playable
         </span>
       ) : (
-        <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-gold ring-1 ring-gold/50 backdrop-blur">
+        <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-white/25 via-black/55 to-black/75 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-gold shadow-[0_3px_0_rgba(2,8,26,0.9),0_10px_18px_rgba(2,8,26,0.5),inset_0_1px_0_rgba(255,255,255,0.55)] ring-1 ring-gold/60 backdrop-blur">
           Coming soon
         </span>
       )}
       {!hideBadges && game.isNew && (
-        <span className="absolute right-2 top-2 rounded-full bg-gradient-to-r from-lime2 to-emerald-400 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-emerald-950 shadow-lg">
+        <span className="absolute right-2 top-2 rounded-full bg-gradient-to-b from-lime-100 via-lime2 to-emerald-500 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-emerald-950 shadow-[0_3px_0_rgba(6,60,28,0.9),0_10px_18px_rgba(2,8,26,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-white/60">
           New
         </span>
       )}
@@ -228,23 +233,25 @@ export default function GameCard({ game, index = 0 }: { game: Game; index?: numb
       href={`/game/${game.slug}`}
       onClick={() => track("game_card_click", { slug: game.slug })}
       style={{ animationDelay: `${Math.min(index, 11) * 55}ms` }}
-      className="animate-rise group relative block overflow-hidden rounded-[1.35rem] bg-gradient-to-b from-white/[0.09] to-white/[0.03] shadow-[0_16px_38px_rgba(2,8,26,0.5)] ring-1 ring-white/10 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_54px_rgba(6,182,212,0.28)] hover:ring-cyan2/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan2"
+      className="animate-rise group relative block overflow-hidden rounded-[1.35rem] bg-gradient-to-b from-white/[0.14] via-white/[0.06] to-white/[0.02] shadow-[0_6px_0_rgba(2,8,26,0.85),0_20px_42px_rgba(2,8,26,0.55),inset_0_1px_0_rgba(255,255,255,0.35)] ring-1 ring-white/15 transition duration-300 ease-out will-change-transform hover:shadow-[0_10px_0_rgba(2,8,26,0.85),0_34px_62px_rgba(6,182,212,0.34),inset_0_1px_0_rgba(255,255,255,0.45)] hover:ring-cyan2/70 hover:[transform:perspective(900px)_rotateX(2.5deg)_rotateY(-2.5deg)_translateY(-7px)] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan2 motion-reduce:transition-none motion-reduce:hover:[transform:none]"
     >
-      <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+      <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+      <span className="pointer-events-none absolute inset-0 z-10 rounded-[1.35rem] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-14px_24px_rgba(2,8,26,0.35)]" />
       <div className="relative overflow-hidden">
         <GameCover game={game} />
         <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-ink/70 via-ink/10 to-transparent opacity-0 transition duration-300 group-hover:opacity-100">
-          <span className="btn-gold flex h-14 w-14 scale-75 items-center justify-center rounded-full transition duration-300 group-hover:scale-100">
-            <PlayIcon className="ml-1 h-7 w-7" />
+          <span className="btn-gold relative flex h-14 w-14 scale-75 items-center justify-center overflow-hidden rounded-full shadow-[0_5px_0_rgba(122,77,8,0.95),0_18px_32px_rgba(2,8,26,0.6),inset_0_2px_0_rgba(255,255,255,0.9),inset_0_-8px_13px_rgba(146,90,4,0.55)] ring-2 ring-white/70 transition duration-300 group-hover:scale-110 motion-reduce:transition-none">
+            <span className="pointer-events-none absolute left-[16%] top-[8%] h-[34%] w-[52%] rounded-full bg-white/70 blur-[3px]" />
+            <PlayIcon className="relative ml-1 h-7 w-7 drop-shadow-[0_2px_0_rgba(58,36,3,0.55)]" />
           </span>
         </span>
       </div>
-      <div className="relative p-3 sm:p-3.5">
+      <div className="relative bg-gradient-to-b from-white/[0.07] to-transparent p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] sm:p-3.5">
         <div className="flex items-start justify-between gap-2">
           <h3 className="truncate font-heading text-[15px] font-extrabold leading-snug text-white transition group-hover:text-cyan-200">
             {game.title}
           </h3>
-          <span className="mt-0.5 hidden shrink-0 rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-bold capitalize text-muted ring-1 ring-white/10 2xl:inline">
+          <span className="mt-0.5 hidden shrink-0 rounded-full bg-gradient-to-b from-white/[0.18] to-white/[0.04] px-2 py-0.5 text-[10px] font-bold capitalize text-muted shadow-[0_2px_0_rgba(2,8,26,0.8),inset_0_1px_0_rgba(255,255,255,0.4)] ring-1 ring-white/15 2xl:inline">
             {category?.name ?? game.category}
           </span>
         </div>
