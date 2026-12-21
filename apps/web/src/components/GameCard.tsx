@@ -244,7 +244,7 @@ export default function GameCard({ game, index = 0 }: { game: Game; index?: numb
           <h3 className="truncate font-heading text-[15px] font-extrabold leading-snug text-white transition group-hover:text-cyan-200">
             {game.title}
           </h3>
-          <span className="mt-0.5 hidden shrink-0 rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-bold capitalize text-muted ring-1 ring-white/10 xl:inline">
+          <span className="mt-0.5 hidden shrink-0 rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-bold capitalize text-muted ring-1 ring-white/10 2xl:inline">
             {category?.name ?? game.category}
           </span>
         </div>
