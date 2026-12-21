@@ -31,8 +31,8 @@ export default function ExplorePages({
   const pages = sitePages.filter((p) => p.href !== exclude);
   return (
     <section aria-label={heading}>
-      <h2 className="font-heading text-xl font-black tracking-tight text-white sm:text-2xl">{heading}</h2>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      <h2 className="heading-3d-sm font-heading text-xl font-black tracking-tight text-white sm:text-[1.7rem]">{heading}</h2>
+      <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-3">
         {pages.map((p, i) => {
           const Icon = pageIcons[p.href] ?? PlayIcon;
           return (
@@ -40,13 +40,15 @@ export default function ExplorePages({
               key={p.href}
               href={p.href}
               style={{ animationDelay: `${i * 60}ms` }}
-              className="animate-rise group relative overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-white/[0.09] to-white/[0.03] p-4 shadow-[0_16px_38px_rgba(2,8,26,0.45)] ring-1 ring-white/10 transition duration-300 hover:-translate-y-1.5 hover:ring-cyan2/60 sm:p-5"
+              className="clay-card animate-rise group relative overflow-hidden rounded-[1.6rem] p-4 ring-1 ring-white/15 hover:ring-cyan2/70 sm:p-5"
             >
-              <span className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${p.gradient} opacity-25 blur-2xl transition group-hover:opacity-50`} />
-              <span className={`relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${p.gradient} text-white shadow-lg ring-1 ring-white/25 transition duration-300 group-hover:scale-110 group-hover:-rotate-6`}>
-                <Icon className="h-6 w-6" />
+              <span className={`pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gradient-to-br ${p.gradient} opacity-30 blur-2xl transition group-hover:opacity-60`} />
+              <span className="shine-sweep" aria-hidden="true" />
+              <span className="pointer-events-none absolute inset-x-4 top-0 h-[3px] rounded-full bg-gradient-to-r from-transparent via-white/80 to-transparent" aria-hidden="true" />
+              <span className={`icon-clay relative flex h-14 w-14 items-center justify-center rounded-[1.15rem] bg-gradient-to-br ${p.gradient} text-white ring-1 ring-white/40`}>
+                <Icon className="relative h-7 w-7 drop-shadow-[0_3px_0_rgba(2,8,26,0.45)]" />
               </span>
-              <span className="relative mt-3.5 flex items-center gap-1 font-heading text-base font-extrabold text-white sm:text-lg">
+              <span className="heading-3d-sm relative mt-4 flex items-center gap-1 font-heading text-base font-extrabold text-white sm:text-lg">
                 {p.label}
                 <ChevronIcon className="h-4 w-4 text-cyan-300 transition group-hover:translate-x-1" />
               </span>

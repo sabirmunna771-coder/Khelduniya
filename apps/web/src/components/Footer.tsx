@@ -5,9 +5,12 @@ import { Logo } from "./Logo";
 
 export default function Footer() {
   return (
-    <footer className="relative mt-16 overflow-hidden bg-[#040f27e6] backdrop-blur">
-      <div className="h-px bg-gradient-to-r from-transparent via-cyan2/80 to-transparent" />
-      <div className="pointer-events-none absolute -top-32 left-1/4 h-56 w-96 rounded-full bg-violet-700/20 blur-3xl" />
+    <footer className="relative mt-20 overflow-hidden bg-gradient-to-b from-[#081c42f2] to-[#02081af5] shadow-[inset_0_3px_0_rgba(255,255,255,0.14),inset_0_-6px_0_rgba(1,5,18,0.8),0_-24px_60px_rgba(2,8,26,0.55)] backdrop-blur">
+      <div className="h-[3px] bg-gradient-to-r from-transparent via-cyan2 to-transparent shadow-[0_4px_18px_rgba(6,182,212,0.8)]" />
+      <div className="aurora animate-glow-drift -top-32 left-1/4 h-56 w-96 bg-violet-700/30" aria-hidden="true" />
+      <div className="aurora animate-aurora -bottom-28 right-1/5 h-52 w-80 bg-cyan-500/20" aria-hidden="true" />
+      <div className="sparkles" aria-hidden="true" />
+      <div className="hero-floor-glow" aria-hidden="true" />
       <div className="relative mx-auto grid max-w-7xl gap-9 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo />
@@ -16,7 +19,7 @@ export default function Footer() {
           </p>
         </div>
         <nav aria-label="Game categories">
-          <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-white">Categories</h3>
+          <h3 className="heading-3d-sm font-heading text-sm font-extrabold uppercase tracking-wider text-white">Categories</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             {categories.map((c) => (
               <li key={c.slug}>
@@ -26,7 +29,7 @@ export default function Footer() {
           </ul>
         </nav>
         <nav aria-label="Discover">
-          <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-white">Discover</h3>
+          <h3 className="heading-3d-sm font-heading text-sm font-extrabold uppercase tracking-wider text-white">Discover</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             <li><Link href="/games" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">All games</Link></li>
             <li><Link href="/categories" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Categories</Link></li>
@@ -40,7 +43,7 @@ export default function Footer() {
           </ul>
         </nav>
         <nav aria-label="Company">
-          <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-white">Company</h3>
+          <h3 className="heading-3d-sm font-heading text-sm font-extrabold uppercase tracking-wider text-white">Company</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             <li><Link href="/developer" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Developer portal</Link></li>
             <li><Link href="/developer/submit" className="inline-flex items-center gap-1.5 transition hover:translate-x-0.5 hover:text-cyan-300">Submit your game</Link></li>

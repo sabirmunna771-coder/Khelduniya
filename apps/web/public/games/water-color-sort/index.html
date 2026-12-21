@@ -454,6 +454,137 @@
     .bubbles{animation:none !important;}
     .ctl:hover,.ctl:active,.btn:hover,.btn:active,.lvl:hover,.lvl:active,.icon-btn:hover,.icon-btn:active{transform:none;}
   }
+
+  /* ===== 3D UI v2: sunlit lab shelf scene, chunky HUD (visual only) ===== */
+  body{
+    background:
+      radial-gradient(760px 480px at 88% -8%, rgba(125,211,252,.42), transparent 62%),
+      radial-gradient(680px 520px at -14% 22%, rgba(45,212,191,.3), transparent 62%),
+      radial-gradient(640px 460px at 54% 114%, rgba(124,58,237,.34), transparent 65%),
+      linear-gradient(180deg,#0d2a5e 0%,#081a42 46%,#040c26 100%);
+  }
+  .app{perspective:1000px;}
+  h1{font-size:clamp(30px,8.2vw,38px);}
+  .icon-btn{width:48px;height:48px;border-radius:17px;border-width:2px;
+    box-shadow:0 6px 0 rgba(4,10,34,.95),0 16px 28px rgba(0,0,0,.55),
+      inset 0 2px 0 rgba(255,255,255,.65),inset 0 -7px 12px rgba(0,0,0,.38);}
+  .hud{border-width:2px;border-radius:23px;padding:13px 12px;gap:9px;
+    box-shadow:0 8px 0 rgba(3,8,28,.95),0 26px 46px rgba(0,0,0,.6),
+      inset 0 2px 0 rgba(255,255,255,.6),inset 0 -12px 18px rgba(0,0,0,.4);}
+  .hud .v{font-size:24px;}
+  .hud .k{font-size:10px;}
+  .track{height:13px;}
+  /* lab back wall: window light rays + receding shelf boards behind tubes */
+  .board-wrap{
+    border-width:2.5px;border-radius:32px;padding:34px 12px 30px;
+    background:
+      radial-gradient(560px 320px at 50% -8%, rgba(165,243,252,.4), transparent 66%),
+      linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.03) 34%,rgba(0,0,0,.34) 100%),
+      linear-gradient(175deg,#1e3f8f,#0a1e4c 56%,#050f2e);
+    box-shadow:0 12px 0 rgba(3,8,28,.98),0 48px 90px rgba(0,0,0,.7),
+      0 0 56px rgba(56,189,248,.18),
+      inset 0 2px 0 rgba(255,255,255,.55),inset 0 -38px 56px rgba(0,0,0,.5),
+      inset 20px 0 42px rgba(0,0,0,.36),inset -20px 0 42px rgba(0,0,0,.36);
+  }
+  .board-wrap::before{
+    content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;z-index:0;
+    background:
+      linear-gradient(104deg,transparent 8%,rgba(220,245,255,.16) 20%,transparent 34%),
+      linear-gradient(104deg,transparent 40%,rgba(220,245,255,.12) 52%,transparent 66%),
+      linear-gradient(104deg,transparent 72%,rgba(220,245,255,.1) 82%,transparent 94%),
+      repeating-linear-gradient(180deg,transparent 0 168px,rgba(0,0,0,.34) 168px 176px,rgba(255,255,255,.1) 176px 178px),
+      repeating-linear-gradient(90deg,transparent 0 86px,rgba(255,255,255,.045) 86px 88px);
+  }
+  .board{position:relative;z-index:1;gap:34px 6px;}
+  .status{position:relative;z-index:1;}
+  .board-wrap::after{ /* thick wood shelf plank the front row stands on */
+    left:8px;right:8px;bottom:9px;height:19px;border-radius:8px;opacity:1;
+    background:
+      repeating-linear-gradient(90deg,rgba(90,50,16,.35) 0 2px,transparent 2px 64px),
+      linear-gradient(180deg,#e8b06a 0%,#b97a3a 30%,#8a5524 68%,#5e3812 100%);
+    border-top:2px solid rgba(255,236,200,.85);
+    box-shadow:0 7px 0 rgba(38,20,4,.95),0 20px 34px rgba(0,0,0,.62),
+      inset 0 3px 3px rgba(255,255,255,.55),inset 0 -7px 10px rgba(40,20,2,.6);
+  }
+  /* taller, chunkier glass tubes that lift toward the viewer */
+  .tube{width:min(84px,94%);aspect-ratio:10/25.5;
+    transition:transform .34s cubic-bezier(.2,1.6,.3,1),filter .25s ease;}
+  .tube::after{ /* wood shelf disc + deep cast shadow under each tube */
+    left:-9%;right:-9%;bottom:-17px;height:19px;
+    background:
+      radial-gradient(50% 92% at 50% 26%,#f3cd8f,#c98a45 48%,#8a5524 82%,#4e2c0c);
+    box-shadow:0 8px 0 rgba(38,20,4,.95),0 22px 30px rgba(0,0,0,.66),
+      inset 0 3px 4px rgba(255,240,210,.9),inset 0 -6px 9px rgba(40,20,2,.7);
+  }
+  .tube.selected{transform:translateY(-32px) scale(1.13) rotate(-2deg);z-index:4;
+    filter:drop-shadow(0 38px 30px rgba(0,0,0,.62)) drop-shadow(0 0 26px rgba(245,196,81,.55));}
+  .tube.selected::after{opacity:.42;transform:scale(.74) translateY(12px);}
+  .glass{border-width:3px;border-radius:10px 10px 34px 34px / 8px 8px 44px 44px;
+    box-shadow:
+      inset 0 0 0 2px rgba(255,255,255,.16),
+      inset -13px 0 22px rgba(90,150,255,.3),
+      inset 13px 0 22px rgba(255,255,255,.2),
+      inset 0 -26px 32px rgba(0,0,0,.44),
+      inset 0 12px 18px rgba(255,255,255,.18),
+      0 22px 36px rgba(0,0,0,.52);}
+  .glass::before{width:11%;left:3.5%;
+    background:linear-gradient(180deg,rgba(255,255,255,1),rgba(255,255,255,.45) 55%,rgba(255,255,255,.1));}
+  .rim{top:-5px;left:-4px;right:-4px;height:20px;border-width:3px;
+    box-shadow:0 5px 0 rgba(10,24,60,.85),0 13px 22px rgba(0,0,0,.55),
+      inset 0 4px 6px rgba(255,255,255,.7),inset 0 -5px 8px rgba(0,0,0,.6);}
+  .tube.selected .rim{box-shadow:0 0 0 3px rgba(245,196,81,.4),0 0 28px rgba(245,196,81,.8),
+    inset 0 3px 5px rgba(255,255,255,.5);}
+  /* liquid: deeper depth gradient, glossier surface, faster rising bubbles */
+  .layer{
+    background:
+      radial-gradient(circle at 28% 68%, rgba(255,255,255,.6) 0 2.8px, rgba(255,255,255,.14) 3.8px, transparent 5.4px),
+      radial-gradient(circle at 66% 40%, rgba(255,255,255,.5) 0 2.2px, rgba(255,255,255,.12) 3.2px, transparent 4.6px),
+      radial-gradient(circle at 46% 84%, rgba(255,255,255,.45) 0 1.9px, transparent 3.8px),
+      linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.06) 30%, rgba(0,0,0,.1) 60%, rgba(0,0,0,.44)),
+      linear-gradient(90deg,var(--c-dark) 0%,var(--c-main) 22%,var(--c-light) 44%,var(--c-main) 66%,var(--c-dark) 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.34),inset 0 -12px 17px rgba(0,0,0,.36),
+      inset 9px 0 15px rgba(255,255,255,.2),inset -9px 0 15px rgba(0,0,0,.3);
+  }
+  .layer.top::before{top:-7px;height:15px;
+    box-shadow:inset 0 4px 5px rgba(255,255,255,.9),inset 0 -5px 7px rgba(0,0,0,.45),
+      0 3px 7px rgba(0,0,0,.4),0 0 20px rgba(255,255,255,.26);}
+  .bubbles{opacity:.95;animation-duration:2.5s;}
+  .shine{width:21%;}
+  .badge{width:27px;height:27px;top:-15px;right:-8px;}
+  /* chunky controls + spring win sheet */
+  .ctl{border-width:2px;border-radius:21px;padding:14px 6px 12px;font-size:15.5px;
+    box-shadow:0 7px 0 rgba(4,10,34,.98),0 22px 38px rgba(0,0,0,.58),
+      inset 0 2px 0 rgba(255,255,255,.65),inset 0 -10px 16px rgba(0,0,0,.4);}
+  .ctl:active:not(:disabled){transform:translateY(5px) scale(.97);}
+  .ctl.booster{box-shadow:0 7px 0 rgba(122,77,8,.98),0 22px 40px rgba(0,0,0,.55),0 0 30px rgba(245,196,81,.35),
+      inset 0 2px 0 rgba(255,255,255,.95),inset 0 -10px 16px rgba(146,90,4,.55);}
+  .sheet{border-width:2.5px;border-radius:30px;animation:kdSheetSpring .6s cubic-bezier(.2,1.55,.3,1);}
+  @keyframes kdSheetSpring{
+    0%{opacity:0;transform:translateY(44px) scale(.88);}
+    55%{opacity:1;transform:translateY(-9px) scale(1.04);}
+    78%{transform:translateY(4px) scale(.99);}
+    100%{opacity:1;transform:none;}}
+  .sheet h2{font-size:27px;}
+  .win-stars svg{width:58px;height:58px;}
+  .win-stars svg:nth-child(2){width:72px;height:72px;}
+  .btn{border-width:2px;border-radius:18px;padding:16px 18px;font-size:16.5px;
+    box-shadow:0 7px 0 rgba(4,10,34,.98),0 20px 36px rgba(0,0,0,.55),
+      inset 0 2px 0 rgba(255,255,255,.6),inset 0 -10px 16px rgba(0,0,0,.4);}
+  .btn:active{transform:translateY(5px) scale(.97);}
+  .lvl{border-width:2px;border-radius:19px;
+    box-shadow:0 7px 0 rgba(4,10,34,.98),0 18px 32px rgba(0,0,0,.55),
+      inset 0 2px 0 rgba(255,255,255,.6),inset 0 -10px 15px rgba(0,0,0,.4);}
+  /* pour stream: thicker arc body + splash ring where it lands */
+  .stream{width:15px;box-shadow:0 0 22px rgba(255,255,255,.45),inset 3px 0 4px rgba(255,255,255,.9);}
+  .splash-ring{position:fixed;z-index:82;border-radius:50%;pointer-events:none;
+    border:3px solid rgba(255,255,255,.9);
+    box-shadow:0 0 16px rgba(255,255,255,.55),inset 0 0 10px rgba(255,255,255,.5);}
+  @media (prefers-reduced-motion:reduce){
+    .sheet{animation:none;}
+    .tube.selected{transform:translateY(-14px);}
+    .ctl:active:not(:disabled),.btn:active{transform:none;}
+  }
+
 </style>
 </head>
 <body>
@@ -896,7 +1027,7 @@ async function doPour(src, dst, amt){
   stream.style.height = Math.max(18, surfaceY - streamTop) + "px";
   stream.style.background = "linear-gradient(90deg," + c.dark + ",#ffffff 30%," + c.light + " 48%," + c.main + " 78%," + c.dark + ")";
   /* glossy splash droplets where the stream lands */
-  for(let di = 0; di < 7; di++){
+  for(let di = 0; di < 13; di++){
     const drop = document.createElement("span");
     drop.className = "splash-drop";
     const ds = 5 + Math.random()*6;
@@ -913,6 +1044,21 @@ async function doPour(src, dst, amt){
       { transform:"translate(" + dx2 + "px," + (Math.abs(dy2)*0.35) + "px) scale(.6)", opacity:0 }
     ], { duration:480 + Math.random()*220, delay:110, easing:"cubic-bezier(.2,.8,.3,1)" })
     .finished.then(() => drop.remove()).catch(() => drop.remove());
+  }
+  for(let ri = 0; ri < 2; ri++){
+    const ring = document.createElement("span");
+    ring.className = "splash-ring";
+    const rw = dRect.width * (0.42 + ri * 0.2);
+    ring.style.width = rw + "px"; ring.style.height = (rw * 0.34) + "px";
+    ring.style.left = (dRect.left + dRect.width/2 - rw/2) + "px";
+    ring.style.top = (surfaceY - rw * 0.17) + "px";
+    ring.style.borderColor = c.light;
+    document.body.appendChild(ring);
+    ring.animate([
+      { transform:"scale(.35)", opacity:.95 },
+      { transform:"scale(1.5)", opacity:0 }
+    ], { duration:520 + ri * 160, delay:120 + ri * 110, easing:"cubic-bezier(.2,.8,.3,1)" })
+    .finished.then(() => ring.remove()).catch(() => ring.remove());
   }
   document.body.appendChild(stream);
   stream.animate(
@@ -1068,12 +1214,12 @@ function sparkleAt(tubeIdx){
   if(!el) return;
   const r = el.getBoundingClientRect();
   const cx = r.left + r.width/2, cy = r.top + 8;
-  for(let i = 0; i < 12; i++){
+  for(let i = 0; i < 20; i++){
     const s = document.createElement("span");
     s.className = "spark";
     s.style.left = cx + "px"; s.style.top = cy + "px";
     document.body.appendChild(s);
-    const ang = (i/12) * Math.PI*2, dist = 34 + Math.random()*36;
+    const ang = (i/20) * Math.PI*2, dist = 40 + Math.random()*48;
     s.animate([
       { transform:"translate(-50%,-50%) scale(1)", opacity:1 },
       { transform:"translate(" + (Math.cos(ang)*dist - 3) + "px," + (Math.sin(ang)*dist - 16) + "px) scale(.25)", opacity:0 }
@@ -1088,7 +1234,7 @@ function confettiBurst(){
   canvas.width = window.innerWidth; canvas.height = window.innerHeight;
   const palette = COLORS.map(c => c.main).concat(["#f5c451", "#ffe9b0", "#ffffff"]);
   const parts = [];
-  for(let i = 0; i < 170; i++){
+  for(let i = 0; i < 240; i++){
     parts.push({
       x: Math.random()*canvas.width,
       y: -30 - Math.random()*canvas.height*0.35,

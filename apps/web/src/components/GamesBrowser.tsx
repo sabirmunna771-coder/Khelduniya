@@ -37,9 +37,7 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
       <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => setCategory("all")}
-          className={`min-h-[42px] rounded-full px-4 py-2 text-sm font-bold transition active:scale-95 ${
-            category === "all" ? "btn-brand text-white" : "bg-white/[0.06] text-muted ring-1 ring-white/10 backdrop-blur hover:bg-white/[0.12] hover:text-white"
-          }`}
+          className={`min-h-[44px] rounded-full px-5 py-2 text-sm font-extrabold ${category === "all" ? "btn-brand text-white" : "nav-pill bg-gradient-to-b from-white/[0.14] to-white/[0.05] text-muted ring-1 ring-white/15 backdrop-blur hover:text-white"}`}
         >
           All
         </button>
@@ -47,9 +45,7 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
           <button
             key={c.slug}
             onClick={() => setCategory(c.slug)}
-            className={`min-h-[42px] rounded-full px-4 py-2 text-sm font-bold transition active:scale-95 ${
-              category === c.slug ? "btn-brand text-white" : "bg-white/[0.06] text-muted ring-1 ring-white/10 backdrop-blur hover:bg-white/[0.12] hover:text-white"
-            }`}
+            className={`min-h-[44px] rounded-full px-5 py-2 text-sm font-extrabold ${category === c.slug ? "btn-brand text-white" : "nav-pill bg-gradient-to-b from-white/[0.14] to-white/[0.05] text-muted ring-1 ring-white/15 backdrop-blur hover:text-white"}`}
           >
             {c.name}
           </button>
@@ -68,7 +64,7 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            className="rounded-full bg-[#0a1f47] px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/15 outline-none backdrop-blur transition focus:ring-2 focus:ring-cyan2"
+            className="nav-pill rounded-full bg-gradient-to-b from-[#16336e] to-[#0a1f47] px-4 py-2.5 text-sm font-extrabold text-white ring-1 ring-white/20 outline-none backdrop-blur focus:ring-2 focus:ring-cyan2"
           >
             <option value="popular">Most played</option>
             <option value="rating">Highest rated</option>
@@ -89,7 +85,7 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
           <p className="mt-1 text-sm text-muted">Try another category, or turn off the playable-only filter.</p>
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-4 xl:grid-cols-6">
           {visible.map((g, i) => (
             <GameCard key={g.slug} game={g} index={i} />
           ))}

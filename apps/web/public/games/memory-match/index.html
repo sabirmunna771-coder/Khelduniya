@@ -92,6 +92,46 @@
       inset 0 2px 0 rgba(255,255,255,.8),inset 0 -10px 15px rgba(0,0,0,.3) !important;}
   #msg{text-shadow:0 2px 0 rgba(58,36,3,.9),0 6px 14px rgba(0,0,0,.55);}
 
+
+  /* ===== 3D UI v2: matching juice (visual only) ===== */
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      linear-gradient(104deg,transparent 10%,rgba(220,245,255,.1) 24%,transparent 40%),
+      linear-gradient(104deg,transparent 58%,rgba(220,245,255,.08) 70%,transparent 84%),
+      radial-gradient(120% 92% at 50% 42%,transparent 56%,rgba(2,4,26,.55) 100%);}
+  h1{font-size:36px !important;letter-spacing:.03em;}
+  #hud > span{padding:10px 19px !important;border-width:2px !important;border-radius:99px;
+    font-size:16px;box-shadow:0 6px 0 rgba(4,10,34,.98),0 18px 32px rgba(0,0,0,.55),
+      inset 0 2px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,0,0,.4) !important;}
+  button{font-weight:900;}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important;}
+  }
+
+  #board{border-width:2.5px !important;border-radius:30px !important;perspective:700px;
+    box-shadow:0 13px 0 rgba(3,8,28,.98),0 48px 88px rgba(0,0,0,.7),0 0 52px rgba(124,58,237,.3),
+      inset 0 2px 0 rgba(255,255,255,.55),inset 0 -32px 50px rgba(0,0,0,.5) !important;}
+  .card{border-width:2px !important;border-radius:19px !important;
+    box-shadow:0 8px 0 rgba(30,8,80,.98),0 22px 36px rgba(0,0,0,.58),
+      inset 0 2px 0 rgba(255,255,255,.8),inset 0 -13px 19px rgba(0,0,0,.4) !important;
+    transition:transform .3s cubic-bezier(.2,1.6,.3,1),filter .15s ease,box-shadow .15s ease !important;}
+  .card:hover{transform:translateY(-7px) rotate(-1.6deg) scale(1.06) !important;}
+  .card.open{animation:kdFlipIn .38s cubic-bezier(.2,1.5,.3,1);}
+  @keyframes kdFlipIn{
+    0%{transform:rotateY(88deg) scale(.92);}
+    60%{transform:rotateY(-9deg) scale(1.07);}
+    100%{transform:none;}}
+  .card.matched{animation:kdMatchPop .5s cubic-bezier(.2,1.7,.3,1);}
+  @keyframes kdMatchPop{
+    0%{transform:scale(1);}
+    45%{transform:scale(1.16) rotate(2deg);}
+    100%{transform:scale(1);}}
+  button.action{padding:14px 34px !important;font-size:18px !important;border-width:2px !important;
+    box-shadow:0 8px 0 rgba(30,8,80,.98),0 24px 42px rgba(0,0,0,.58),0 0 34px rgba(109,40,217,.45),
+      inset 0 2px 0 rgba(255,255,255,.8),inset 0 -10px 16px rgba(0,0,0,.36) !important;}
+  button.action:active{transform:translateY(6px) scale(.96) !important;}
+  #msg{font-size:18px;}
+
 </style>
 </head>
 <body>

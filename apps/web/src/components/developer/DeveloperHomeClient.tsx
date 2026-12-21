@@ -106,7 +106,7 @@ export default function DeveloperHomeClient() {
       </PageHeader>
 
       <section className="mt-8" aria-label="How publishing works">
-        <h2 className="font-heading text-2xl font-black text-white">How publishing works</h2>
+        <h2 className="heading-3d-sm font-heading text-2xl font-black text-white">How publishing works</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {steps.map(({ icon: Icon, title, text, gradient }) => (
             <article key={title} className="glass animate-rise rounded-[1.8rem] p-6">
@@ -124,7 +124,7 @@ export default function DeveloperHomeClient() {
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <section className="glass rounded-[2rem] p-6 sm:p-8" aria-label="Submission requirements">
-          <h2 className="font-heading text-xl font-black text-white">Submission requirements</h2>
+          <h2 className="heading-3d-sm font-heading text-xl font-black text-white">Submission requirements</h2>
           <ul className="mt-4 space-y-3">
             {requirements.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-3 text-sm leading-relaxed text-blue-100/85">
@@ -147,7 +147,7 @@ export default function DeveloperHomeClient() {
         >
           <div className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-gold/20 blur-3xl" />
           <span className="chip relative text-gold">Proposal - not final</span>
-          <h2 className="relative mt-3 font-heading text-xl font-black text-white">
+          <h2 className="heading-3d-sm relative mt-3 font-heading text-xl font-black text-white">
             Revenue share (proposed)
           </h2>
           <p className="relative mt-2 text-sm leading-relaxed text-blue-100/85">

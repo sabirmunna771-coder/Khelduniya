@@ -14,7 +14,7 @@ export default function HouseAd({ slot = "leaderboard" }: { slot?: "leaderboard"
   return (
     <aside
       aria-label="Advertisement"
-      className={`group relative mx-auto w-full overflow-hidden rounded-[1.6rem] shadow-[0_20px_50px_rgba(2,8,26,0.5)] ring-1 ring-white/15 ${
+      className={`group bevel-slab relative mx-auto w-full overflow-hidden rounded-[1.8rem] ring-1 ring-white/20 ${
         slot === "leaderboard" ? "max-w-4xl" : "max-w-sm"
       }`}
     >
@@ -30,14 +30,14 @@ export default function HouseAd({ slot = "leaderboard" }: { slot?: "leaderboard"
           <PlayIcon className="ml-0.5 h-7 w-7" />
         </span>
         <span className="min-w-0">
-          <span className="block font-heading text-lg font-black leading-tight text-white drop-shadow sm:text-xl">
+          <span className="heading-3d-sm block font-heading text-lg font-black leading-tight text-white sm:text-xl">
             Play {game.title} free now
           </span>
           <span className="mt-0.5 block text-sm font-medium leading-snug text-blue-100/85">
             {game.shortDescription} No download.
           </span>
         </span>
-        <span className={`ml-auto shrink-0 rounded-full bg-white/10 px-4 py-2 font-heading text-sm font-extrabold text-white ring-1 ring-white/25 backdrop-blur transition group-hover:bg-white/20 ${slot === "rectangle" ? "hidden" : "hidden sm:block"}`}>
+        <span className={`nav-pill ml-auto shrink-0 rounded-full bg-gradient-to-b from-white/[0.22] to-white/[0.08] px-5 py-2.5 font-heading text-sm font-extrabold text-white ring-1 ring-white/30 backdrop-blur ${slot === "rectangle" ? "hidden" : "hidden sm:block"}`}>
           Play free
         </span>
       </Link>

@@ -485,10 +485,226 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   }
+
+  /* ===== 3D UI v2 — SUNSET CITY DIORAMA (visual only) ===== */
+  :root{--px:0;--py:0}
+  body{background:
+    radial-gradient(880px 480px at 50% 108%,rgba(255,150,60,.5),rgba(255,110,70,.16) 52%,transparent 72%),
+    radial-gradient(760px 460px at 88% -8%,rgba(124,92,230,.5),transparent 60%),
+    radial-gradient(640px 440px at -14% 30%,rgba(236,72,153,.28),transparent 58%),
+    linear-gradient(180deg,#141033 0%,#2b1a56 30%,#5b2566 52%,#a03a5e 72%,#d96a3f 90%,#8a3a2a 100%);
+    background-attachment:fixed}
+  /* --- sunset diorama scene --- */
+  .scene .sun{position:absolute;left:50%;bottom:16%;width:190px;height:190px;margin-left:-95px;border-radius:50%;
+    background:radial-gradient(circle at 42% 34%,#fff7d6,#ffd166 42%,#fb923c 72%,#ea580c 100%);
+    box-shadow:0 0 0 16px rgba(255,190,90,.12),0 0 70px 30px rgba(255,160,70,.5),0 0 170px 80px rgba(255,120,60,.28),inset -22px -18px 40px rgba(160,60,5,.5),inset 14px 12px 26px rgba(255,255,255,.75);
+    transform:translate(calc(var(--px)*-9px),calc(var(--py)*-6px));animation:sunPulse 6s ease-in-out infinite alternate}
+  @keyframes sunPulse{from{opacity:.92}to{opacity:1}}
+  .scene .cloud{position:absolute;height:34px;border-radius:99px;filter:blur(7px);opacity:.8;
+    background:linear-gradient(90deg,transparent,rgba(255,205,170,.55) 22%,rgba(255,170,170,.42) 55%,transparent);
+    animation:cloudDrift 17s ease-in-out infinite alternate;will-change:transform}
+  .scene .c1{top:9%;left:-6%;width:56%}
+  .scene .c2{top:19%;right:-8%;width:64%;animation-delay:-7s;opacity:.62}
+  .scene .c3{top:30%;left:4%;width:44%;animation-delay:-12s;opacity:.5;height:26px}
+  @keyframes cloudDrift{from{transform:translateX(-3.5%)}to{transform:translateX(4.5%)}}
+  .scene .skyline{height:300px;opacity:.96;
+    background:
+      repeating-radial-gradient(circle at 6px 8px,rgba(255,224,150,.95) 0 1.8px,transparent 2.6px),
+      linear-gradient(180deg,transparent 0 24%,#3d2666 24% 100%) 0 0/12% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 48%,#33205c 48% 100%) 11% 0/10% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 12%,#452b70 12% 100%) 22% 0/12% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 40%,#33205c 40% 100%) 35% 0/10% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 20%,#3d2666 20% 100%) 46% 0/12% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 52%,#2c1c50 52% 100%) 59% 0/10% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 16%,#452b70 16% 100%) 70% 0/12% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 44%,#33205c 44% 100%) 83% 0/17% 100% no-repeat;
+    background-size:34px 44px,auto,auto,auto,auto,auto,auto,auto,auto;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26%);mask-image:linear-gradient(180deg,transparent 0,#000 26%);
+    transform:translateX(calc(var(--px)*-12px))}
+  .scene .skyline-near{position:absolute;left:-4%;right:-4%;bottom:0;height:196px;opacity:.97;
+    background:
+      repeating-radial-gradient(circle at 7px 9px,rgba(255,233,168,.98) 0 2.1px,transparent 3px),
+      repeating-radial-gradient(circle at 20px 26px,rgba(165,220,255,.9) 0 1.8px,transparent 2.7px),
+      linear-gradient(180deg,transparent 0 36%,#180f38 36% 100%) 0 0/15% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 58%,#120a2c 58% 100%) 14% 0/12% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 22%,#1e1242 22% 100%) 27% 0/14% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 50%,#120a2c 50% 100%) 42% 0/11% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 30%,#180f38 30% 100%) 54% 0/14% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 62%,#0e0824 62% 100%) 69% 0/12% 100% no-repeat,
+      linear-gradient(180deg,transparent 0 26%,#1e1242 26% 100%) 82% 0/18% 100% no-repeat;
+    background-size:40px 52px,46px 58px,auto,auto,auto,auto,auto,auto,auto;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%);mask-image:linear-gradient(180deg,transparent 0,#000 30%);
+    box-shadow:inset 0 5px 0 rgba(255,180,120,.22);
+    transform:translateX(calc(var(--px)*13px))}
+  .scene .street{bottom:-150px;height:250px;
+    background:
+      repeating-linear-gradient(90deg,transparent 0 74px,rgba(255,220,150,.20) 74px 80px,transparent 80px 150px),
+      radial-gradient(68% 92% at 50% 0%,rgba(255,170,90,.34),#2a1c4e 46%,#0d0722 82%);
+    box-shadow:inset 0 8px 0 rgba(255,200,140,.3);transform:translateX(calc(var(--px)*20px))}
+  .scene .moon{top:24px;right:5%;width:56px;height:56px;opacity:.92}
+  .scene .vignette{position:absolute;inset:0;
+    background:radial-gradient(90% 76% at 50% 40%,transparent 50%,rgba(16,4,30,.44) 86%,rgba(8,2,20,.74) 100%),
+      linear-gradient(180deg,rgba(12,4,34,.36),transparent 18%,transparent 84%,rgba(10,2,24,.52))}
+  h1{font-size:37px;filter:drop-shadow(0 3px 0 rgba(70,30,110,.95)) drop-shadow(0 6px 0 rgba(40,14,70,.6)) drop-shadow(0 13px 18px rgba(0,0,0,.6))}
+  .eyebrow{color:#ffd98a}
+  .tagline{color:#f3d9ff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+  /* --- chunky HUD --- */
+  .icon-btn{width:47px;height:47px;border:2px solid rgba(255,232,190,.5);border-radius:16px;
+    background:linear-gradient(180deg,rgba(255,244,220,.4),rgba(255,255,255,.12) 48%,rgba(92,52,160,.42));
+    box-shadow:0 6px 0 #2c1854,0 11px 0 rgba(14,5,36,.92),0 20px 32px rgba(0,0,0,.56),
+      inset 0 3px 0 rgba(255,255,255,.72),inset 0 -9px 14px rgba(40,16,84,.44)}
+  .icon-btn:active{transform:translateY(5px) scale(.96);
+    box-shadow:0 1px 0 #2c1854,0 3px 0 rgba(14,5,36,.92),0 8px 16px rgba(0,0,0,.52),inset 0 2px 0 rgba(255,255,255,.55)}
+  .hud .cell{border:2px solid rgba(255,232,190,.46);border-radius:19px;padding:9px 4px 8px;
+    background:linear-gradient(180deg,rgba(255,244,220,.38),rgba(255,255,255,.10) 48%,rgba(92,52,160,.4));
+    box-shadow:0 6px 0 #2c1854,0 11px 0 rgba(14,5,36,.92),0 20px 32px rgba(0,0,0,.54),
+      inset 0 3px 0 rgba(255,255,255,.68),inset 0 -9px 14px rgba(40,16,84,.42)}
+  .hud .value{font-size:23px;text-shadow:0 2px 0 rgba(44,20,84,.95),0 5px 9px rgba(0,0,0,.6)}
+  .hud .label{color:#ffd9a8}
+  /* --- asphalt slab diorama: curbs, perspective sheen, contact shadow --- */
+  .lot{border:2.5px solid rgba(255,226,180,.5);border-radius:30px;padding:18px 46px 18px 18px;
+    background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 12px,rgba(190,40,40,.34) 12px 24px) 0 0/100% 12px no-repeat,
+      repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 12px,rgba(190,40,40,.34) 12px 24px) 0 100%/100% 12px no-repeat,
+      repeating-linear-gradient(-45deg,rgba(255,255,255,.13) 0 12px,rgba(190,40,40,.3) 12px 24px) 0 0/12px 100% no-repeat,
+      linear-gradient(162deg,#4a3a7d 0%,#2c2158 42%,#1a123e 100%);
+    box-shadow:0 11px 0 #241548,0 18px 0 #150b32,0 25px 0 #0a051e,0 54px 76px rgba(0,0,0,.74),
+      inset 0 4px 0 rgba(255,255,255,.48),inset 0 -22px 40px rgba(0,0,0,.52),
+      inset 5px 0 16px rgba(255,214,160,.12),inset -6px 0 18px rgba(6,2,20,.45)}
+  .lot::before{inset:8px;border-radius:24px;border:2px dashed rgba(255,236,200,.2);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.14),inset 0 -14px 30px rgba(0,0,0,.34)}
+  .lot::after{left:14px;right:14px;bottom:-23px;height:32px;border-radius:0 0 26px 26px;
+    background:linear-gradient(180deg,#3a2a6e,#170d38 74%,#08041a);
+    box-shadow:inset 0 4px 0 rgba(255,220,170,.42),inset 0 -9px 15px rgba(0,0,0,.6),0 26px 40px rgba(0,0,0,.62)}
+  .board{border-radius:18px;
+    background:
+      linear-gradient(112deg,rgba(255,214,150,.20) 0%,transparent 34%,transparent 70%,rgba(255,150,90,.12) 100%),
+      radial-gradient(125% 90% at 50% -5%,rgba(255,236,200,.2),transparent 54%),
+      radial-gradient(circle at 20% 26%,rgba(0,0,0,.36) 0 32px,transparent 70px),
+      radial-gradient(circle at 82% 76%,rgba(0,0,0,.4) 0 40px,transparent 88px),
+      radial-gradient(circle at 64% 12%,rgba(0,0,0,.26) 0 22px,transparent 58px),
+      radial-gradient(rgba(255,255,255,.09) 1.1px,transparent 1.7px),
+      radial-gradient(rgba(0,0,0,.32) 1.1px,transparent 1.7px),
+      linear-gradient(180deg,#38305e 0%,#2a2450 50%,#1e1a3e 100%);
+    background-size:auto,auto,auto,auto,auto,17px 17px,23px 23px,auto;
+    background-position:0 0,0 0,0 0,0 0,0 0,0 0,8px 11px,0 0;
+    box-shadow:inset 0 0 0 2.5px rgba(0,0,0,.5),inset 0 22px 40px rgba(0,0,0,.6),
+      inset 0 -18px 34px rgba(0,0,0,.5),inset 0 4px 0 rgba(255,240,210,.22),
+      inset 6px 0 18px rgba(0,0,0,.34),inset -6px 0 18px rgba(0,0,0,.34)}
+  /* worn painted bay markings with perspective weight */
+  .bays{background-image:
+      linear-gradient(to right,rgba(250,252,255,.4) 3.5px,transparent 3.5px),
+      linear-gradient(to bottom,rgba(250,252,255,.34) 3px,transparent 3px),
+      linear-gradient(to bottom,transparent 0,transparent calc(100%/6*5),rgba(250,252,255,.16) calc(100%/6*5),rgba(250,252,255,.16) 100%);
+    filter:drop-shadow(0 2.5px 1.5px rgba(0,0,0,.55))}
+  .exit-lane{overflow:hidden;
+    background:linear-gradient(90deg,rgba(243,201,105,0) 0%,rgba(243,201,105,.2) 50%,rgba(255,190,80,.44) 100%);
+    box-shadow:inset 0 4px 0 rgba(255,220,140,.55),inset 0 -4px 0 rgba(255,220,140,.55)}
+  .exit-lane::before{content:"";position:absolute;inset:0 -60px;
+    background:repeating-linear-gradient(115deg,rgba(255,236,190,.34) 0 16px,transparent 16px 40px);
+    animation:laneFlow 1.05s linear infinite;will-change:transform}
+  @keyframes laneFlow{from{transform:translateX(0)}to{transform:translateX(44.2px)}}
+  .exit-lane::after{height:6px;margin-top:-3px;background-size:28px 6px;opacity:.95}
+  /* --- exit arch with animated chevrons --- */
+  .gate{border-radius:16px;border:2.5px solid rgba(255,232,170,.92);
+    background:linear-gradient(180deg,rgba(255,240,200,.5),rgba(243,185,60,.3) 52%,rgba(146,94,14,.42));
+    box-shadow:0 0 28px rgba(255,196,80,.66),0 8px 0 rgba(110,72,6,.92),0 18px 30px rgba(0,0,0,.56),
+      inset 0 3px 0 rgba(255,255,255,.8),inset 0 -10px 16px rgba(146,94,14,.42)}
+  .gate::before{content:"";position:absolute;top:-13px;left:-5px;right:-5px;height:17px;border-radius:12px 12px 5px 5px;
+    background:radial-gradient(5px 5px at 18% 50%,#fff7d6 40%,rgba(255,200,80,.9) 62%,transparent 72%),
+      radial-gradient(5px 5px at 50% 42%,#fff7d6 40%,rgba(255,200,80,.95) 62%,transparent 72%),
+      radial-gradient(5px 5px at 82% 50%,#fff7d6 40%,rgba(255,200,80,.9) 62%,transparent 72%),
+      linear-gradient(180deg,#ffd98a,#d99a2b 62%,#9c6508);
+    border:2px solid rgba(255,240,200,.9);
+    box-shadow:0 4px 0 rgba(110,72,6,.9),0 10px 18px rgba(0,0,0,.5),0 0 20px rgba(255,196,80,.75),inset 0 2px 0 rgba(255,255,255,.85)}
+  .gate::after{content:"";position:absolute;bottom:-9px;left:-3px;right:-3px;height:12px;border-radius:5px;
+    background:repeating-linear-gradient(45deg,#ffffff 0 9px,#d92b20 9px 18px);
+    box-shadow:0 5px 10px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 6px rgba(0,0,0,.4)}
+  .gate .chev{width:20px;height:20px;color:#fff3cf;filter:drop-shadow(0 0 8px rgba(255,210,110,.95)) drop-shadow(0 3px 3px rgba(90,55,0,.7));
+    animation:chevRun 1.05s ease-in-out infinite}
+  .gate .chev:nth-child(2){animation-delay:.2s;margin-top:-11px}
+  @keyframes chevRun{0%,100%{opacity:.4;transform:translateX(-3px) scale(.94)}50%{opacity:1;transform:translateX(3.5px) scale(1.1)}}
+  .gate .exit-word{font-size:10px;color:#fff7d6;text-shadow:0 2px 0 rgba(120,75,5,.9),0 0 12px rgba(255,210,110,.95)}
+  .lot.gate-open .gate{animation:gateOpenPulse .72s ease-in-out infinite alternate}
+  @keyframes gateOpenPulse{from{box-shadow:0 0 22px rgba(255,196,80,.65),0 8px 0 rgba(110,72,6,.92),0 18px 30px rgba(0,0,0,.56),inset 0 3px 0 rgba(255,255,255,.8)}
+    to{box-shadow:0 0 48px rgba(255,214,110,1),0 8px 0 rgba(110,72,6,.92),0 18px 30px rgba(0,0,0,.56),inset 0 3px 0 rgba(255,255,255,.9)}}
+  .wall{width:16px;border-radius:7px;
+    background:repeating-linear-gradient(45deg,#ffffff 0 9px,#e0392b 9px 18px);
+    box-shadow:5px 8px 15px rgba(0,0,0,.6),inset 4px 0 5px rgba(255,255,255,.6),inset -5px 0 7px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.32)}
+  /* --- chunky clay cars: lift, shadow, body roll --- */
+  .car{padding:clamp(2px,0.7%,5px)}
+  .car::before{left:4%;right:2%;bottom:0;height:24%;
+    background:radial-gradient(ellipse at center,rgba(6,2,18,.74),rgba(6,2,18,0) 70%)}
+  .car .body{filter:drop-shadow(0 11px 9px rgba(10,2,26,.62)) saturate(1.18) contrast(1.04)}
+  .car:hover .body{transform:translateY(-3.5px) scale(1.03)}
+  .car.dragging::before{transform:translate(9px,9px) scale(1.18);opacity:.68}
+  .car.dragging .body{transform:translateY(-9px) scale(1.075) rotate(var(--dragrot,-1.6deg));
+    filter:drop-shadow(0 24px 18px rgba(10,2,26,.68)) brightness(1.12) saturate(1.24)}
+  .car.sliding::before{transform:translate(7px,7px) scale(1.13);opacity:.76}
+  .car.sliding .body{animation:bodyRoll2 .52s cubic-bezier(.3,1.35,.45,1)}
+  @keyframes bodyRoll2{0%{transform:translateY(0) rotate(0) scale(1,1)}
+    28%{transform:translateY(-6.5px) rotate(-2.2deg) scale(1.02,1.045)}
+    58%{transform:translateY(2px) rotate(1.5deg) scale(1.03,.955)}
+    80%{transform:translateY(-1.5px) rotate(-.6deg) scale(1,1.015)}
+    100%{transform:translateY(0) rotate(0) scale(1,1)}}
+  .car.spawn{animation:spawnDrop .55s cubic-bezier(.22,1.45,.36,1) both}
+  @keyframes spawnDrop{0%{opacity:0;transform:translateY(-34px) scale(.72)}62%{opacity:1;transform:translateY(3px) scale(1.05,.94)}82%{transform:translateY(-2px) scale(.99,1.02)}100%{opacity:1;transform:none}}
+  .car.hero::before{background:radial-gradient(ellipse at center,rgba(120,20,10,.78),rgba(255,170,60,.34) 52%,rgba(120,20,10,0) 74%)}
+  .car.hero .body{filter:drop-shadow(0 11px 10px rgba(10,2,26,.62)) drop-shadow(0 0 17px rgba(255,90,60,.72)) drop-shadow(0 0 30px rgba(255,190,70,.42)) saturate(1.24)}
+  .car.selected::after,.car.hinted::after{border-radius:19px;border:3.5px solid #ffd98a;
+    box-shadow:0 0 0 4px rgba(255,205,110,.3),0 0 26px rgba(255,205,110,.8),inset 0 0 18px rgba(255,205,110,.26)}
+  .marker::after{width:30%;height:30%;
+    background:radial-gradient(circle at 34% 28%,#fffbe8,#ffd166 52%,#d99a2b 88%);
+    box-shadow:0 0 20px rgba(255,210,110,1),0 5px 0 rgba(146,94,14,.9),0 10px 17px rgba(0,0,0,.55),inset 0 4px 5px rgba(255,255,255,.9)}
+  .ghost{border:3px dashed rgba(255,220,150,.98);background:rgba(255,205,110,.2);
+    box-shadow:inset 0 0 24px rgba(255,205,110,.32),0 0 20px rgba(255,205,110,.4)}
+  /* --- clay controls --- */
+  .btn{border-radius:19px;border:2px solid rgba(255,232,190,.46);padding:14px 8px;font-size:16px;
+    background:linear-gradient(180deg,rgba(255,244,220,.4),rgba(255,255,255,.11) 48%,rgba(92,52,160,.44));
+    box-shadow:0 7px 0 #2c1854,0 12px 0 rgba(14,5,36,.92),0 23px 36px rgba(0,0,0,.56),
+      inset 0 3px 0 rgba(255,255,255,.68),inset 0 -10px 15px rgba(40,16,84,.44);
+    text-shadow:0 2px 0 rgba(44,20,84,.9)}
+  .btn:active:not(:disabled){transform:translateY(7px) scale(.985);
+    box-shadow:0 1px 0 #2c1854,0 3px 0 rgba(14,5,36,.92),0 10px 18px rgba(0,0,0,.52),inset 0 2px 0 rgba(255,255,255,.55)}
+  .btn.primary{background:linear-gradient(180deg,#ffe9a8,#f5b93e 52%,#cf8f1c);border-color:rgba(255,246,210,.92);color:#3a2403;
+    text-shadow:0 1px 0 rgba(255,255,255,.65);
+    box-shadow:0 7px 0 #96690e,0 12px 0 #664505,0 24px 38px rgba(243,185,60,.44),
+      inset 0 3px 0 rgba(255,255,255,.88),inset 0 -10px 15px rgba(150,95,5,.44)}
+  .btn.primary:active:not(:disabled){box-shadow:0 1px 0 #96690e,0 3px 0 #664505,0 10px 18px rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.78)}
+  .status{color:#f7e9ff;text-shadow:0 2px 0 rgba(44,20,84,.9),0 5px 10px rgba(0,0,0,.6);font-size:14px}
+  .foot{color:#e6d5ff;text-shadow:0 2px 6px rgba(0,0,0,.65)}
+  /* --- spring win popup, rotating stars, 3D confetti --- */
+  .panel{border:2.5px solid rgba(255,232,190,.56);border-radius:32px;
+    background:linear-gradient(172deg,rgba(96,58,158,.97),rgba(46,28,96,.98) 56%,rgba(26,15,60,.99));
+    box-shadow:0 12px 0 #1c0f42,0 19px 0 #0d0624,0 50px 86px rgba(0,0,0,.8),
+      inset 0 4px 0 rgba(255,255,255,.55),inset 0 -22px 40px rgba(8,2,26,.55)}
+  .stars{perspective:700px}
+  .stars svg{width:58px;height:58px}
+  .stars svg.earned{animation:starSpinIn .8s cubic-bezier(.22,1.45,.36,1) both;
+    filter:drop-shadow(0 6px 0 rgba(156,90,4,.82)) drop-shadow(0 14px 18px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,210,110,.8))}
+  @keyframes starSpinIn{0%{transform:scale(0) rotateY(-540deg) rotate(-24deg);opacity:0}
+    62%{transform:scale(1.3) rotateY(24deg) rotate(6deg);opacity:1}
+    82%{transform:scale(.94) rotateY(-8deg)}
+    100%{transform:scale(1) rotateY(0) rotate(0);opacity:1}}
+  .confetti{box-shadow:inset 0 2px 0 rgba(255,255,255,.62),inset 0 -3px 5px rgba(0,0,0,.3),0 5px 10px rgba(0,0,0,.34);
+    animation-name:confFall3d}
+  @keyframes confFall3d{0%{transform:translate3d(0,-14px,0) rotateX(0deg) rotateZ(0deg);opacity:1}
+    30%{transform:translate3d(var(--drift,18px),150px,0) rotateX(300deg) rotateZ(190deg);opacity:1}
+    62%{transform:translate3d(calc(var(--drift,18px)*-0.7),300px,0) rotateX(620deg) rotateZ(420deg);opacity:1}
+    100%{transform:translate3d(var(--drift,18px),480px,0) rotateX(940deg) rotateZ(var(--spin,680deg));opacity:0}}
+  .level-btn{border:2px solid rgba(255,232,190,.42);border-radius:19px;
+    background:linear-gradient(180deg,rgba(255,244,220,.36),rgba(255,255,255,.09) 50%,rgba(92,52,160,.42));
+    box-shadow:0 7px 0 #2c1854,0 12px 0 rgba(14,5,36,.92),0 20px 30px rgba(0,0,0,.54),
+      inset 0 3px 0 rgba(255,255,255,.62),inset 0 -9px 14px rgba(40,16,84,.42)}
+  .level-btn:active:not(.locked){transform:translateY(6px) scale(.97);
+    box-shadow:0 1px 0 #2c1854,0 3px 0 rgba(14,5,36,.92),0 9px 16px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.5)}
+  @media (prefers-reduced-motion: reduce){
+    .scene .cloud,.scene .sun,.exit-lane::before,.gate .chev,.lot.gate-open .gate{animation:none!important}
+  }
 </style>
 </head>
 <body>
-<div class="scene" aria-hidden="true"><div class="moon"></div><div class="skyline"></div><div class="street"></div><div class="lamp l1"></div><div class="lamp l2"></div><div class="lamp l3"></div></div>
+<div class="scene" aria-hidden="true"><div class="sun"></div><div class="moon"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="skyline"></div><div class="skyline-near"></div><div class="street"></div><div class="lamp l1"></div><div class="lamp l2"></div><div class="lamp l3"></div><div class="vignette"></div></div>
 <div class="app">
   <header>
     <div class="brand">
@@ -802,6 +1018,23 @@ function carSVG(v){
     '<ellipse cx="' + (L * 0.34) + '" cy="22" rx="' + (L * 0.20) + '" ry="7" fill="#ffffff" opacity=".34" transform="rotate(-7 ' + (L * 0.34) + ' 22)"/>' +
     '<rect x="' + (L - 12) + '" y="62" width="9" height="16" rx="4" fill="#0f172a" opacity=".55"/>' +
     '<rect x="3" y="62" width="9" height="16" rx="4" fill="#0f172a" opacity=".55"/>';
+  body +=
+    '<rect x="8" y="80" width="' + (L - 16) + '" height="7" rx="3.5" fill="#000000" opacity=".30"/>' +
+    '<rect x="10" y="84.5" width="' + (L - 20) + '" height="2.6" rx="1.3" fill="#ffffff" opacity=".22"/>' +
+    (v.l === 3
+      ? '<rect x="206" y="42" width="42" height="38" rx="6" fill="none" stroke="#000000" stroke-width="2.4" opacity=".22"/>' +
+        '<rect x="238" y="56" width="12" height="4" rx="2" fill="#000000" opacity=".3"/>' +
+        '<ellipse cx="252" cy="30" rx="34" ry="5" fill="#ffffff" opacity=".30" transform="rotate(-6 252 30)"/>'
+      : '<path d="M64 44 V80 M132 44 V80" stroke="#000000" stroke-width="2.4" opacity=".20" stroke-linecap="round"/>' +
+        '<rect x="116" y="52" width="14" height="4.4" rx="2.2" fill="#000000" opacity=".3"/>' +
+        '<rect x="70" y="52" width="14" height="4.4" rx="2.2" fill="#000000" opacity=".26"/>' +
+        '<ellipse cx="104" cy="17" rx="38" ry="5" fill="#ffffff" opacity=".38" transform="rotate(-4 104 17)"/>' +
+        '<circle cx="158" cy="40" r="6" fill="' + c.dark + '"/><circle cx="156" cy="38" r="3.4" fill="#dbeafe" opacity=".85"/>') +
+    '<path d="M14 66 Q' + (L/2) + ' 58 ' + (L - 16) + ' 64" stroke="#ffffff" stroke-width="3.4" fill="none" opacity=".24" stroke-linecap="round"/>' +
+    (v.hero
+      ? '<polygon points="196,50 200,50 200,78 192,62" fill="#fef9c3" opacity=".5"/>' +
+        '<rect x="26" y="47" width="148" height="5" rx="2.5" fill="#ffe9a8" opacity=".95"/>'
+      : '');
   if (v.d === 1) {
     return '<svg viewBox="0 0 100 ' + L + '" preserveAspectRatio="none" aria-hidden="true">' + defs +
       '<g transform="translate(100,0) rotate(90)">' + body + '</g></svg>';
@@ -900,6 +1133,7 @@ function updateHUD(){
   var best = progress.best[levelIdx + 1];
   $('hudBest').textContent = best ? best : '-';
   $('undoBtn').disabled = history.length === 0 || animating || won;
+  try { $('lot').classList.toggle('gate-open', vehicles.length > 0 && !won && rangeFor(0).canExit); } catch (err) {}
 }
 
 function startLevel(idx){
@@ -1035,7 +1269,7 @@ function spawnConfetti(){
   var panel = $('winPanel');
   panel.querySelectorAll('.confetti').forEach(function(n){ n.remove(); });
   var colors = ['#f3c969','#14b8a6','#8b5cf6','#ef4444','#0ea5e9','#ec4899'];
-  for (var i = 0; i < 42; i++) {
+  for (var i = 0; i < 76; i++) {
     var s = document.createElement('span');
     s.className = 'confetti';
     s.style.left = (Math.random() * 96) + '%';
@@ -1043,7 +1277,11 @@ function spawnConfetti(){
     s.style.animationDuration = (1.5 + Math.random() * 1.3) + 's';
     s.style.animationDelay = (Math.random() * 0.45) + 's';
     if (i % 4 === 0) s.style.borderRadius = '50%';
-    s.style.width = (6 + Math.random() * 6) + 'px';
+    if (i % 5 === 2) s.style.clipPath = 'polygon(50% 0,62% 36%,100% 36%,69% 59%,81% 100%,50% 74%,19% 100%,31% 59%,0 36%,38% 36%)';
+    s.style.setProperty('--drift', ((Math.random() - 0.5) * 90).toFixed(0) + 'px');
+    s.style.setProperty('--spin', (520 + Math.random() * 620).toFixed(0) + 'deg');
+    s.style.width = (6 + Math.random() * 7) + 'px';
+    s.style.height = (9 + Math.random() * 9) + 'px';
     panel.appendChild(s);
   }
 }
@@ -1172,6 +1410,7 @@ function attachCarHandlers(el, i){
     if (clamped !== raw) drag.hitLimit = true;
     drag.offsetCells = clamped - drag.from;
     el.classList.add('dragging');
+    el.style.setProperty('--dragrot', ((v.d === 0 ? deltaPx > 0 : deltaPx < 0) ? 1.7 : -1.7) + 'deg');
     clearOverlays();
     var px = drag.offsetCells * cellPx();
     el.style.transform = v.d === 0 ? 'translateX(' + px + 'px)' : 'translateY(' + px + 'px)';

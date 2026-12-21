@@ -69,7 +69,7 @@ export default async function CategoryPage({
           </Link>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-4 xl:grid-cols-6">
           {list.map((g, i) => (
             <GameCard key={g.slug} game={g} index={i} />
           ))}

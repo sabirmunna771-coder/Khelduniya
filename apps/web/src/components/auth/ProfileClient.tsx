@@ -100,7 +100,7 @@ export default function ProfileClient() {
               {avatarInitial(user)}
             </span>
             <div className="min-w-0">
-              <h2 className="truncate font-heading text-2xl font-black text-white">{user.name}</h2>
+              <h2 className="heading-3d-sm truncate font-heading text-2xl font-black text-white">{user.name}</h2>
               <p className="flex items-center gap-1.5 truncate text-sm text-muted">
                 <MailIcon className="h-4 w-4 shrink-0" /> {user.email}
               </p>

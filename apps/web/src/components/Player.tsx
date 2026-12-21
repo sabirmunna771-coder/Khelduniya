@@ -103,14 +103,15 @@ export default function Player({ game }: { game: Game }) {
   }
 
   const controlClass =
-    "flex min-h-[44px] items-center gap-2 rounded-full bg-white/[0.06] px-4 py-2 text-sm font-bold text-white ring-1 ring-white/10 backdrop-blur transition hover:bg-white/[0.13] hover:ring-cyan2/50 active:scale-95";
+    "nav-pill flex min-h-[46px] items-center gap-2 rounded-full bg-gradient-to-b from-white/[0.16] to-white/[0.05] px-4 py-2 text-sm font-extrabold text-white ring-1 ring-white/15 backdrop-blur hover:ring-cyan2/60";
 
   return (
     <div>
-      <div className="rounded-[2rem] bg-gradient-to-br from-violet2 via-cyan2/70 to-gold/80 p-[1.5px] shadow-[0_30px_80px_rgba(6,182,212,0.28)]">
+      <div className="player-slab relative rounded-[2.2rem] bg-gradient-to-br from-violet-400 via-cyan2 to-gold p-[3px]">
+        <span className="pointer-events-none absolute inset-x-10 top-0 z-10 h-[4px] rounded-full bg-gradient-to-r from-transparent via-white/90 to-transparent" aria-hidden="true" />
         <div
           ref={frameWrapRef}
-          className="relative overflow-hidden rounded-[calc(2rem-1.5px)] bg-black"
+          className="player-bezel relative overflow-hidden rounded-[calc(2.2rem-3px)] bg-black"
         >
           <div className="relative aspect-[16/10] w-full sm:aspect-[16/9]">
             {started && game.buildPath ? (
@@ -135,10 +136,10 @@ export default function Player({ game }: { game: Game }) {
                       <p className="chip text-cyan-100">{game.title}</p>
                       <button
                         onClick={start}
-                        className="btn-gold animate-pulse-ring group mt-5 flex items-center gap-3 rounded-full py-4 pl-6 pr-10 font-heading text-2xl font-black focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60"
+                        className="btn-gold animate-pulse-ring group mt-6 flex items-center gap-3.5 rounded-full py-4 pl-6 pr-11 font-heading text-2xl font-black focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 sm:py-5 sm:text-[1.7rem]"
                         aria-label={`Play ${game.title}`}
                       >
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3a2400] text-gold transition group-hover:scale-110">
+                        <span className="flex items-center justify-center rounded-full bg-gradient-to-b from-[#5a3d05] to-[#3a2400] p-3 text-gold shadow-[0_5px_0_rgba(20,12,0,0.9),inset_0_2px_0_rgba(255,214,102,0.55)] ring-1 ring-amber-200/40 transition group-hover:scale-110">
                           <PlayIcon className="ml-0.5 h-6 w-6" />
                         </span>
                         Play Now
@@ -167,7 +168,7 @@ export default function Player({ game }: { game: Game }) {
         </div>
       </div>
 
-      <div className="glass-soft mt-3.5 flex flex-wrap items-center gap-2 rounded-[1.6rem] p-2">
+      <div className="glass-soft mt-5 flex flex-wrap items-center gap-2.5 rounded-[1.8rem] p-2.5">
         <button onClick={fullscreen} className={controlClass}>
           <ExpandIcon className="h-4 w-4 text-cyan-300" /> Fullscreen
         </button>
@@ -177,10 +178,10 @@ export default function Player({ game }: { game: Game }) {
         <button
           onClick={onFavorite}
           aria-pressed={favorite}
-          className={`flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1 backdrop-blur transition active:scale-95 ${
+          className={`flex min-h-[46px] items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold ring-1 backdrop-blur transition ${
             favorite
-              ? "bg-gradient-to-r from-rose-500 to-coral text-white shadow-[0_10px_28px_rgba(255,90,78,0.45)] ring-rose-300/60"
-              : "bg-white/[0.06] text-white ring-white/10 hover:bg-white/[0.13] hover:ring-rose-400/50"
+              ? "bg-gradient-to-b from-rose-400 to-coral text-white shadow-[0_6px_0_rgba(120,20,20,0.95),0_18px_36px_rgba(255,90,78,0.5),inset_0_2px_0_rgba(255,255,255,0.6)] ring-rose-200/70 [text-shadow:0_2px_0_rgba(90,10,10,0.5)]"
+              : "nav-pill bg-gradient-to-b from-white/[0.16] to-white/[0.05] text-white ring-white/15 hover:ring-rose-400/60"
           }`}
         >
           <HeartIcon className="h-4 w-4" filled={favorite} />
@@ -198,7 +199,7 @@ export default function Player({ game }: { game: Game }) {
         </button>
       </div>
 
-      <div className="glass-soft mt-3.5 flex flex-wrap items-center gap-3 rounded-[1.6rem] p-4 sm:p-5">
+      <div className="glass-soft mt-5 flex flex-wrap items-center gap-3 rounded-[1.8rem] p-4 sm:p-5">
         <span className="font-heading text-sm font-extrabold text-white">Rate this game</span>
         <div className="flex items-center gap-1" role="radiogroup" aria-label={`Rate ${game.title}`}>
           {[1, 2, 3, 4, 5].map((stars) => {
@@ -212,9 +213,9 @@ export default function Player({ game }: { game: Game }) {
                 onClick={() => onRate(stars)}
                 onMouseEnter={() => setHoverRating(stars)}
                 onMouseLeave={() => setHoverRating(0)}
-                className={`rounded-full p-1.5 transition duration-150 hover:scale-125 active:scale-95 ${active ? "text-gold drop-shadow-[0_0_10px_rgba(255,184,28,0.7)]" : "text-muted"}`}
+                className={`rounded-full p-1.5 transition duration-150 hover:scale-125 hover:-rotate-6 active:scale-95 ${active ? "text-gold drop-shadow-[0_3px_0_rgba(122,77,8,0.9)] drop-shadow-[0_0_12px_rgba(255,184,28,0.75)]" : "text-muted drop-shadow-[0_2px_0_rgba(2,8,26,0.8)]"}`}
               >
-                <StarIcon className="h-6 w-6" filled={active} />
+                <StarIcon className="h-7 w-7" filled={active} />
               </button>
             );
           })}

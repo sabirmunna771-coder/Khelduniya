@@ -37,11 +37,11 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
         {" / "}
         <span className="capitalize text-white">{label}</span>
       </nav>
-      <h1 className="mt-3 font-heading text-4xl font-black capitalize tracking-tight text-white">{label} games</h1>
+      <h1 className="heading-3d mt-3 font-heading text-4xl font-black capitalize tracking-tight text-white">{label} games</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
         Free {label} games you can play instantly in your browser. No download, no install.
       </p>
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+      <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-4 xl:grid-cols-6">
         {list.map((g, i) => (
           <GameCard key={g.slug} game={g} index={i} />
         ))}

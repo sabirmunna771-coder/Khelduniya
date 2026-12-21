@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function RecentPage() {
   return (
     <div className="py-6">
-      <h1 className="font-heading text-4xl font-black tracking-tight text-white">Recently played</h1>
+      <h1 className="heading-3d font-heading text-4xl font-black tracking-tight text-white">Recently played</h1>
       <p className="mt-2 text-sm text-muted">Jump straight back into your last games. Saved on this device.</p>
       <LibraryClient mode="recent" />
     </div>

@@ -22,15 +22,15 @@ export function SectionHeader({
   hrefLabel?: string;
 }) {
   return (
-    <div className="flex items-end justify-between gap-4">
+    <div className="group flex items-end justify-between gap-4">
       <div className="flex items-center gap-3">
         {icon && (
-          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${iconClass} text-white shadow-[0_10px_26px_rgba(109,40,217,0.45)] ring-1 ring-white/25`}>
+          <span className={`icon-clay flex h-12 w-12 shrink-0 items-center justify-center rounded-[1.05rem] bg-gradient-to-br ${iconClass} text-white ring-1 ring-white/40 [&>svg]:relative [&>svg]:drop-shadow-[0_3px_0_rgba(2,8,26,0.45)]`}>
             {icon}
           </span>
         )}
         <span>
-          <h2 className="font-heading text-xl font-black leading-tight tracking-tight text-white sm:text-2xl">
+          <h2 className="heading-3d-sm font-heading text-xl font-black leading-tight tracking-tight text-white sm:text-[1.7rem]">
             {title}
           </h2>
           {subtitle && <span className="mt-0.5 block text-[13px] font-medium text-muted">{subtitle}</span>}
@@ -39,7 +39,7 @@ export function SectionHeader({
       {href && (
         <Link
           href={href}
-          className="group flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-3.5 py-2 text-[13px] font-extrabold text-cyan-200 ring-1 ring-white/10 transition hover:bg-white/[0.12] hover:text-white"
+          className="nav-pill group flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-b from-white/[0.16] to-white/[0.05] px-4 py-2.5 text-[13px] font-extrabold text-cyan-200 ring-1 ring-white/15 hover:text-white hover:ring-cyan2/70"
         >
           {hrefLabel}
           <ChevronIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
@@ -79,7 +79,7 @@ export default function Rail({
       <div className="group/rail relative">
         <div
           ref={scroller}
-          className="rail-scroll -mx-3 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 pt-1 sm:-mx-5 sm:gap-4 sm:px-5"
+          className="rail-scroll -mx-3 mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-8 pt-4 sm:-mx-5 sm:gap-4 sm:px-5"
         >
           {games.map((g, i) => (
             <div key={g.slug} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23.2%] xl:w-[15.9%]">
@@ -90,14 +90,14 @@ export default function Rail({
         <button
           onClick={() => scrollBy(-1)}
           aria-label={`Scroll ${title} left`}
-          className="glass absolute -left-2 top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-white opacity-0 transition hover:scale-110 group-hover/rail:opacity-100 lg:flex"
+          className="glass absolute -left-2 top-[38%] z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-white opacity-0 transition hover:scale-110 group-hover/rail:opacity-100 lg:flex"
         >
           <ChevronIcon dir="left" className="h-5 w-5" />
         </button>
         <button
           onClick={() => scrollBy(1)}
           aria-label={`Scroll ${title} right`}
-          className="glass absolute -right-2 top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-white opacity-0 transition hover:scale-110 group-hover/rail:opacity-100 lg:flex"
+          className="glass absolute -right-2 top-[38%] z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-white opacity-0 transition hover:scale-110 group-hover/rail:opacity-100 lg:flex"
         >
           <ChevronIcon className="h-5 w-5" />
         </button>

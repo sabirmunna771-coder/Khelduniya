@@ -79,7 +79,7 @@ export default function GamesClient() {
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[1.2rem] bg-gradient-to-br from-violet2 to-cyan2 text-white shadow-lg ring-1 ring-white/25">
             <CodeIcon className="h-7 w-7" />
           </span>
-          <h2 className="mt-4 font-heading text-xl font-black text-white">No submissions yet</h2>
+          <h2 className="heading-3d-sm mt-4 font-heading text-xl font-black text-white">No submissions yet</h2>
           <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-blue-100/80">
             Submit your first HTML5 game and it will appear here with its QA status. The demo
             examples below show how each pipeline stage looks.

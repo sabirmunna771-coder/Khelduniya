@@ -329,10 +329,192 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     transition-duration:.01ms!important}
   .frame{transform:none}
 }
+
+/* ================= V2 CINEMATIC 3D ================= */
+:root{--px:0;--py:0}
+body{background:
+ radial-gradient(700px 480px at 50% -8%,rgba(255,196,130,.55),transparent 62%),
+ radial-gradient(560px 460px at 6% 30%,rgba(255,120,160,.4),transparent 65%),
+ radial-gradient(560px 460px at 98% 24%,rgba(90,200,210,.34),transparent 65%),
+ linear-gradient(180deg,#241631 0%,#3d2447 34%,#5b3350 62%,#2a1c33 100%)}
+.scene{perspective:700px}
+.scene .wall{position:absolute;inset:0;
+ background:repeating-linear-gradient(90deg,rgba(255,220,190,.045) 0 2px,transparent 2px 92px),
+ repeating-linear-gradient(0deg,rgba(255,220,190,.03) 0 2px,transparent 2px 92px),
+ radial-gradient(ellipse 90% 62% at 50% 30%,rgba(255,190,140,.2),transparent 70%);
+ transform:translate3d(calc(var(--px)*-6px),calc(var(--py)*-4px),0)}
+.scene .window{position:absolute;left:4%;top:7%;width:150px;height:196px;border-radius:74px 74px 16px 16px;
+ background:radial-gradient(circle at 68% 24%,#fff6d8 0 13%,rgba(255,240,200,.55) 20%,transparent 34%),
+ linear-gradient(180deg,#8fd4e8,#4a7fa5 58%,#2e4a6e);
+ border:11px solid #4e3018;box-shadow:0 8px 0 #38220f,0 30px 44px rgba(0,0,0,.55),
+ inset 0 0 0 4px rgba(255,232,190,.65),inset 0 -26px 34px rgba(10,30,60,.55),inset 14px 0 24px rgba(255,255,255,.28);
+ opacity:.92;transform:translate3d(calc(var(--px)*-14px),calc(var(--py)*-9px),0)}
+.scene .window:before,.scene .window:after{content:"";position:absolute;background:#4e3018;box-shadow:inset 0 2px 0 rgba(255,232,190,.5)}
+.scene .window:before{left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%)}
+.scene .window:after{left:0;right:0;top:48%;height:8px}
+.scene .beamlight{position:absolute;left:9%;top:24%;width:340px;height:460px;opacity:.34;
+ background:linear-gradient(112deg,rgba(255,224,160,.85),rgba(255,224,160,0) 68%);
+ clip-path:polygon(0 0,38% 0,100% 100%,18% 100%);filter:blur(7px);
+ transform:translate3d(calc(var(--px)*-10px),0,0)}
+.scene .lamp{position:absolute;right:5%;top:0;width:9px;height:118px;background:linear-gradient(90deg,#2c1a10,#6b4525,#2c1a10);
+ transform:translate3d(calc(var(--px)*-18px),calc(var(--py)*-8px),0)}
+.scene .lamp:before{content:"";position:absolute;left:50%;top:112px;width:118px;height:76px;transform:translateX(-50%);
+ background:radial-gradient(ellipse 70% 90% at 50% 88%,#fff3cf,#f7c65c 46%,#c47b2a 82%,#8a5416);
+ clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);
+ filter:drop-shadow(0 18px 26px rgba(255,180,80,.5))}
+.scene .lamp:after{content:"";position:absolute;left:50%;top:150px;width:250px;height:250px;transform:translateX(-50%);
+ border-radius:50%;background:radial-gradient(circle,rgba(255,205,120,.62),rgba(255,180,90,.18) 46%,transparent 70%);
+ animation:lampglow 4.6s ease-in-out infinite}
+@keyframes lampglow{0%,100%{opacity:.75;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.09)}}
+.scene .lights{position:absolute;left:-4%;right:-4%;top:3.5%;height:70px;
+ transform:translate3d(calc(var(--px)*-22px),calc(var(--py)*-12px),0)}
+.scene .lights i{position:absolute;width:15px;height:15px;border-radius:50%;
+ box-shadow:0 0 18px 6px currentColor,inset -3px -4px 6px rgba(0,0,0,.3),inset 3px 4px 5px rgba(255,255,255,.8);
+ animation:bulb 2.8s ease-in-out infinite}
+@keyframes bulb{0%,100%{opacity:.72;transform:translateY(0) scale(.94)}50%{opacity:1;transform:translateY(3px) scale(1.1)}}
+.scene .floor{position:absolute;left:-12%;right:-12%;bottom:-4%;height:31%;
+ background:repeating-linear-gradient(93deg,rgba(0,0,0,.24) 0 3px,transparent 3px 118px),
+ repeating-linear-gradient(0deg,rgba(255,220,170,.09) 0 2px,transparent 2px 34px),
+ linear-gradient(180deg,#7a4c28,#54331b 46%,#2e1c10);
+ transform:rotateX(58deg);transform-origin:bottom;box-shadow:0 -22px 44px rgba(0,0,0,.5),inset 0 16px 26px rgba(255,215,170,.2)}
+.scene .rug{position:absolute;left:50%;bottom:-9%;width:760px;max-width:150vw;height:230px;border-radius:50%;
+ transform:translateX(-50%) translate3d(calc(var(--px)*10px),0,0);
+ background:radial-gradient(ellipse at center,#a83a5c 0 34%,#e8cfa8 35% 42%,#7a4a7e 43% 58%,#e8cfa8 59% 65%,#5b3350 66% 100%);
+ box-shadow:inset 0 12px 30px rgba(255,255,255,.22),inset 0 -18px 34px rgba(0,0,0,.5),0 -8px 30px rgba(0,0,0,.4);opacity:.9}
+.scene .plant{position:absolute;right:2.5%;bottom:9%;width:96px;height:150px;opacity:.95;
+ transform:translate3d(calc(var(--px)*-20px),calc(var(--py)*-6px),0)}
+.scene .plant:before{content:"";position:absolute;left:50%;bottom:0;width:66px;height:56px;transform:translateX(-50%);
+ background:linear-gradient(180deg,#e08a5a,#b45a34 58%,#7c3a20);clip-path:polygon(4% 0,96% 0,84% 100%,16% 100%);
+ filter:drop-shadow(0 12px 12px rgba(0,0,0,.5))}
+.scene .plant:after{content:"";position:absolute;left:50%;bottom:44px;width:96px;height:112px;transform:translateX(-50%);
+ background:radial-gradient(ellipse 34% 58% at 50% 34%,#6fbf7e 0 58%,transparent 60%),
+ radial-gradient(ellipse 32% 54% at 24% 52%,#4e9a5e 0 58%,transparent 60%),
+ radial-gradient(ellipse 32% 54% at 76% 52%,#58b368 0 58%,transparent 60%),
+ radial-gradient(ellipse 28% 48% at 38% 68%,#3d7d4c 0 58%,transparent 60%),
+ radial-gradient(ellipse 28% 48% at 64% 68%,#6fbf7e 0 58%,transparent 60%);
+ filter:drop-shadow(0 10px 10px rgba(0,0,0,.42));animation:sway 6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes sway{0%,100%{transform:translateX(-50%) rotate(-2.4deg)}50%{transform:translateX(-50%) rotate(2.4deg)}}
+.scene .vignette{position:absolute;inset:0;background:radial-gradient(ellipse 78% 66% at 50% 42%,transparent 56%,rgba(12,4,20,.62) 100%)}
+.scene .cloud{opacity:.34}.scene .hill{display:none}
+.scene .ball{transform:translate3d(calc(var(--px)*-26px),calc(var(--py)*-14px),0)}
+#app{max-width:500px;padding:14px 13px 26px}
+.hud{border-radius:26px;padding:11px 13px;border-width:2.5px;
+ box-shadow:0 9px 0 rgba(62,36,18,.72),0 24px 42px rgba(12,4,22,.6),inset 0 3px 0 #fff,inset 0 -8px 13px rgba(190,130,70,.36)}
+.logo{font-size:19px}.logo svg{width:40px;height:40px}
+.pill{padding:7px 15px;font-size:16px;min-height:40px;border-width:2.5px;
+ box-shadow:inset 0 5px 9px rgba(160,105,30,.42),inset 0 -3px 0 #fff,0 3px 0 rgba(255,255,255,.75)}
+.iconbtn{width:45px;height:45px;border-radius:16px;box-shadow:0 7px 0 rgba(62,36,18,.6),0 13px 20px rgba(12,4,22,.42),inset 0 3px 0 #fff}
+.iconbtn:active{transform:translateY(6px)}
+.levelbar .lname{font-size:20px}
+.progress{height:23px;border-width:2.5px;border-radius:999px;
+ box-shadow:inset 0 6px 11px rgba(0,0,0,.66),inset 0 -3px 0 rgba(255,255,255,.34),0 4px 0 rgba(255,255,255,.16),0 10px 20px rgba(10,3,18,.42)}
+.progress>div{position:relative;overflow:hidden;box-shadow:inset 0 -5px 8px rgba(0,0,0,.34),inset 0 3px 3px rgba(255,255,255,.65),3px 0 9px rgba(0,0,0,.36)}
+.progress>div:after{content:"";position:absolute;top:1px;bottom:55%;left:-40%;width:34%;border-radius:999px;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);animation:tubeshine 2.6s ease-in-out infinite}
+@keyframes tubeshine{0%{transform:translateX(0)}58%,100%{transform:translateX(430%)}}
+#stage{perspective:1100px}
+#stage:before{content:"";position:absolute;left:4%;right:4%;top:min(89vw,438px);height:56px;border-radius:50%;z-index:0;
+ background:radial-gradient(ellipse at center,rgba(8,2,14,.68),transparent 68%);filter:blur(5px);
+ animation:frameshadow 5.2s ease-in-out infinite}
+@keyframes frameshadow{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.93);opacity:.62}}
+.frame{padding:26px 23px 29px;border-radius:36px;z-index:1;
+ animation:framebob 5.2s ease-in-out infinite;transform-style:preserve-3d;
+ box-shadow:0 14px 0 #3c2310,0 22px 0 rgba(30,14,38,.42),0 48px 70px rgba(8,2,16,.72),
+ inset 0 4px 0 rgba(255,236,198,.95),inset 0 -11px 18px rgba(0,0,0,.52),
+ inset 8px 0 16px rgba(255,220,170,.34),inset -9px 0 18px rgba(0,0,0,.42),
+ inset 0 0 0 7px rgba(93,58,30,.5),inset 0 0 0 10px rgba(255,226,180,.42),inset 0 0 0 15px rgba(62,36,18,.42)}
+@keyframes framebob{0%,100%{transform:rotateX(2.6deg) translateY(0) rotateZ(-.25deg)}
+ 50%{transform:rotateX(1.4deg) translateY(-8px) rotateZ(.25deg)}}
+.frame .carve{position:absolute;inset:9px;border-radius:29px;pointer-events:none;z-index:3;
+ border:3px solid rgba(255,232,190,.5);
+ box-shadow:inset 0 3px 5px rgba(255,240,210,.65),inset 0 -5px 8px rgba(0,0,0,.5),
+ inset 4px 0 7px rgba(255,220,170,.3),inset -4px 0 7px rgba(0,0,0,.4),0 2px 3px rgba(0,0,0,.45)}
+.frame:before,.frame:after{width:19px;height:19px;top:12px}
+.frame:before{left:14px}.frame:after{right:14px}
+.board{border-radius:23px;padding:14px;
+ box-shadow:inset 0 11px 24px rgba(80,46,20,.68),inset 0 -5px 0 rgba(255,252,242,.92),
+ inset 8px 0 17px rgba(80,46,20,.42),inset -8px 0 17px rgba(80,46,20,.42),
+ inset 0 0 0 3px rgba(120,78,40,.34),0 3px 0 rgba(255,240,214,.5)}
+#picture{gap:2px}
+.cell{border-radius:40%;transform:scale(1.07);
+ background-image:
+  linear-gradient(116deg,transparent 35%,rgba(255,255,255,.62) 43%,rgba(255,255,255,.1) 50%,rgba(0,0,0,.34) 57%,transparent 66%),
+  linear-gradient(64deg,transparent 35%,rgba(0,0,0,.36) 43%,rgba(0,0,0,.08) 50%,rgba(255,255,255,.6) 57%,transparent 66%),
+  radial-gradient(circle at 50% 58%,rgba(0,0,0,.3),transparent 42%),
+  radial-gradient(circle at 31% 20%,rgba(255,255,255,.72),transparent 52%),
+  linear-gradient(180deg,rgba(255,255,255,.42),transparent 40%,rgba(0,0,0,.34));
+ box-shadow:0 4px 5px rgba(70,38,16,.52),inset 0 -5px 6px rgba(0,0,0,.4),inset 0 4px 5px rgba(255,255,255,.55),
+ inset -3px 0 5px rgba(0,0,0,.24),inset 3px 0 5px rgba(255,255,255,.24)}
+.cell.gone{transform:scale(.15) rotate(36deg)}
+.cell.loose{animation:loosepulse 1.15s ease-in-out infinite alternate}
+@keyframes loosepulse{from{box-shadow:0 4px 5px rgba(70,38,16,.52),inset 0 -5px 6px rgba(0,0,0,.4),inset 0 4px 5px rgba(255,255,255,.55),0 0 0 2.5px rgba(255,255,255,.95),0 0 9px 2px rgba(123,228,149,.65)}
+ to{box-shadow:0 6px 7px rgba(70,38,16,.52),inset 0 -5px 6px rgba(0,0,0,.4),inset 0 4px 5px rgba(255,255,255,.55),0 0 0 3px #fff,0 0 17px 5px rgba(123,228,149,.95)}}
+#strand{filter:drop-shadow(0 8px 6px rgba(20,5,30,.55))}
+#combo{font-size:30px;right:14px;top:-16px;letter-spacing:.3px;
+ -webkit-text-stroke:1.5px rgba(122,78,8,.85);
+ text-shadow:0 3px 0 #b97e14,0 6px 0 #7c5410,0 11px 20px rgba(0,0,0,.62)}
+#combo.show{animation:combofloat .72s cubic-bezier(.25,1.8,.45,1)}
+@keyframes combofloat{0%{transform:scale(.4) rotate(9deg) translateY(14px)}55%{transform:scale(1.3) rotate(-7deg) translateY(-7px)}
+ 100%{transform:scale(1.12) rotate(-5deg) translateY(0)}}
+.milestone{position:absolute;left:50%;top:150px;z-index:12;pointer-events:none;white-space:nowrap;
+ font-weight:900;font-size:34px;color:#ffe9b8;-webkit-text-stroke:1.5px rgba(122,78,8,.8);
+ text-shadow:0 3px 0 #b97e14,0 7px 0 #7c5410,0 14px 26px rgba(0,0,0,.65)}
+.ribbon{font-size:14.5px;margin-top:19px}.ribbon .dot{width:27px;height:27px}
+.slots{gap:9px}
+.well{max-width:90px;min-height:132px;border-radius:24px;padding:12px 4px 9px;
+ box-shadow:inset 0 11px 20px rgba(0,0,0,.68),inset 0 -4px 0 rgba(255,255,255,.36),0 3px 0 rgba(255,255,255,.16),0 14px 24px rgba(10,3,18,.4)}
+.shelfbox{border-radius:28px;padding:15px 14px 24px;margin-top:14px;
+ box-shadow:0 11px 0 rgba(62,36,18,.66),0 30px 48px rgba(10,3,18,.58),inset 0 3px 0 #fff,inset 0 -10px 16px rgba(190,130,70,.38)}
+.shelfbox:before{content:"";position:absolute;left:26px;right:26px;bottom:-17px;height:20px;z-index:-1;
+ background:linear-gradient(90deg,#4e3018 0 34px,transparent 34px calc(100% - 34px),#4e3018 calc(100% - 34px));
+ clip-path:polygon(0 0,34px 0,22px 100%,8px 100%,0 0,calc(100% - 34px) 0,100% 0,calc(100% - 8px) 100%,calc(100% - 22px) 100%)}
+.shelfbox:after{left:8px;right:8px;bottom:8px;height:14px;border-radius:8px;
+ box-shadow:0 5px 0 #38220f,0 10px 16px rgba(40,18,8,.5),inset 0 3px 0 rgba(255,236,198,.92),inset 0 -4px 6px rgba(0,0,0,.42)}
+#shelf{gap:9px;padding-bottom:13px}
+.spool{width:66px}
+.spool.small{width:52px}
+.spool:hover{transform:translateY(-6px) scale(1.07) rotate(-1.5deg)}
+.spool.loose-spool{transform:translateY(-5px)}
+.spool.loose-spool:hover{transform:translateY(-10px) scale(1.08) rotate(-1.5deg)}
+.spool:active{transform:translateY(2px) scale(.9,.94)}
+.cap{height:17px;border-width:2px;
+ box-shadow:0 5px 7px rgba(40,18,8,.58),inset 0 3.5px 3px rgba(255,244,218,.98),inset 0 -5px 6px rgba(0,0,0,.48)}
+.spool.small .cap{height:13px}
+.body{width:80%;height:68px;border-radius:9px;
+ box-shadow:inset 0 6px 8px rgba(0,0,0,.45),inset 0 -6px 8px rgba(0,0,0,.45),inset 7px 0 10px rgba(0,0,0,.34),inset -7px 0 10px rgba(0,0,0,.34)}
+.spool.small .body{height:50px}
+.yarn{background-image:
+ repeating-linear-gradient(34deg,rgba(0,0,0,.34) 0 4px,rgba(255,255,255,.16) 4px 6px,transparent 6px 9.5px),
+ repeating-linear-gradient(-34deg,rgba(255,255,255,.42) 0 4px,rgba(0,0,0,.14) 4px 6px,transparent 6px 9.5px),
+ repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2.5px,transparent 2.5px 7px),
+ linear-gradient(90deg,rgba(0,0,0,.58),rgba(0,0,0,.14) 24%,rgba(255,255,255,.72) 48%,rgba(255,255,255,.14) 64%,rgba(0,0,0,.58))}
+.spool .cname{font-size:11.5px;margin-top:7px}
+.spool.winding{animation:wind2 .22s ease-in-out infinite alternate}
+@keyframes wind2{from{transform:translateY(-9px) rotate(-5deg) scale(1.08)}to{transform:translateY(-13px) rotate(5deg) scale(1.14)}}
+.ctl{border-radius:21px;padding:16px 4px;font-size:15px;
+ box-shadow:0 9px 0 rgba(62,36,18,.62),0 20px 30px rgba(10,3,18,.48),inset 0 3.5px 0 #fff,inset 0 -6px 10px rgba(190,130,70,.36)}
+.ctl:active{transform:translateY(7px)}
+.sheet{border-radius:38px;border-width:3px;
+ box-shadow:0 13px 0 rgba(62,36,18,.58),0 52px 84px rgba(6,1,14,.72),inset 0 4px 0 #fff,inset 0 -12px 20px rgba(190,130,70,.38)}
+@keyframes sheetin{0%{transform:perspective(800px) rotateX(24deg) translateY(64px) scale(.84);opacity:0}
+ 55%{transform:perspective(800px) rotateX(-6deg) translateY(-10px) scale(1.045);opacity:1}
+ 78%{transform:perspective(800px) rotateX(3deg) translateY(3px) scale(.99)}
+ 100%{transform:none;opacity:1}}
+.win-stars svg{width:66px;height:66px;filter:drop-shadow(0 3px 0 #b97e14) drop-shadow(0 10px 12px rgba(140,90,10,.55))}
+.win-stars svg:nth-child(2){width:80px;height:80px}
+@keyframes starpop{0%{transform:scale(0) rotate(-55deg) rotateY(90deg)}62%{transform:scale(1.38) rotate(10deg) rotateY(-14deg)}
+ 84%{transform:scale(.94) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+.btn{padding:17px;border-radius:22px;font-size:17.5px;box-shadow:0 9px 0 rgba(62,36,18,.55),0 20px 30px rgba(110,62,16,.34),inset 0 3.5px 0 #fff,inset 0 -6px 10px rgba(190,130,70,.34)}
+.btn:active{transform:translateY(7px)}
+@media (max-width:400px){.spool{width:56px}.body{height:58px}.well{min-height:118px}.frame{padding:20px 16px 23px}
+ .scene .window{width:104px;height:140px}.scene .lamp{right:9%}}
+@media (prefers-reduced-motion:reduce){.frame{animation:none;transform:none}#stage:before{animation:none}
+ .scene .lamp:after,.scene .plant:after{animation:none}}
+
 </style>
 </head>
 <body>
-<div class="scene" aria-hidden="true"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hill h1"></div><div class="hill h2"></div><div class="ball b1"></div><div class="ball b2"></div><div class="ball b3"></div><div class="spark" style="left:12%;top:16%"></div><div class="spark" style="left:84%;top:12%;animation-delay:.8s"></div><div class="spark" style="left:70%;top:52%;animation-delay:1.6s"></div><div class="spark" style="left:8%;top:64%;animation-delay:2.2s"></div></div>
+<div class="scene" aria-hidden="true"><div class="wall"></div><div class="window"></div><div class="beamlight"></div><div class="lamp"></div><div class="lights"><i style="left:4.0%;top:40px;background:#ffd93d;color:#ffd93d;animation-delay:0.00s"></i><i style="left:12.4%;top:22px;background:#ff8fc0;color:#ff8fc0;animation-delay:0.22s"></i><i style="left:20.8%;top:22px;background:#7be495;color:#7be495;animation-delay:0.44s"></i><i style="left:29.200000000000003%;top:40px;background:#6fd3e7;color:#6fd3e7;animation-delay:0.66s"></i><i style="left:37.6%;top:40px;background:#c9a0ff;color:#c9a0ff;animation-delay:0.88s"></i><i style="left:46.0%;top:22px;background:#ffb35c;color:#ffb35c;animation-delay:1.10s"></i><i style="left:54.400000000000006%;top:22px;background:#ffd93d;color:#ffd93d;animation-delay:1.32s"></i><i style="left:62.800000000000004%;top:40px;background:#ff8fc0;color:#ff8fc0;animation-delay:1.54s"></i><i style="left:71.2%;top:40px;background:#7be495;color:#7be495;animation-delay:1.76s"></i><i style="left:79.60000000000001%;top:22px;background:#6fd3e7;color:#6fd3e7;animation-delay:1.98s"></i><i style="left:88.0%;top:22px;background:#c9a0ff;color:#c9a0ff;animation-delay:2.20s"></i><i style="left:96.4%;top:40px;background:#ffb35c;color:#ffb35c;animation-delay:2.42s"></i></div><div class="floor"></div><div class="rug"></div><div class="plant"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hill h1"></div><div class="hill h2"></div><div class="ball b1"></div><div class="ball b2"></div><div class="ball b3"></div><div class="spark" style="left:12%;top:16%"></div><div class="spark" style="left:84%;top:12%;animation-delay:.8s"></div><div class="spark" style="left:70%;top:52%;animation-delay:1.6s"></div><div class="spark" style="left:8%;top:64%;animation-delay:2.2s"></div><div class="spark" style="left:46%;top:9%;animation-delay:.4s"></div><div class="spark" style="left:24%;top:38%;animation-delay:1.9s"></div><div class="spark" style="left:90%;top:72%;animation-delay:2.7s"></div><div class="vignette"></div></div>
 <div id="app">
   <div class="hud">
     <div class="logo">
@@ -354,7 +536,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
   <div id="stage">
     <div id="combo"></div>
-    <div class="frame"><div class="board"><div id="picture"></div></div></div>
+    <div class="frame"><div class="carve"></div><div class="board"><div id="picture"></div></div></div>
     <div class="ribbon" id="ribbon"></div>
     <div class="slots" id="slots"></div>
     <div class="shelfbox">
@@ -630,16 +812,20 @@ function drawStrand(fromEl, cellEl, colorHex, sway){
   const mx = (a.x + b.x)/2 + (sway || 0), my = (a.y + b.y)/2;
   var d = 'M'+a.x+','+a.y+' Q'+mx+','+my+' '+b.x+','+b.y;
   strandEl.innerHTML =
-    '<path d="'+d+'" fill="none" stroke="rgba(25,8,35,.4)" stroke-width="13" stroke-linecap="round" transform="translate(0,4)"/>' +
-    '<path d="'+d+'" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="11.5" stroke-linecap="round"/>' +
-    '<path d="'+d+'" fill="none" stroke="'+colorHex+'" stroke-width="8.5" stroke-linecap="round"/>' +
-    '<path d="'+d+'" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.6" stroke-linecap="round" transform="translate(-1.6,-1.8)"/>' +
+    '<path d="'+d+'" fill="none" stroke="rgba(20,5,28,.5)" stroke-width="17" stroke-linecap="round" transform="translate(0,5)"/>' +
+    '<path d="'+d+'" fill="none" stroke="rgba(0,0,0,.38)" stroke-width="14.5" stroke-linecap="round"/>' +
+    '<path d="'+d+'" fill="none" stroke="'+colorHex+'" stroke-width="11" stroke-linecap="round"/>' +
+    '<path d="'+d+'" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="3.4" stroke-linecap="round" transform="translate(2.4,1.6)"/>' +
+    '<path d="'+d+'" fill="none" stroke="rgba(255,255,255,.62)" stroke-width="3.2" stroke-linecap="round" transform="translate(-2.2,-2.4)"/>' +
+    '<circle r="5.2" fill="rgba(255,255,255,.92)"><animateMotion dur="0.55s" repeatCount="indefinite" path="'+d+'"/></circle>' +
+    '<circle r="2.4" fill="#ffffff"><animateMotion dur="0.55s" begin="0.18s" repeatCount="indefinite" path="'+d+'"/></circle>' +
     '<circle cx="'+a.x+'" cy="'+a.y+'" r="7" fill="'+colorHex+'" stroke="rgba(255,255,255,.85)" stroke-width="2.2"/>' +
     '<circle cx="'+b.x+'" cy="'+b.y+'" r="7.5" fill="'+colorHex+'" stroke="rgba(255,255,255,.9)" stroke-width="2.2"/>' +
     '<circle cx="'+(b.x-2.4)+'" cy="'+(b.y-2.6)+'" r="2.2" fill="rgba(255,255,255,.85)"/>';
 }
 function clearStrand(){ strandEl.innerHTML = ""; }
 function spawnParticle(cellEl, colorHex){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const p = stagePoint(cellEl), d = document.createElement("div");
   const size = 7 + Math.random()*8;
   d.className = "particle"; d.style.background = colorHex;
@@ -724,7 +910,15 @@ function checkMilestones(){
   const pct = total ? removed/total*100 : 0;
   [25,50,75].forEach(m=>{
     if (pct >= m && !milestonesHit[m]){ milestonesHit[m] = true;
-      toast(m + "% of the picture unravelled.", 1600); tone(784,.16,"triangle",.08); }
+      toast(m + "% of the picture unravelled.", 1600); tone(784,.16,"triangle",.08);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+        var ms = document.createElement("div"); ms.className = "milestone";
+        ms.textContent = m + "% unravelled"; stageEl.appendChild(ms);
+        ms.animate([{transform:"translate(-50%,16px) scale(.5) rotate(-5deg)",opacity:0},
+                    {transform:"translate(-50%,-12px) scale(1.18) rotate(2deg)",opacity:1,offset:.34},
+                    {transform:"translate(-50%,-72px) scale(1) rotate(-1deg)",opacity:0}],
+                   {duration:1500,easing:"cubic-bezier(.25,1.4,.45,1)"}).onfinish = function(){ ms.remove(); };
+      } }
   });
 }
 function maybeWin(){
@@ -743,6 +937,7 @@ function maybeWin(){
   setTimeout(()=>$("winOverlay").classList.add("open"), 550);
 }
 function confetti(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const colors = ["#e5486c","#f2b544","#58b368","#3aa7b8","#7b5ea7","#ff9eb5"];
   for (let i=0;i<46;i++){
     const d = document.createElement("div"); d.className = "confetti";
@@ -835,6 +1030,21 @@ window.addEventListener("resize", ()=>{ if (!animating) clearStrand(); hideHint(
 grid = LEVELS[levelIdx].grid.map(row => row.split(""));
 total = ROWS*COLS; removed = 0; startTime = Date.now();
 makeSpools(); renderAll();
+</script>
+<script>
+/* V2 visual only: pointer parallax for the cozy-room scene layers. */
+(function(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var raf = null;
+  window.addEventListener("pointermove", function(e){
+    if (raf) return;
+    raf = requestAnimationFrame(function(){
+      raf = null;
+      document.documentElement.style.setProperty("--px", ((e.clientX / window.innerWidth) - .5).toFixed(3));
+      document.documentElement.style.setProperty("--py", ((e.clientY / window.innerHeight) - .5).toFixed(3));
+    });
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>

@@ -181,7 +181,7 @@ export default function GameDetailClient({ id }: { id: string }) {
           </section>
 
           <section className="glass rounded-[2rem] p-6 sm:p-7" aria-label="Game details">
-            <h2 className="font-heading text-lg font-black text-white">Game details</h2>
+            <h2 className="heading-3d-sm font-heading text-lg font-black text-white">Game details</h2>
             <p className="mt-2 text-sm leading-relaxed text-blue-100/85">{submission.description}</p>
             <h3 className="mt-5 text-[11px] font-extrabold uppercase tracking-wide text-muted">How to play</h3>
             <p className="mt-1 text-sm leading-relaxed text-blue-100/85">{submission.howToPlay}</p>
@@ -217,7 +217,7 @@ export default function GameDetailClient({ id }: { id: string }) {
         <div className="space-y-5">
           <section className="glass rounded-[2rem] p-6 sm:p-7" aria-label="QA checklist">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 font-heading text-lg font-black text-white">
+              <h2 className="heading-3d-sm flex items-center gap-2 font-heading text-lg font-black text-white">
                 <ShieldIcon className="h-5 w-5 text-cyan-300" /> QA checklist
               </h2>
               <span className="chip text-cyan-100">
@@ -258,7 +258,7 @@ export default function GameDetailClient({ id }: { id: string }) {
           </section>
 
           <section className="glass rounded-[2rem] p-6 sm:p-7" aria-label="Timeline">
-            <h2 className="font-heading text-lg font-black text-white">Timeline</h2>
+            <h2 className="heading-3d-sm font-heading text-lg font-black text-white">Timeline</h2>
             <ol className="mt-4 space-y-0">
               {[...submission.timeline].reverse().map((entry, i, arr) => (
                 <li key={entry.id} className="relative flex gap-3.5 pb-5 last:pb-0">
@@ -284,7 +284,7 @@ export default function GameDetailClient({ id }: { id: string }) {
 
           {!submission.seeded && (
             <section className="glass rounded-[2rem] p-6 sm:p-7" aria-label="Actions">
-              <h2 className="font-heading text-lg font-black text-white">Actions</h2>
+              <h2 className="heading-3d-sm font-heading text-lg font-black text-white">Actions</h2>
               <div className="mt-4 flex flex-wrap gap-2.5">
                 {editable && (
                   <Link

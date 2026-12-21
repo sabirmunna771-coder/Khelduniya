@@ -28,7 +28,7 @@ export default function SearchClient() {
 
   return (
     <div>
-      <h1 className="font-heading text-4xl font-black tracking-tight text-white">
+      <h1 className="heading-3d font-heading text-4xl font-black tracking-tight text-white">
         {q ? (
           <>
             Results for <span className="text-cyan2">&ldquo;{q}&rdquo;</span>
@@ -49,7 +49,7 @@ export default function SearchClient() {
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-4 xl:grid-cols-6">
           {results.map((g, i) => (
             <GameCard key={g.slug} game={g} index={i} />
           ))}

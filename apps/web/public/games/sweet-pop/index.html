@@ -411,10 +411,174 @@
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important;
       transition-duration: .01ms !important; }
   }
+
+/* ================= V2 CANDY-LAND 3D ================= */
+:root{--px:0;--py:0}
+body{background:
+ radial-gradient(680px 480px at 50% -10%,rgba(255,240,200,.95),transparent 60%),
+ radial-gradient(600px 500px at 4% 26%,rgba(255,150,205,.85),transparent 65%),
+ radial-gradient(620px 520px at 102% 18%,rgba(170,160,255,.9),transparent 65%),
+ linear-gradient(175deg,#ffe3f2 0%,#ffc7e6 30%,#e3c2f7 62%,#a9c6f8 100%)}
+.scene .rainbow{position:absolute;left:50%;top:-215px;width:640px;height:640px;border-radius:50%;
+ transform:translateX(-50%) translate3d(calc(var(--px)*-8px),calc(var(--py)*-5px),0);opacity:.62;
+ background:radial-gradient(circle,transparent 55%,rgba(157,78,221,.75) 56% 60%,rgba(58,134,255,.75) 61% 65%,
+ rgba(47,214,124,.75) 66% 70%,rgba(255,214,10,.8) 71% 75%,rgba(255,133,0,.8) 76% 80%,rgba(255,79,154,.8) 81% 85%,transparent 86%);
+ filter:blur(2px)}
+.scene .lolli{position:absolute;width:118px;height:118px;border-radius:50%;
+ box-shadow:inset -18px -22px 34px rgba(120,10,80,.42),inset 12px 14px 24px rgba(255,255,255,.55),0 26px 36px rgba(150,35,130,.42);
+ animation:lollisway 6.4s ease-in-out infinite;transform-origin:50% 130%}
+.scene .lolli:after{content:"";position:absolute;left:50%;top:92%;width:15px;height:190px;transform:translateX(-50%);
+ border-radius:8px;background:repeating-linear-gradient(38deg,#fff 0 13px,#ff8fc0 13px 26px);
+ box-shadow:inset -5px 0 8px rgba(170,40,120,.4),inset 4px 0 7px rgba(255,255,255,.75),0 16px 22px rgba(150,35,130,.3);z-index:-1}
+.scene .lolli:before{content:"";position:absolute;left:17%;top:11%;width:38%;height:24%;border-radius:50%;
+ background:radial-gradient(ellipse at center,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);transform:rotate(-24deg);z-index:2}
+.scene .lolli.l1{left:-42px;top:15%;
+ background:repeating-conic-gradient(from 12deg,#ff4f9a 0 24deg,#fff0f7 24deg 48deg)}
+.scene .lolli.l2{right:-38px;top:9%;width:96px;height:96px;animation-delay:1.5s;
+ background:repeating-conic-gradient(from -18deg,#8b5cf6 0 24deg,#f1e9ff 24deg 48deg)}
+.scene .lolli.l3{right:3%;bottom:17%;width:72px;height:72px;animation-delay:2.7s;opacity:.92;
+ background:repeating-conic-gradient(from 30deg,#2fb8c9 0 24deg,#e8fcff 24deg 48deg)}
+@keyframes lollisway{0%,100%{rotate:-3.5deg}50%{rotate:3.5deg}}
+.scene .gumdrop{position:absolute;border-radius:48% 48% 16% 16%/72% 72% 14% 14%;
+ box-shadow:inset -20px -24px 38px rgba(90,20,110,.4),inset 14px 18px 30px rgba(255,255,255,.5),0 28px 40px rgba(140,40,150,.36)}
+.scene .gumdrop:after{content:"";position:absolute;inset:7% 9%;
+ background:radial-gradient(circle 3.2px at 18% 30%,rgba(255,255,255,.95) 98%,transparent),
+ radial-gradient(circle 2.6px at 42% 18%,rgba(255,255,255,.9) 98%,transparent),
+ radial-gradient(circle 3px at 66% 34%,rgba(255,255,255,.95) 98%,transparent),
+ radial-gradient(circle 2.4px at 82% 58%,rgba(255,255,255,.85) 98%,transparent),
+ radial-gradient(circle 2.8px at 30% 62%,rgba(255,255,255,.9) 98%,transparent),
+ radial-gradient(circle 2.3px at 55% 76%,rgba(255,255,255,.85) 98%,transparent)}
+.scene .gumdrop.g1{left:-70px;bottom:-58px;width:280px;height:215px;
+ background:radial-gradient(ellipse 72% 92% at 36% 16%,#ffb3d9,#ff6fb0 56%,#c2186f);
+ transform:translate3d(calc(var(--px)*12px),0,0)}
+.scene .gumdrop.g2{right:-84px;bottom:-70px;width:320px;height:240px;
+ background:radial-gradient(ellipse 72% 92% at 36% 16%,#c9f5dc,#4fd68f 56%,#15985c);
+ transform:translate3d(calc(var(--px)*16px),0,0)}
+.scene .gumdrop.g3{left:34%;bottom:-118px;width:300px;height:210px;opacity:.85;
+ background:radial-gradient(ellipse 72% 92% at 36% 16%,#d9e9ff,#7db4ff 56%,#3568d8);
+ transform:translate3d(calc(var(--px)*8px),0,0)}
+.scene .cane{position:absolute;left:5%;bottom:24%;width:34px;height:170px;border-radius:18px;opacity:.92;
+ background:repeating-linear-gradient(42deg,#fff 0 16px,#ff4f7e 16px 32px);
+ box-shadow:inset -8px 0 13px rgba(170,20,80,.42),inset 6px 0 10px rgba(255,255,255,.8),0 22px 30px rgba(160,40,120,.36);
+ transform:rotate(9deg) translate3d(calc(var(--px)*-18px),calc(var(--py)*-8px),0)}
+.scene .cane:before{content:"";position:absolute;left:0;top:-52px;width:82px;height:82px;border-radius:50%;
+ background:repeating-conic-gradient(#fff 0 18deg,#ff4f7e 18deg 36deg);
+ -webkit-mask:radial-gradient(circle,transparent 54%,#000 56%);mask:radial-gradient(circle,transparent 54%,#000 56%);
+ filter:drop-shadow(0 10px 12px rgba(160,40,120,.35))}
+.scene .hill{display:none}
+.scene .cloud{transform:translate3d(calc(var(--px)*-12px),calc(var(--py)*-7px),0)}
+.scene .orb{transform:translate3d(calc(var(--px)*-24px),calc(var(--py)*-13px),0)}
+#app{max-width:500px;padding:16px 14px 32px}
+.glass{border-radius:30px;border-width:2.5px;
+ box-shadow:0 10px 0 rgba(150,55,145,.42),0 32px 56px rgba(140,35,125,.42),inset 0 3.5px 0 #fff,inset 0 -10px 18px rgba(200,110,200,.3)}
+.btn{border-width:2.5px;padding:16px 30px;
+ box-shadow:0 10px 0 #9c0b54,0 24px 38px rgba(233,30,127,.5),inset 0 4px 0 rgba(255,255,255,.85),inset 0 -9px 14px rgba(150,10,80,.48)}
+.btn:active{transform:translateY(8px)}
+.btn.gold{box-shadow:0 10px 0 #a85e00,0 24px 38px rgba(240,140,0,.5),inset 0 4px 0 rgba(255,255,255,.92),inset 0 -9px 14px rgba(170,95,0,.48)}
+.btn.violet{box-shadow:0 10px 0 #43187f,0 24px 38px rgba(109,40,217,.5),inset 0 4px 0 rgba(255,255,255,.85),inset 0 -9px 14px rgba(60,15,140,.5)}
+.btn.ghost{box-shadow:0 9px 0 rgba(150,55,145,.5),0 20px 32px rgba(160,40,130,.34),inset 0 3.5px 0 #fff,inset 0 -8px 13px rgba(200,110,200,.32)}
+.icon-btn{width:52px;height:52px;border-radius:19px;border-width:2.5px;
+ box-shadow:0 8px 0 rgba(150,55,145,.5),0 18px 28px rgba(160,40,130,.38),inset 0 3.5px 0 #fff,inset 0 -7px 12px rgba(200,110,200,.32)}
+.icon-btn:active{transform:translateY(7px)}
+.hero-candies .hc{width:72px;height:72px;filter:drop-shadow(0 16px 14px rgba(150,35,125,.52))}
+.hero-candies .hc:nth-child(2){width:86px;height:86px}
+h1.logo{font-size:66px}
+.level-tile{border-radius:24px;border-width:2.5px;
+ box-shadow:0 10px 0 #9c0b54,0 22px 34px rgba(216,17,111,.48),inset 0 4px 0 rgba(255,255,255,.85),inset 0 -9px 14px rgba(140,8,75,.48)}
+.level-tile.alt{box-shadow:0 10px 0 #43187f,0 22px 34px rgba(109,40,217,.48),inset 0 4px 0 rgba(255,255,255,.85),inset 0 -9px 14px rgba(60,15,140,.5)}
+.level-pill{font-size:20px;padding:13px 24px;border-width:2.5px;
+ box-shadow:0 9px 0 #43187f,0 20px 32px rgba(109,40,217,.48),inset 0 4px 0 rgba(255,255,255,.85),inset 0 -8px 13px rgba(60,15,140,.5)}
+.hud{padding:17px 18px 19px}
+.hud-stat{border-radius:21px;padding:11px 4px 12px;
+ box-shadow:inset 0 6px 13px rgba(190,90,170,.38),inset 0 -3.5px 0 #fff,0 3px 0 rgba(255,255,255,.65)}
+.hud-stat .value{font-size:33px}
+.goal-chip{font-size:16.5px;padding:5px 16px 5px 7px;
+ box-shadow:0 7px 0 rgba(150,55,145,.46),0 14px 22px rgba(160,40,130,.3),inset 0 3px 0 #fff,inset 0 -5px 9px rgba(200,110,200,.3)}
+.goal-chip .mini{width:34px;height:34px}
+.star-track{height:23px;margin-top:19px;border-width:2px;
+ box-shadow:inset 0 6px 12px rgba(90,30,110,.55),inset 0 -3px 0 rgba(255,255,255,.6),0 4px 0 rgba(255,255,255,.4)}
+.star-fill{overflow:hidden;box-shadow:inset 0 -5px 8px rgba(150,60,0,.4),inset 0 3px 3px rgba(255,255,255,.7),3px 0 10px rgba(200,90,20,.55)}
+.star-fill:after{content:"";position:absolute;top:1px;bottom:55%;left:-40%;width:32%;border-radius:999px;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);animation:tubeshine 2.6s ease-in-out infinite}
+@keyframes tubeshine{0%{transform:translateX(0)}58%,100%{transform:translateX(460%)}}
+.star-mark{width:33px;height:33px}
+.board-frame{padding:17px;border-radius:44px;border-width:3px;
+ background:linear-gradient(168deg,#fff5fa 0%,#ffd3e8 34%,#ff9ecb 68%,#e56aa9 100%);
+ box-shadow:0 15px 0 #b23a7d,0 23px 0 rgba(110,35,120,.34),0 52px 80px rgba(130,30,115,.55),
+ inset 0 4px 0 #fff,inset 0 -15px 26px rgba(160,30,105,.44),
+ inset 9px 0 18px rgba(255,255,255,.5),inset -10px 0 20px rgba(160,30,105,.34)}
+.board-frame:before{content:"";position:absolute;left:12px;right:12px;top:-4px;height:26px;z-index:3;pointer-events:none;
+ background:radial-gradient(circle 17px at 17px 2px,#fff8fc 96%,transparent),
+ radial-gradient(circle 13px at 58px 2px,#fff8fc 96%,transparent),
+ radial-gradient(circle 19px at 104px 2px,#fff8fc 96%,transparent),
+ radial-gradient(circle 12px at 148px 2px,#fff8fc 96%,transparent),
+ radial-gradient(circle 17px at 192px 2px,#fff8fc 96%,transparent),
+ radial-gradient(circle 13px at 236px 2px,#fff8fc 96%,transparent),
+ radial-gradient(circle 19px at 282px 2px,#fff8fc 96%,transparent),
+ radial-gradient(circle 12px at 326px 2px,#fff8fc 96%,transparent),
+ radial-gradient(circle 17px at 370px 2px,#fff8fc 96%,transparent),
+ radial-gradient(circle 14px at 414px 2px,#fff8fc 96%,transparent);
+ background-repeat:no-repeat;filter:drop-shadow(0 6px 5px rgba(180,50,130,.34))}
+.board-frame.shakebig{animation:boardshake .46s ease}
+@keyframes boardshake{0%,100%{transform:translate(0,0) rotate(0)}18%{transform:translate(-7px,3px) rotate(-.8deg)}
+ 38%{transform:translate(7px,-3px) rotate(.8deg)}58%{transform:translate(-5px,-2px) rotate(-.5deg)}
+ 78%{transform:translate(4px,2px) rotate(.4deg)}}
+#board{border-radius:32px;
+ background:
+  radial-gradient(circle at 50% 40%,rgba(255,255,255,.3),transparent 74%),
+  radial-gradient(circle at 50% 54%,rgba(255,255,255,.34) 0 34%,rgba(120,45,140,.24) 52%,rgba(255,255,255,.16) 68%,transparent 72%),
+  conic-gradient(rgba(255,255,255,.4) 25%,rgba(255,190,225,.2) 0 50%,rgba(255,255,255,.4) 0 75%,rgba(255,190,225,.2) 0);
+ background-size:100% 100%,12.5% 12.5%,25% 25%;
+ background-color:rgba(196,92,168,.34);
+ box-shadow:inset 0 13px 32px rgba(105,30,120,.62),inset 0 -5px 0 rgba(255,255,255,.62),
+ inset 9px 0 20px rgba(105,30,120,.36),inset -9px 0 20px rgba(105,30,120,.36),
+ inset 0 0 0 3px rgba(255,255,255,.5)}
+.candy{padding:1.1%;transition:transform .46s cubic-bezier(.28,1.42,.42,1)}
+.candy::before{left:9%;right:9%;bottom:1.5%;height:16%;
+ background:radial-gradient(ellipse at center,rgba(80,15,90,.62),transparent 68%);filter:blur(2px)}
+.candy .art{filter:drop-shadow(0 7px 5px rgba(105,20,95,.52)) drop-shadow(0 2px 0 rgba(255,255,255,.35));
+ transition:transform .2s cubic-bezier(.28,1.8,.45,1)}
+.candy:hover .art{transform:translateY(-5%) scale(1.13,1.07) rotate(-2deg)}
+.candy:active .art{transform:translateY(3%) scale(1.18,.8)}
+.candy.selected{z-index:6}
+.candy.selected .art{filter:drop-shadow(0 0 16px rgba(255,255,255,1)) drop-shadow(0 14px 11px rgba(105,20,95,.58))}
+@keyframes selBounce{from{transform:translateY(2%) scale(1.24,.9) rotate(-4deg)}
+ to{transform:translateY(-11%) scale(1.02,1.3) rotate(4deg)}}
+.candy.selected::after{inset:-1%;border-width:5px;border-radius:31%;
+ box-shadow:0 0 0 3px var(--pink),0 0 28px rgba(255,79,154,1),inset 0 0 18px rgba(255,255,255,.65)}
+.candy .art.bomb{animation:bombpulse 1.05s ease-in-out infinite alternate}
+@keyframes bombpulse{from{transform:scale(1) rotate(-2deg);filter:drop-shadow(0 0 7px rgba(255,190,230,.85)) drop-shadow(0 8px 6px rgba(60,10,50,.55))}
+ to{transform:scale(1.09) rotate(2deg);filter:drop-shadow(0 0 19px rgba(255,120,200,1)) drop-shadow(0 12px 9px rgba(60,10,50,.55))}}
+.candy .art.striped{filter:drop-shadow(0 0 10px rgba(255,255,255,.85)) drop-shadow(0 8px 6px rgba(105,20,95,.55))}
+@keyframes popOut{0%{transform:scale(1,1);opacity:1}30%{transform:scale(1.58,.76) rotate(6deg);opacity:1}
+ 54%{transform:scale(.8,1.46) rotate(-9deg);opacity:1}100%{transform:scale(0) rotate(-22deg);opacity:0}}
+@keyframes bornIn{0%{transform:scale(.1) rotate(-42deg)}48%{transform:scale(1.46,.78) rotate(10deg)}
+ 70%{transform:scale(.88,1.2) rotate(-5deg)}88%{transform:scale(1.08,.94) rotate(2deg)}100%{transform:scale(1,1) rotate(0)}}
+.float-score{font-size:33px;-webkit-text-stroke:1.5px rgba(150,8,84,.75);
+ text-shadow:0 3px 0 var(--pink-deep),0 7px 0 rgba(150,8,84,.55),0 13px 22px rgba(190,25,115,.65)}
+.beam{box-shadow:0 0 34px 12px rgba(255,170,225,.98)}
+.game-actions .btn{padding:16px 8px;font-size:17.5px}
+.popup{border-radius:40px;border-width:3px;padding:34px 27px 28px;
+ box-shadow:0 14px 0 rgba(150,55,145,.5),0 56px 92px rgba(70,12,85,.62),inset 0 4px 0 #fff,inset 0 -13px 22px rgba(200,110,200,.36)}
+@keyframes popIn{0%{opacity:0;transform:perspective(800px) rotateX(26deg) scale(.58) translateY(56px) rotate(-2.5deg)}
+ 55%{opacity:1;transform:perspective(800px) rotateX(-7deg) scale(1.06) translateY(-9px) rotate(.8deg)}
+ 78%{transform:perspective(800px) rotateX(3deg) scale(.985) translateY(3px)}
+ 100%{opacity:1;transform:none}}
+.popup h2{font-size:41px}
+.win-stars svg{width:72px;height:72px;filter:drop-shadow(0 4px 0 #c47b00) drop-shadow(0 12px 13px rgba(170,100,0,.55))}
+.win-stars .ws:nth-child(2) svg{width:90px;height:90px}
+@keyframes starIn{0%{transform:scale(0) rotate(-52deg) rotateY(95deg)}
+ 62%{transform:scale(1.42) rotate(11deg) rotateY(-16deg)}84%{transform:scale(.94) rotate(-3deg)}
+ 100%{transform:scale(1) rotate(0)}}
+@media (max-width:400px){h1.logo{font-size:54px}.hud-stat .value{font-size:27px}
+ .scene .lolli.l1{left:-64px}.scene .lolli.l2{right:-58px}.scene .cane{display:none}}
+@media (prefers-reduced-motion:reduce){.scene .lolli,.candy .art.bomb{animation:none}
+ .board-frame.shakebig{animation:none}}
+
 </style>
 </head>
 <body>
-<div class="scene" aria-hidden="true"><div class="cloud c1"></div><div class="cloud c2"></div><div class="hill h1"></div><div class="hill h2"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="spark" style="left:14%;top:15%"></div><div class="spark" style="left:85%;top:30%;animation-delay:.9s"></div><div class="spark" style="left:8%;top:78%;animation-delay:1.7s"></div><div class="spark" style="left:74%;top:70%;animation-delay:2.3s"></div></div>
+<div class="scene" aria-hidden="true"><div class="rainbow"></div><div class="gumdrop g3"></div><div class="gumdrop g1"></div><div class="gumdrop g2"></div><div class="lolli l1"></div><div class="lolli l2"></div><div class="lolli l3"></div><div class="cane"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="hill h1"></div><div class="hill h2"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="spark" style="left:14%;top:15%"></div><div class="spark" style="left:85%;top:30%;animation-delay:.9s"></div><div class="spark" style="left:8%;top:78%;animation-delay:1.7s"></div><div class="spark" style="left:74%;top:70%;animation-delay:2.3s"></div><div class="spark" style="left:42%;top:8%;animation-delay:.5s"></div><div class="spark" style="left:26%;top:44%;animation-delay:1.4s"></div><div class="spark" style="left:92%;top:52%;animation-delay:2s"></div><div class="spark" style="left:58%;top:86%;animation-delay:2.8s"></div></div>
 <div id="app">
 
   <!-- ============ HOME / LEVEL SELECT ============ -->
@@ -829,7 +993,7 @@ if (typeof window !== "undefined") window.SweetPopLogic = SweetPopLogic;
         return '<rect x="' + (p[0]-6) + '" y="' + (p[1]-2.4) + '" width="12" height="4.8" rx="2.4" fill="' + p[2] +
                '" transform="rotate(' + p[3] + " " + p[0] + " " + p[1] + ')"/>';
       }).join("");
-      return '<svg class="art" viewBox="0 0 100 100" aria-hidden="true">' +
+      return '<svg class="art bomb" viewBox="0 0 100 100" aria-hidden="true">' +
         '<defs><radialGradient id="' + uid + 'b" cx="34%" cy="27%" r="82%">' +
           '<stop offset="0%" stop-color="#a86a80"/><stop offset="38%" stop-color="#6e3549"/>' +
           '<stop offset="74%" stop-color="#47202f"/><stop offset="100%" stop-color="#2b111c"/>' +
@@ -844,11 +1008,13 @@ if (typeof window !== "undefined") window.SweetPopLogic = SweetPopLogic;
     var shape = shapeMarkup(candy.shape, "url(#" + uid + "g)", candy.dark);
     var clipShape = shapeMarkup(candy.shape, "#000", "none");
     var stripes = "";
-    if (s === 1) stripes = [29, 46, 63].map(function (y) {
-      return '<rect x="0" y="' + y + '" width="100" height="9.5" fill="#fff" opacity=".92"/>'; }).join("");
-    if (s === 2) stripes = [29, 46, 63].map(function (x) {
-      return '<rect x="' + x + '" y="0" width="9.5" height="100" fill="#fff" opacity=".92"/>'; }).join("");
-    return '<svg class="art" viewBox="0 0 100 100" aria-hidden="true">' +
+    if (s === 1) stripes = [27, 45, 63].map(function (y) {
+      return '<rect x="0" y="' + y + '" width="100" height="11" fill="#fff" opacity=".95"/>' +
+             '<rect x="0" y="' + (y + 8) + '" width="100" height="3" fill="rgba(0,0,0,.18)"/>'; }).join("");
+    if (s === 2) stripes = [27, 45, 63].map(function (x) {
+      return '<rect x="' + x + '" y="0" width="11" height="100" fill="#fff" opacity=".95"/>' +
+             '<rect x="' + (x + 8) + '" y="0" width="3" height="100" fill="rgba(0,0,0,.18)"/>'; }).join("");
+    return '<svg class="art' + (s ? " striped" : "") + '" viewBox="0 0 100 100" aria-hidden="true">' +
       '<defs>' +
         '<radialGradient id="' + uid + 'g" cx="33%" cy="26%" r="84%">' +
           '<stop offset="0%" stop-color="' + candy.light + '"/>' +
@@ -863,6 +1029,10 @@ if (typeof window !== "undefined") window.SweetPopLogic = SweetPopLogic;
         '<ellipse cx="50" cy="13" rx="42" ry="23" fill="' + candy.light + '" opacity=".62"/>' +
         '<ellipse cx="76" cy="74" rx="26" ry="17" fill="' + candy.dark + '" opacity=".34"/>' + stripes +
         '<path d="M16 78 A42 42 0 0 0 84 78" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<path d="M50 14 L84 50 L50 86 L16 50 Z" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M50 14 L50 86 M16 50 L84 50" stroke="rgba(255,255,255,.2)" stroke-width="2.6"/>' +
+        '<path d="M22 30 A40 40 0 0 1 62 13" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="5" stroke-linecap="round"/>' +
+        '<ellipse cx="68" cy="66" rx="13" ry="7" fill="#fff" opacity=".3" transform="rotate(-28 68 66)"/>' +
       "</g>" +
       '<ellipse cx="35" cy="29" rx="16.5" ry="9.5" fill="#fff" opacity=".78" transform="rotate(-24 35 29)"/>' +
       '<circle cx="28" cy="22" r="4.4" fill="#fff" opacity=".98"/></svg>';
@@ -1058,7 +1228,7 @@ if (typeof window !== "undefined") window.SweetPopLogic = SweetPopLogic;
     var center = cellCenter(i);
     var colors = t === -1 ? ["#ff4f7e", "#ffd60a", "#2fd67c", "#3a86ff", "#9d4edd", "#ff8500"]
                           : [L.CANDIES[t].main, L.CANDIES[t].light, "#ffffff"];
-    for (var k = 0; k < 7; k++) {
+    for (var k = 0; k < 11; k++) {
       var p = document.createElement("span");
       var size = 6 + Math.random() * 7;
       p.className = "particle";
@@ -1096,10 +1266,10 @@ if (typeof window !== "undefined") window.SweetPopLogic = SweetPopLogic;
     el.style.left = center.x + "%"; el.style.top = center.y + "%";
     boardEl.appendChild(el);
     el.animate([
-      { transform: "translate(-50%,-50%) scale(.7)", opacity: 0 },
-      { transform: "translate(-50%,-90%) scale(1.12)", opacity: 1, offset: .3 },
-      { transform: "translate(-50%,-190%) scale(1)", opacity: 0 }
-    ], { duration: 900, easing: "ease-out" }).onfinish = function () { el.remove(); };
+      { transform: "translate(-50%,-50%) scale(.55) rotate(-7deg)", opacity: 0 },
+      { transform: "translate(-50%,-105%) scale(1.28) rotate(3deg)", opacity: 1, offset: .32 },
+      { transform: "translate(-50%,-225%) scale(1) rotate(-2deg)", opacity: 0 }
+    ], { duration: 1050, easing: "cubic-bezier(.25,1.2,.45,1)" }).onfinish = function () { el.remove(); };
   }
   function confetti() {
     if (reducedMotion) return;
@@ -1158,6 +1328,11 @@ if (typeof window !== "undefined") window.SweetPopLogic = SweetPopLogic;
                      : "Striped candy! Match it to blast a line.", 1900);
     }
     sfx.pop(cascade);
+    if (!reducedMotion && (cascade >= 3 || clearSet.size >= 8)) {
+      var frame = boardEl.parentElement;
+      frame.classList.remove("shakebig"); void frame.offsetWidth; frame.classList.add("shakebig");
+      setTimeout(function () { frame.classList.remove("shakebig"); }, 480);
+    }
     renderHUD();
     await sleep(340);
     var bornIds = new Set();
@@ -1413,6 +1588,21 @@ if (typeof window !== "undefined") window.SweetPopLogic = SweetPopLogic;
 
   renderSoundBtn();
   renderHome();
+})();
+</script>
+<script>
+/* V2 visual only: pointer parallax for the candy-land scene layers. */
+(function () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var raf = null;
+  window.addEventListener("pointermove", function (e) {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = null;
+      document.documentElement.style.setProperty("--px", ((e.clientX / window.innerWidth) - .5).toFixed(3));
+      document.documentElement.style.setProperty("--py", ((e.clientY / window.innerHeight) - .5).toFixed(3));
+    });
+  }, { passive: true });
 })();
 </script>
 </body>

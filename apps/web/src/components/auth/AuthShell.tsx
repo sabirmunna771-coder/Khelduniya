@@ -33,7 +33,7 @@ export function AuthShell({
         <div className="flex justify-center">
           <Logo />
         </div>
-        <h1 className="mt-5 text-center font-heading text-3xl font-black tracking-tight text-white">
+        <h1 className="heading-3d mt-5 text-center font-heading text-3xl font-black tracking-tight text-white">
           {title}
         </h1>
         <p className="mx-auto mt-2 max-w-sm text-center text-sm leading-relaxed text-blue-100/80">
@@ -181,7 +181,7 @@ export function SignInPrompt({
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[1.2rem] bg-gradient-to-br from-violet2 to-cyan2 text-white shadow-[0_14px_34px_rgba(2,8,26,0.5)] ring-1 ring-white/25">
         <LockIcon className="h-7 w-7" />
       </span>
-      <h2 className="mt-4 font-heading text-2xl font-black text-white">{title}</h2>
+      <h2 className="heading-3d-sm mt-4 font-heading text-2xl font-black text-white">{title}</h2>
       <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-blue-100/80">{message}</p>
       <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Link

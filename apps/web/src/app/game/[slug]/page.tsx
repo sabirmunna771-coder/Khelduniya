@@ -97,7 +97,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-4xl font-black tracking-tight text-white drop-shadow sm:text-5xl">{game.title}</h1>
+          <h1 className="heading-3d font-heading text-4xl font-black tracking-tight text-white drop-shadow sm:text-5xl">{game.title}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">{game.shortDescription}</p>
         </div>
         <div className="glass flex items-center gap-4 rounded-3xl px-5 py-3.5 text-sm">
@@ -115,7 +115,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
           <Player game={game} />
 
           <section className="glass mt-8 rounded-[2rem] p-6 sm:p-8" aria-label={`About ${game.title}`}>
-            <h2 className="font-heading text-xl font-extrabold text-white">About {game.title}</h2>
+            <h2 className="heading-3d-sm font-heading text-xl font-extrabold text-white">About {game.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">{game.description}</p>
             <h3 className="mt-5 font-heading text-base font-extrabold text-white">How to play</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">{game.instructions}</p>
@@ -156,7 +156,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
         <aside className="space-y-5">
           <HouseAd slot="rectangle" />
           <div className="glass rounded-[2rem] p-6">
-            <h2 className="font-heading text-base font-extrabold text-white">Why play on KhelDuniya?</h2>
+            <h2 className="heading-3d-sm font-heading text-base font-extrabold text-white">Why play on KhelDuniya?</h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">
               <li>Instant play in your browser, no download or install.</li>
               <li>Free on phone, tablet and desktop.</li>

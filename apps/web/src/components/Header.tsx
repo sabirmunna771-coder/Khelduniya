@@ -55,10 +55,10 @@ function SearchBox() {
         type="search"
         placeholder="Search free games..."
         aria-label="Search games"
-        className="relative w-full rounded-full bg-white/[0.07] py-3 pl-12 pr-4 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-white/10 outline-none backdrop-blur transition placeholder:text-muted/80 focus:bg-white/[0.1] focus:ring-2 focus:ring-cyan2/80"
+        className="relative w-full rounded-full bg-gradient-to-b from-[#030c22]/80 to-white/[0.08] py-3.5 pl-12 pr-4 text-sm font-semibold text-white shadow-[inset_0_4px_10px_rgba(1,5,18,0.75),inset_0_-2px_0_rgba(255,255,255,0.18),0_4px_0_rgba(1,5,18,0.6)] ring-1 ring-white/15 outline-none backdrop-blur transition placeholder:text-muted/80 focus:bg-white/[0.1] focus:ring-2 focus:ring-cyan2/80"
       />
       {open && suggestions.length > 0 && (
-        <ul className="animate-pop absolute left-0 right-0 top-full z-50 mt-2.5 overflow-hidden rounded-3xl bg-[#0a1f47f2] p-1.5 shadow-[0_28px_60px_rgba(2,8,26,0.65)] ring-1 ring-white/15 backdrop-blur-xl">
+        <ul className="bevel-slab animate-pop absolute left-0 right-0 top-full z-50 mt-3 overflow-hidden rounded-[1.7rem] bg-gradient-to-b from-[#122c5ef5] to-[#071a3df5] p-1.5 ring-1 ring-white/20 backdrop-blur-xl">
           {suggestions.map((g) => (
             <li key={g.slug}>
               <Link
@@ -71,7 +71,7 @@ function SearchBox() {
                 className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm text-white transition hover:bg-white/10"
               >
                 <span
-                  className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl ring-1 ring-white/20"
+                  className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl shadow-[0_4px_0_rgba(1,5,18,0.7),inset_0_2px_0_rgba(255,255,255,0.55),inset_0_-3px_6px_rgba(2,8,26,0.4)] ring-1 ring-white/30"
                   style={{ background: `linear-gradient(135deg, ${g.gradient[0]}, ${g.gradient[1]})` }}
                 >
                   <PlayIcon className="h-4 w-4 text-white drop-shadow" />
@@ -148,7 +148,7 @@ function AccountMenu() {
     return (
       <Link
         href={`/login?next=${encodeURIComponent(pathname || "/")}`}
-        className="btn-gold flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 font-heading text-sm font-black sm:px-5"
+        className="btn-gold flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2.5 font-heading text-sm font-black sm:px-5"
       >
         <UserIcon className="h-5 w-5" />
         <span>Sign in</span>
@@ -170,9 +170,9 @@ function AccountMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-2 rounded-full bg-white/[0.07] py-1.5 pl-1.5 pr-2.5 ring-1 ring-white/15 backdrop-blur transition hover:bg-white/[0.12]"
+        className="nav-pill flex items-center gap-2 rounded-full bg-gradient-to-b from-white/[0.16] to-white/[0.05] py-1.5 pl-1.5 pr-2.5 ring-1 ring-white/20 backdrop-blur"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet2 via-fuchsia-600 to-cyan2 font-heading text-sm font-black text-white ring-1 ring-white/30">
+        <span className="orb-3d flex h-9 w-9 items-center justify-center bg-gradient-to-b from-violet-400 via-fuchsia-600 to-cyan-600 font-heading text-sm font-black text-white ring-1 ring-white/40 [text-shadow:0_2px_0_rgba(2,8,26,0.5)]">
           {avatarInitial(user)}
         </span>
         <span className="hidden max-w-[7rem] truncate text-sm font-extrabold text-white md:inline">
@@ -183,7 +183,7 @@ function AccountMenu() {
       {open && (
         <div
           role="menu"
-          className="animate-pop absolute right-0 top-full z-50 mt-2.5 w-64 overflow-hidden rounded-3xl bg-[#0a1f47f5] p-1.5 shadow-[0_28px_60px_rgba(2,8,26,0.65)] ring-1 ring-white/15 backdrop-blur-xl"
+          className="bevel-slab animate-pop absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-[1.7rem] bg-gradient-to-b from-[#122c5ef5] to-[#071a3df5] p-1.5 ring-1 ring-white/20 backdrop-blur-xl"
         >
           <div className="px-3.5 py-3">
             <p className="truncate font-heading text-sm font-black text-white">{user.name}</p>
@@ -235,8 +235,8 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-40">
-        <div className="border-b border-white/10 bg-[#061633d9] shadow-[0_12px_40px_rgba(2,8,26,0.45)] backdrop-blur-xl">
-          <div className="mx-auto flex max-w-7xl items-center gap-3 px-3 py-3 sm:gap-6 sm:px-5">
+        <div className="bevel-slab border-b border-white/15 bg-gradient-to-b from-[#0d2a5ee0] via-[#061633e6] to-[#040f27e6] backdrop-blur-xl">
+          <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 sm:gap-6 sm:px-5">
             <Link href="/" aria-label="KhelDuniya home" className="shrink-0 transition hover:scale-[1.03]">
               <Logo compact />
             </Link>
@@ -249,10 +249,10 @@ export default function Header() {
                   key={href}
                   href={href}
                   aria-current={isActive(href) ? "page" : undefined}
-                  className={`${always ? "flex" : "hidden lg:flex"} items-center gap-1.5 rounded-full px-3 py-2.5 transition ${
+                  className={`${always ? "flex" : "hidden lg:flex"} nav-pill items-center gap-1.5 rounded-full px-2.5 py-2.5 sm:px-3.5 ${
                     isActive(href)
-                      ? "bg-gradient-to-r from-violet2 to-cyan2 text-white shadow-[0_8px_24px_rgba(109,40,217,0.45)]"
-                      : "text-muted hover:bg-white/10 hover:text-white"
+                      ? "nav-pill-active text-white"
+                      : "bg-gradient-to-b from-white/[0.1] to-white/[0.03] text-muted ring-1 ring-white/10 hover:text-white"
                   }`}
                 >
                   <Icon className="h-5 w-5" />
@@ -265,15 +265,15 @@ export default function Header() {
           <div className="px-3 pb-3 sm:hidden">
             <SearchBox />
           </div>
-          <nav className="border-t border-white/[0.06]" aria-label="Categories">
+          <nav className="border-t border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" aria-label="Categories">
             <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-3 py-2 sm:px-5">
               <Link
                 href="/categories"
                 aria-current={pathname === "/categories" ? "page" : undefined}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-extrabold transition ${
+                className={`nav-pill shrink-0 rounded-full px-4 py-2 text-[13px] font-extrabold ${
                   pathname === "/categories"
-                    ? "bg-white text-ink shadow-lg"
-                    : "bg-white/[0.06] text-white ring-1 ring-white/10 hover:bg-white/[0.12]"
+                    ? "bg-gradient-to-b from-white to-blue-100 text-ink ring-1 ring-white"
+                    : "bg-gradient-to-b from-white/[0.14] to-white/[0.05] text-white ring-1 ring-white/15"
                 }`}
               >
                 All Categories
@@ -285,10 +285,10 @@ export default function Header() {
                     key={c.slug}
                     href={`/games/${c.slug}`}
                     aria-current={active ? "page" : undefined}
-                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-bold transition ${
+                    className={`nav-pill shrink-0 rounded-full px-4 py-2 text-[13px] font-bold ${
                       active
-                        ? "bg-gradient-to-r from-violet2 to-cyan2 text-white shadow-[0_8px_22px_rgba(6,182,212,0.4)]"
-                        : "text-muted hover:bg-white/10 hover:text-white"
+                        ? "nav-pill-active text-white"
+                        : "bg-gradient-to-b from-white/[0.09] to-white/[0.02] text-muted ring-1 ring-white/[0.08] hover:text-white"
                     }`}
                   >
                     {c.name}
@@ -297,20 +297,20 @@ export default function Header() {
               })}
               <Link
                 href="/playable"
-                className="btn-gold ml-1 flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-black"
+                className="btn-gold ml-1 flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-black"
               >
                 <PlayIcon className="h-3.5 w-3.5" /> Playable Now
               </Link>
             </div>
           </nav>
         </div>
-        <div className="h-px bg-gradient-to-r from-transparent via-cyan2/70 to-transparent" />
+        <div className="h-[3px] bg-gradient-to-r from-transparent via-cyan2 to-transparent shadow-[0_4px_18px_rgba(6,182,212,0.8)]" />
       </header>
 
       {/* Mobile bottom navigation */}
       <nav
         aria-label="Mobile"
-        className="fixed inset-x-3 bottom-3 z-40 rounded-[1.6rem] bg-[#081c42eb] shadow-[0_20px_50px_rgba(2,8,26,0.7)] ring-1 ring-white/15 backdrop-blur-xl lg:hidden"
+        className="bevel-slab fixed inset-x-3 bottom-3 z-40 rounded-[1.8rem] bg-gradient-to-b from-[#122c5ef2] to-[#050f28f2] ring-1 ring-white/20 backdrop-blur-xl lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="grid grid-cols-5">
@@ -323,7 +323,7 @@ export default function Header() {
                 isActive(href) ? "text-cyan-300" : "text-muted hover:text-white"
               }`}
             >
-              <span className={`flex h-8 w-12 items-center justify-center rounded-full transition ${isActive(href) ? "bg-gradient-to-r from-violet2 to-cyan2 text-white shadow-[0_8px_20px_rgba(109,40,217,0.5)]" : ""}`}>
+              <span className={`flex h-9 w-12 items-center justify-center rounded-full transition ${isActive(href) ? "nav-pill-active text-white ring-1 ring-white/30" : ""}`}>
                 <Icon className="h-5 w-5" />
               </span>
               {label}
