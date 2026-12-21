@@ -9,7 +9,7 @@ players and earn from advertising (Phase 2).
 
 Full plan: [docs/KhelDuniya-Complete-Documentation-v3.md](docs/KhelDuniya-Complete-Documentation-v3.md)
 
-## Status: Milestone 2 (accounts + developer portal)
+## Status: Milestone 3 (owner games playable)
 
 Built and verified:
 
@@ -27,11 +27,16 @@ Built and verified:
 - Seed catalogue of 16 games with full metadata, including the owner's
   Triple Tile, Parking Jam, Wool Connect, Sweet Pop, Bubble Shooter and
   Water Color Sort. Cover art is gradient + SVG generated in code.
-- 4 original playable HTML5 mini-games shipped in the repo:
-  Neon Snake, Memory Match, Bubble Pop and Reaction Tap
-  (`apps/web/public/games/<slug>/index.html`).
-  Catalogue entries without a web build yet show an honest
-  "Coming Soon" state in the player instead of a broken iframe.
+- 10 playable HTML5 games shipped in the repo
+  (`apps/web/public/games/<slug>/index.html`), including the owner's
+  6 games as real standalone web builds (Milestone 3): Triple Tile
+  (30 levels), Parking Jam (20 BFS solver-verified levels), Wool
+  Connect (10 solver-verified levels, solid-strand bottom-up unravel,
+  no spool counts), Sweet Pop (10 match-3 levels), Bubble Shooter
+  (10 levels) and Water Color Sort (16 solver-verified levels), plus
+  Neon Snake, Memory Match, Bubble Pop and Reaction Tap. Remaining
+  catalogue entries without a web build show an honest "Coming Soon"
+  state in the player instead of a broken iframe.
 - First-party analytics helper posting to a Next.js stub route
   (`/api/events`) until the Laravel API is live.
 - Milestone 2 web: accounts (`/login`, `/register`, `/forgot-password`,
@@ -67,8 +72,8 @@ Not done yet (next milestones):
 1. Laravel API live (PostgreSQL + Redis, mail for password resets) and
    the web app switched to it via `NEXT_PUBLIC_API_URL`; then cloud
    favorites/progress and Google sign-in.
-2. Real web builds for the owner's 6 games; playable QA preview of
-   uploaded builds in the developer portal.
+2. Playable QA preview of uploaded builds in the developer portal;
+   real-device play-testing of the 10 shipped games.
 3. Test-launch traffic splitting + CTR/playtime aggregation, KhelDuniya
    SDK, ads (banner / midgame / rewarded) and revenue share with payouts
    (70/30, $50 threshold is still a proposal, not final terms).

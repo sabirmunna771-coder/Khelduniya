@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Sweet Pop — Match 3</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --pink: #ff4f9a; --pink-deep: #e91e7f; --violet: #8b5cf6; --gold: #ffb703;
+    --ink: #4a1459; --ink-soft: #7b4a8a;
+    --glass: rgba(255,255,255,.55); --glass-strong: rgba(255,255,255,.78);
+    --glass-border: rgba(255,255,255,.85);
+    --shadow: 0 18px 40px rgba(160, 40, 130, .28);
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(560px 420px at 12% -6%, rgba(255,183,213,.95), rgba(255,183,213,0) 65%),
+      radial-gradient(620px 480px at 108% 12%, rgba(196,181,253,.9), rgba(196,181,253,0) 65%),
+      radial-gradient(700px 560px at 50% 112%, rgba(253,224,171,.85), rgba(253,224,171,0) 65%),
+      linear-gradient(165deg, #ffd6ec 0%, #f3c6f1 38%, #cdb4f6 72%, #b8c6ff 100%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  /* soft floating candy blobs behind everything */
+  body::before, body::after {
+    content: ""; position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(2px); opacity: .5;
+  }
+  body::before {
+    width: 190px; height: 190px; left: -70px; top: 34%;
+    background: radial-gradient(circle at 34% 30%, #fff 0 12%, #ffb3d9 34%, #ff6fb5 72%, #f43f8e 100%);
+    box-shadow: inset -18px -22px 34px rgba(160,20,90,.35);
+    animation: floaty 9s ease-in-out infinite;
+  }
+  body::after {
+    width: 150px; height: 150px; right: -56px; top: 62%;
+    background: radial-gradient(circle at 34% 30%, #fff 0 12%, #d8ccff 34%, #a78bfa 72%, #7c5cd6 100%);
+    box-shadow: inset -16px -20px 30px rgba(70,30,160,.35);
+    animation: floaty 11s ease-in-out infinite reverse;
+  }
+  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-22px) rotate(8deg); } }
+
+  #app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 14px 14px 26px; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: screenIn .38s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes screenIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+
+  /* ---------- shared bits ---------- */
+  .glass {
+    background: var(--glass); border: 1.5px solid var(--glass-border);
+    border-radius: 22px; box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.9);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .btn {
+    font: inherit; font-weight: 800; cursor: pointer; border: none; color: #fff;
+    border-radius: 999px; padding: 13px 26px; font-size: 17px; letter-spacing: .02em;
+    background: linear-gradient(180deg, #ff8ac2 0%, var(--pink) 45%, var(--pink-deep) 100%);
+    box-shadow: 0 8px 20px rgba(233,30,127,.42), inset 0 2px 0 rgba(255,255,255,.65), inset 0 -3px 0 rgba(150,10,80,.35);
+    transition: transform .12s ease, filter .12s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: translateY(2px) scale(.98); }
+  .btn.gold {
+    background: linear-gradient(180deg, #ffe08a 0%, var(--gold) 48%, #f08c00 100%);
+    color: #6b3a00; box-shadow: 0 8px 20px rgba(240,140,0,.4), inset 0 2px 0 rgba(255,255,255,.8), inset 0 -3px 0 rgba(160,90,0,.35);
+  }
+  .btn.violet {
+    background: linear-gradient(180deg, #c4b5fd 0%, var(--violet) 48%, #6d28d9 100%);
+    box-shadow: 0 8px 20px rgba(109,40,217,.4), inset 0 2px 0 rgba(255,255,255,.65), inset 0 -3px 0 rgba(60,15,140,.35);
+  }
+  .btn.ghost {
+    background: var(--glass-strong); color: var(--ink);
+    box-shadow: 0 6px 16px rgba(160,40,130,.18), inset 0 1px 0 #fff;
+    border: 1.5px solid var(--glass-border);
+  }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 15px; border: 1.5px solid var(--glass-border);
+    background: var(--glass-strong); color: var(--ink); cursor: pointer; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 14px rgba(160,40,130,.18), inset 0 1px 0 #fff;
+    transition: transform .12s ease;
+  }
+  .icon-btn:active { transform: scale(.92); }
+  .icon-btn svg { width: 22px; height: 22px; }
+
+  /* ---------- home / level select ---------- */
+  .hero { text-align: center; padding: 26px 10px 6px; }
+  .hero-candies { display: flex; justify-content: center; gap: 2px; margin-bottom: 2px; }
+  .hero-candies .hc { width: 58px; height: 58px; filter: drop-shadow(0 8px 10px rgba(160,40,130,.35)); animation: bob 2.6s ease-in-out infinite; }
+  .hero-candies .hc:nth-child(2) { animation-delay: .18s; width: 68px; height: 68px; margin-top: -8px; }
+  .hero-candies .hc:nth-child(3) { animation-delay: .36s; }
+  .hero-candies .hc:nth-child(4) { animation-delay: .54s; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-9px) rotate(3deg); } }
+  h1.logo {
+    font-size: 56px; font-weight: 900; letter-spacing: -.01em; line-height: 1.02;
+    background: linear-gradient(180deg, #ff7ab8 8%, #f72585 48%, #9d4edd 96%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 rgba(255,255,255,.85)) drop-shadow(0 10px 16px rgba(200,40,140,.35));
+  }
+  .tagline { font-weight: 700; color: var(--ink-soft); font-size: 15px; margin-top: 4px; }
+  .home-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 20px 0 6px; }
+  .home-actions .btn { min-width: 230px; font-size: 20px; padding: 15px 34px; }
+  .total-stars { font-weight: 800; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; font-size: 15px; }
+  .total-stars svg { width: 19px; height: 19px; }
+
+  .panel { padding: 18px; margin-top: 18px; }
+  .panel h2 { font-size: 19px; font-weight: 900; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; }
+  .level-tile {
+    position: relative; aspect-ratio: 1; border: none; cursor: pointer; font: inherit;
+    border-radius: 19px; color: #fff; font-size: 21px; font-weight: 900;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    background: linear-gradient(165deg, #ff9ecb 0%, var(--pink) 55%, #d8116f 100%);
+    box-shadow: 0 7px 16px rgba(216,17,111,.35), inset 0 2px 0 rgba(255,255,255,.65), inset 0 -4px 0 rgba(140,8,75,.35);
+    transition: transform .12s ease;
+  }
+  .level-tile:active { transform: scale(.93); }
+  .level-tile.alt { background: linear-gradient(165deg, #c4b5fd 0%, var(--violet) 55%, #6d28d9 100%); box-shadow: 0 7px 16px rgba(109,40,217,.35), inset 0 2px 0 rgba(255,255,255,.65), inset 0 -4px 0 rgba(60,15,140,.35); }
+  .level-tile .tile-stars { display: flex; gap: 1px; height: 13px; }
+  .level-tile .tile-stars svg { width: 13px; height: 13px; }
+  .level-tile.locked {
+    background: linear-gradient(165deg, rgba(255,255,255,.75), rgba(230,215,245,.75));
+    color: #b08cc4; box-shadow: inset 0 1px 0 #fff, 0 4px 10px rgba(160,40,130,.12); cursor: default;
+  }
+  .level-tile.locked svg.lock { width: 22px; height: 22px; }
+  .level-tile.current::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 23px;
+    border: 3px solid #fff; box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(255,183,3,.8);
+    animation: pulseRing 1.5s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes pulseRing { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(1.03); } }
+
+  .howto { font-size: 14.5px; line-height: 1.55; color: var(--ink); font-weight: 600; }
+  .howto li { margin: 7px 0 7px 20px; }
+  .howto b { color: var(--pink-deep); }
+
+  /* ---------- game HUD ---------- */
+  .topbar { display: flex; align-items: center; gap: 9px; margin-bottom: 11px; }
+  .topbar .spacer { flex: 1; }
+  .level-pill {
+    font-weight: 900; font-size: 17px; padding: 10px 18px; border-radius: 999px; color: #fff;
+    background: linear-gradient(180deg, #c4b5fd, var(--violet) 55%, #6d28d9);
+    box-shadow: 0 7px 16px rgba(109,40,217,.38), inset 0 2px 0 rgba(255,255,255,.65), inset 0 -3px 0 rgba(60,15,140,.35);
+  }
+  .hud { padding: 13px 16px 14px; margin-bottom: 13px; }
+  .hud-row { display: flex; align-items: stretch; gap: 10px; }
+  .hud-stat { flex: 1; text-align: center; border-radius: 16px; padding: 7px 4px 8px; background: rgba(255,255,255,.55); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 6px rgba(190,90,170,.14); }
+  .hud-stat .label { font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+  .hud-stat .value { font-size: 27px; font-weight: 900; line-height: 1.12; font-variant-numeric: tabular-nums; }
+  .hud-stat.moves .value { color: var(--pink-deep); }
+  .hud-stat.moves.low .value { color: #e03131; animation: movesPulse .7s ease-in-out infinite; }
+  @keyframes movesPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+  .goals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; justify-content: center; }
+  .goal-chip {
+    display: inline-flex; align-items: center; gap: 7px; font-weight: 900; font-size: 15px;
+    background: rgba(255,255,255,.72); border: 1.5px solid rgba(255,255,255,.95);
+    padding: 4px 13px 4px 6px; border-radius: 999px; box-shadow: 0 4px 10px rgba(160,40,130,.14), inset 0 1px 0 #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .goal-chip .mini { width: 27px; height: 27px; display: block; }
+  .goal-chip.done { background: linear-gradient(180deg,#d3f9d8,#b2f2bb); color: #1e7a34; }
+  .goal-chip .tick { width: 17px; height: 17px; display: none; }
+  .goal-chip.done .tick { display: block; }
+  .goal-chip.done .remain { display: none; }
+  .star-track { position: relative; height: 13px; border-radius: 999px; margin-top: 13px;
+    background: rgba(120,60,140,.18); box-shadow: inset 0 2px 4px rgba(90,30,110,.25); }
+  .star-fill { position: absolute; inset: 0 auto 0 0; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #ffd43b, #ff922b, var(--pink));
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.7); transition: width .45s cubic-bezier(.2,1.2,.4,1); }
+  .star-mark { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 25px; height: 25px; }
+  .star-mark svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(120,60,0,.35)); transition: transform .3s cubic-bezier(.2,2,.4,1); }
+  .star-mark.lit svg { transform: scale(1.22) rotate(-8deg); }
+
+  /* ---------- board ---------- */
+  .board-frame {
+    position: relative; padding: 11px; border-radius: 34px;
+    background: linear-gradient(160deg, rgba(255,255,255,.92), rgba(255,214,236,.78) 45%, rgba(216,204,255,.85));
+    border: 2px solid rgba(255,255,255,.95);
+    box-shadow: var(--shadow), inset 0 2px 0 #fff, inset 0 -8px 18px rgba(190,90,190,.22);
+  }
+  #board {
+    position: relative; width: 100%; aspect-ratio: 1; border-radius: 25px; overflow: hidden;
+    background:
+      conic-gradient(rgba(255,255,255,.34) 25%, rgba(255,255,255,.10) 0 50%, rgba(255,255,255,.34) 0 75%, rgba(255,255,255,.10) 0);
+    background-size: 25% 25%;
+    background-color: rgba(150,80,190,.20);
+    box-shadow: inset 0 3px 14px rgba(110,40,150,.30), inset 0 0 0 2px rgba(255,255,255,.35);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .candy {
+    position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%;
+    padding: 3.2%; cursor: pointer; will-change: transform;
+    transition: transform .30s cubic-bezier(.3,1.25,.45,1);
+    outline: none; border-radius: 22%;
+  }
+  .candy .art { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 4px rgba(110,25,95,.38)); transition: transform .16s ease; }
+  .candy:hover .art { transform: scale(1.07); }
+  .candy:focus-visible { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5.5px var(--violet); }
+  .candy.selected { z-index: 5; }
+  .candy.selected .art { animation: selBounce .45s ease-in-out infinite alternate; filter: drop-shadow(0 0 10px rgba(255,255,255,.95)) drop-shadow(0 6px 7px rgba(110,25,95,.45)); }
+  .candy.selected::after {
+    content: ""; position: absolute; inset: 1.5%; border-radius: 26%;
+    border: 3.5px solid #fff; box-shadow: 0 0 0 2px var(--pink), 0 0 16px rgba(255,79,154,.9);
+    animation: pulseRing 1s ease-in-out infinite;
+  }
+  @keyframes selBounce { from { transform: scale(1.10) rotate(-3deg); } to { transform: scale(1.20) rotate(3deg); } }
+  .candy.hint .art { animation: hintWiggle .5s ease-in-out infinite; filter: drop-shadow(0 0 11px rgba(255,214,64,.98)) drop-shadow(0 5px 6px rgba(110,25,95,.4)); }
+  @keyframes hintWiggle { 0%,100% { transform: scale(1.08) rotate(-5deg); } 50% { transform: scale(1.16) rotate(5deg); } }
+  .candy.popping { z-index: 6; pointer-events: none; }
+  .candy.popping .art { animation: popOut .32s cubic-bezier(.3,-.2,.6,1) forwards; }
+  @keyframes popOut { 0% { transform: scale(1); opacity: 1; } 38% { transform: scale(1.38) rotate(6deg); opacity: 1; } 100% { transform: scale(0) rotate(-14deg); opacity: 0; } }
+  .candy.born .art { animation: bornIn .42s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes bornIn { 0% { transform: scale(.2) rotate(-30deg); } 60% { transform: scale(1.3) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+  .candy.shake .art { animation: shakeX .3s ease; }
+  @keyframes shakeX { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7%); } 55% { transform: translateX(7%); } 80% { transform: translateX(-4%); } }
+  .particle { position: absolute; border-radius: 50%; pointer-events: none; z-index: 8;
+    box-shadow: inset -2px -3px 4px rgba(0,0,0,.18), 0 2px 5px rgba(120,30,100,.3); }
+  .float-score {
+    position: absolute; z-index: 9; pointer-events: none; font-weight: 900; font-size: 24px; color: #fff;
+    text-shadow: 0 2px 0 var(--pink-deep), 0 4px 12px rgba(200,30,120,.55); transform: translate(-50%,-50%);
+    white-space: nowrap;
+  }
+  .beam { position: absolute; z-index: 7; pointer-events: none; border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent);
+    box-shadow: 0 0 22px 6px rgba(255,180,230,.85); }
+
+  .game-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .game-actions .btn { flex: 1; padding: 12px 8px; font-size: 15.5px; }
+  .toast {
+    position: fixed; left: 50%; top: 18px; transform: translate(-50%,-90px); z-index: 60;
+    background: rgba(74,20,89,.92); color: #fff; font-weight: 800; font-size: 15px;
+    padding: 12px 22px; border-radius: 999px; box-shadow: 0 14px 30px rgba(60,10,80,.4);
+    border: 1.5px solid rgba(255,255,255,.5); transition: transform .35s cubic-bezier(.2,1.4,.4,1);
+    max-width: 92vw; text-align: center; pointer-events: none;
+  }
+  .toast.show { transform: translate(-50%,0); }
+
+  /* ---------- overlays / popups ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(74,20,89,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .overlay.open { display: flex; }
+  .popup {
+    width: 100%; max-width: 400px; text-align: center; padding: 28px 24px 24px; border-radius: 30px;
+    background: linear-gradient(170deg, rgba(255,255,255,.96), rgba(255,230,244,.94) 55%, rgba(232,222,255,.96));
+    border: 2px solid #fff; box-shadow: 0 30px 60px rgba(80,15,90,.45), inset 0 2px 0 #fff;
+    animation: popIn .42s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(.7) translateY(30px); } to { opacity: 1; transform: none; } }
+  .popup h2 { font-size: 34px; font-weight: 900; line-height: 1.1;
+    background: linear-gradient(180deg,#ff7ab8,#f72585 55%,#9d4edd);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .popup .sub { font-weight: 700; color: var(--ink-soft); margin: 8px 0 4px; font-size: 15.5px; line-height: 1.5; }
+  .popup .big-score { font-size: 40px; font-weight: 900; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+  .popup .big-score small { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+  .win-stars { display: flex; justify-content: center; gap: 6px; margin: 10px 0 2px; }
+  .win-stars svg { width: 62px; height: 62px; }
+  .win-stars .ws { transform: scale(0) rotate(-40deg); }
+  .win-stars .ws.earned { animation: starIn .55s cubic-bezier(.2,2,.4,1) forwards; }
+  .win-stars .ws:nth-child(2) svg { width: 76px; height: 76px; margin-top: -10px; }
+  @keyframes starIn { to { transform: scale(1) rotate(0deg); } }
+  .popup .goals { margin: 12px 0 4px; }
+  .popup-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .popup-actions .btn { width: 100%; padding: 14px; font-size: 17px; }
+  .popup-actions .row { display: flex; gap: 10px; }
+  .popup-actions .row .btn { flex: 1; }
+  .confetti { position: fixed; z-index: 55; pointer-events: none; border-radius: 3px; }
+
+  @media (max-width: 380px) {
+    h1.logo { font-size: 46px; }
+    .hud-stat .value { font-size: 23px; }
+    .level-grid { gap: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ HOME / LEVEL SELECT ============ -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="hero-candies" id="hero-candies" aria-hidden="true"></div>
+      <h1 class="logo">Sweet Pop</h1>
+      <p class="tagline">Swap candies, match 3, chase the stars.</p>
+    </div>
+    <div class="home-actions">
+      <button class="btn" id="btn-play">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15c0 .8.9 1.3 1.6.9l11-7.5c.6-.4.6-1.4 0-1.8l-11-7.5C7.9 3.2 7 3.7 7 4.5z"/></svg>
+        <span id="btn-play-label">Play</span>
+      </button>
+      <div class="total-stars" id="total-stars"></div>
+    </div>
+
+    <div class="panel glass">
+      <h2>Choose a level</h2>
+      <div class="level-grid" id="level-grid"></div>
+    </div>
+
+    <div class="panel glass">
+      <h2>How to play</h2>
+      <ul class="howto">
+        <li><b>Tap</b> a candy, then tap a neighbour — or <b>swipe / drag</b> it — to swap. A swap only sticks if it makes a match of 3 or more.</li>
+        <li>Match <b>4</b> to create a <b>striped candy</b>: match it later to blast its whole row or column.</li>
+        <li>Match <b>5</b> to create a <b>color bomb</b>: swap it with any candy to clear every candy of that color.</li>
+        <li>Hit the level goal before your <b>moves</b> run out. Cascades multiply your score.</li>
+        <li>Stuck? Wait a few seconds for a <b>hint</b>, or tap the Hint button. No moves left means the board shuffles itself.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" id="btn-home" aria-label="Back to levels">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      </button>
+      <div class="level-pill" id="level-pill">Level 1</div>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="btn-sound" aria-label="Toggle sound"></button>
+      <button class="icon-btn" id="btn-pause" aria-label="Pause">
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.4" height="15" rx="1.6"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.6"/></svg>
+      </button>
+    </div>
+
+    <div class="hud glass">
+      <div class="hud-row">
+        <div class="hud-stat"><div class="label">Score</div><div class="value" id="hud-score">0</div></div>
+        <div class="hud-stat moves" id="hud-moves-box"><div class="label">Moves</div><div class="value" id="hud-moves">0</div></div>
+        <div class="hud-stat"><div class="label">Best</div><div class="value" id="hud-best">0</div></div>
+      </div>
+      <div class="goals" id="hud-goals"></div>
+      <div class="star-track" id="star-track">
+        <div class="star-fill" id="star-fill"></div>
+      </div>
+    </div>
+
+    <div class="board-frame">
+      <div id="board" role="grid" aria-label="Candy board, 8 by 8"></div>
+    </div>
+
+    <div class="game-actions">
+      <button class="btn violet" id="btn-hint">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1.1 2.1h4.8c.1-.9.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>
+        Hint
+      </button>
+      <button class="btn ghost" id="btn-restart">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4.5h-4.5"/></svg>
+        Restart
+      </button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- ============ PAUSE ============ -->
+<div class="overlay" id="overlay-pause">
+  <div class="popup" role="dialog" aria-modal="true" aria-label="Paused">
+    <h2>Paused</h2>
+    <p class="sub" id="pause-sub">Take a breather. The candies will wait.</p>
+    <div class="popup-actions">
+      <button class="btn" id="btn-resume">Resume</button>
+      <div class="row">
+        <button class="btn ghost" id="btn-pause-restart">Restart</button>
+        <button class="btn ghost" id="btn-pause-levels">Levels</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ WIN / LOSE ============ -->
+<div class="overlay" id="overlay-end">
+  <div class="popup" role="dialog" aria-modal="true" aria-label="Level result">
+    <h2 id="end-title">Sweet!</h2>
+    <div class="win-stars" id="end-stars"></div>
+    <p class="sub" id="end-sub"></p>
+    <div class="goals" id="end-goals"></div>
+    <div class="big-score"><small>Score</small><span id="end-score">0</span></div>
+    <div class="popup-actions">
+      <button class="btn gold" id="btn-end-next">Next level</button>
+      <div class="row">
+        <button class="btn ghost" id="btn-end-replay">Replay</button>
+        <button class="btn ghost" id="btn-end-levels">Levels</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================================================================
+   Sweet Pop — match-3. Pure board logic first (no DOM), so it can
+   be unit-tested under Node; UI wiring at the bottom is guarded.
+   Board: Array(64) of cells { id, t, s } or null.
+     t = candy color 0..5, or -1 for a color bomb
+     s = 0 plain, 1 striped (clears its ROW when matched),
+         2 striped (clears its COLUMN when matched), 3 color bomb
+   ================================================================ */
+var ROWS = 8, COLS = 8, CELLS = ROWS * COLS;
+var CANDIES = [
+  { name: "Strawberry", main: "#ff4f7e", dark: "#d8114f", light: "#ffb3c6", shape: "circle"  },
+  { name: "Lemon",      main: "#ffd60a", dark: "#e0a800", light: "#fff3b0", shape: "drop"    },
+  { name: "Mint",       main: "#2fd67c", dark: "#12a150", light: "#b8f5d2", shape: "square"  },
+  { name: "Blueberry",  main: "#3a86ff", dark: "#1d5fd1", light: "#bcd8ff", shape: "diamond" },
+  { name: "Grape",      main: "#9d4edd", dark: "#6d28a8", light: "#e3c8ff", shape: "hex"     },
+  { name: "Orange",     main: "#ff8500", dark: "#d96a00", light: "#ffd8ae", shape: "tri"     }
+];
+var LEVELS = [
+  { colors: 4, moves: 18, score: 2500, collect: {},                 stars: [2500, 5000, 7500] },
+  { colors: 4, moves: 20, score: 0,    collect: { 0: 14, 1: 14 },  stars: [3000, 6500, 9500] },
+  { colors: 5, moves: 22, score: 0,    collect: { 2: 16, 3: 16 },  stars: [3500, 6500, 9000] },
+  { colors: 5, moves: 22, score: 4500, collect: {},                 stars: [4500, 6500, 8500] },
+  { colors: 5, moves: 24, score: 0,    collect: { 4: 18, 0: 15 },  stars: [4000, 7500, 10500] },
+  { colors: 5, moves: 24, score: 5500, collect: { 1: 15 },         stars: [5500, 8000, 10500] },
+  { colors: 6, moves: 26, score: 0,    collect: { 3: 20, 5: 20 },  stars: [5000, 8500, 11500] },
+  { colors: 6, moves: 26, score: 7000, collect: {},                 stars: [7000, 9000, 11500] },
+  { colors: 6, moves: 28, score: 0,    collect: { 0: 22, 2: 22, 4: 18 }, stars: [6000, 9500, 13000] },
+  { colors: 6, moves: 30, score: 9000, collect: { 5: 20, 3: 20 },  stars: [9000, 11500, 14500] }
+];
+
+function idx(r, c) { return r * COLS + c; }
+function rowOf(i) { return Math.floor(i / COLS); }
+function colOf(i) { return i % COLS; }
+function inBoard(r, c) { return r >= 0 && r < ROWS && c >= 0 && c < COLS; }
+function areNeighbours(a, b) {
+  return Math.abs(rowOf(a) - rowOf(b)) + Math.abs(colOf(a) - colOf(b)) === 1;
+}
+
+/* All horizontal/vertical runs of 3+ same-color candies.
+   Returns [{ cells:[idx...], dir:"h"|"v", color, len }] */
+function findMatches(board) {
+  var groups = [], r, c, i, run, t;
+  for (r = 0; r < ROWS; r++) {                       // rows
+    run = [];
+    for (c = 0; c <= COLS; c++) {
+      t = c < COLS && board[idx(r, c)] ? board[idx(r, c)].t : -99;
+      if (run.length && t === board[run[0]].t && t >= 0) { run.push(idx(r, c)); }
+      else {
+        if (run.length >= 3) groups.push({ cells: run.slice(), dir: "h", color: board[run[0]].t, len: run.length });
+        run = (t >= 0) ? [idx(r, c)] : [];
+      }
+    }
+  }
+  for (c = 0; c < COLS; c++) {                       // columns
+    run = [];
+    for (r = 0; r <= ROWS; r++) {
+      t = r < ROWS && board[idx(r, c)] ? board[idx(r, c)].t : -99;
+      if (run.length && t === board[run[0]].t && t >= 0) { run.push(idx(r, c)); }
+      else {
+        if (run.length >= 3) groups.push({ cells: run.slice(), dir: "v", color: board[run[0]].t, len: run.length });
+        run = (t >= 0) ? [idx(r, c)] : [];
+      }
+    }
+  }
+  return groups;
+}
+
+/* First legal swap {a,b}, or null. A bomb can swap with anything.
+   Does not mutate the board (swaps are undone). */
+function findPossibleMove(board) {
+  var dirs = [[0, 1], [1, 0]], r, c, d, a, b, tmp;
+  for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+    a = idx(r, c);
+    if (!board[a]) continue;
+    for (d = 0; d < 2; d++) {
+      if (!inBoard(r + dirs[d][0], c + dirs[d][1])) continue;
+      b = idx(r + dirs[d][0], c + dirs[d][1]);
+      if (!board[b]) continue;
+      if (board[a].t === -1 || board[b].t === -1) return { a: a, b: b };
+      tmp = board[a]; board[a] = board[b]; board[b] = tmp;
+      var ok = findMatches(board).length > 0;
+      tmp = board[a]; board[a] = board[b]; board[b] = tmp;
+      if (ok) return { a: a, b: b };
+    }
+  }
+  return null;
+}
+
+/* Decide which special candies a set of match groups creates.
+   preferred = indices the player just swapped (creation spot wins).
+   Returns a Map idx -> { t, s } for cells that transform instead of clearing. */
+function planCreations(board, groups, preferred) {
+  var creations = new Map(), used = new Set(), i, j, g;
+  preferred = preferred || [];
+  function pickCell(group) {
+    var order = group.cells.slice().sort(function (x, y) {
+      var sx = board[x] && board[x].s ? 1 : 0, sy = board[y] && board[y].s ? 1 : 0;
+      if (sx !== sy) return sx - sy;               // let an existing striped fire instead
+      var px = preferred.indexOf(x) >= 0 ? 0 : 1, py = preferred.indexOf(y) >= 0 ? 0 : 1;
+      if (px !== py) return px - py;
+      return Math.abs(group.cells.indexOf(x) - (group.len - 1) / 2) -
+             Math.abs(group.cells.indexOf(y) - (group.len - 1) / 2);
+    });
+    return order[0];
+  }
+  // L / T intersections (a cell in both a row and a column group) -> color bomb
+  for (i = 0; i < groups.length; i++) for (j = i + 1; j < groups.length; j++) {
+    if (groups[i].dir === groups[j].dir) continue;
+    var shared = groups[i].cells.filter(function (x) { return groups[j].cells.indexOf(x) >= 0; });
+    if (shared.length) {
+      creations.set(shared[0], { t: -1, s: 3 });
+      used.add(i); used.add(j);
+    }
+  }
+  var sorted = groups.map(function (gr, k) { return k; })
+    .sort(function (x, y) { return groups[y].len - groups[x].len; });
+  sorted.forEach(function (k) {
+    if (used.has(k)) return;
+    g = groups[k];
+    if (g.len >= 5) creations.set(pickCell(g), { t: -1, s: 3 });
+    else if (g.len === 4) creations.set(pickCell(g), { t: g.color, s: g.dir === "h" ? 1 : 2 });
+  });
+  return creations;
+}
+
+/* Grow a clear-set through striped candies (row/column blasts, chaining).
+   excluded cells (special-creation spots) are never added. Returns the set. */
+function expandStriped(board, clearSet, excluded) {
+  excluded = excluded || new Set();
+  var queue = Array.from(clearSet), fired = new Set();
+  while (queue.length) {
+    var i = queue.pop(), cell = board[i];
+    if (!cell || fired.has(i)) continue;
+    if (cell.s !== 1 && cell.s !== 2) continue;
+    fired.add(i);
+    var r = rowOf(i), c = colOf(i), k, j;
+    for (k = 0; k < COLS; k++) {
+      j = cell.s === 1 ? idx(r, k) : idx(k, c);
+      if (board[j] && !clearSet.has(j) && !excluded.has(j)) { clearSet.add(j); queue.push(j); }
+    }
+  }
+  return clearSet;
+}
+
+/* Clear-set for swapping a color bomb at a with the candy at b. */
+function bombClearSet(board, a, b) {
+  var set = new Set([a, b]), other = board[a].t === -1 ? board[b] : board[a], i;
+  if (!other || other.t === -1) {                    // bomb + bomb: clear everything
+    for (i = 0; i < CELLS; i++) if (board[i]) set.add(i);
+    return set;
+  }
+  for (i = 0; i < CELLS; i++) if (board[i] && board[i].t === other.t) set.add(i);
+  return expandStriped(board, set, new Set());
+}
+
+/* Compact columns downward and refill the gaps from the top.
+   makeCell(color) must return a fresh cell object. Returns spawn rows
+   (Map id -> starting row above the board) for fall-in animation. */
+function applyGravity(board, numColors, rng, makeCell) {
+  var spawns = new Map(), c, r, write, cell;
+  for (c = 0; c < COLS; c++) {
+    write = ROWS - 1;
+    for (r = ROWS - 1; r >= 0; r--) {
+      cell = board[idx(r, c)];
+      if (cell) {
+        board[idx(write, c)] = cell;
+        if (write !== r) board[idx(r, c)] = null;
+        write--;
+      }
+    }
+    var spawnRow = -1;
+    while (write >= 0) {
+      cell = makeCell(Math.floor(rng() * numColors));
+      board[idx(write, c)] = cell;
+      spawns.set(cell.id, spawnRow--);
+      write--;
+    }
+  }
+  return spawns;
+}
+
+/* Fresh board: no starting matches, at least one possible move. */
+function createBoard(numColors, rng, makeCell) {
+  var board, r, c, t, guard = 0;
+  do {
+    board = new Array(CELLS).fill(null);
+    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+      do { t = Math.floor(rng() * numColors); }
+      while ((c >= 2 && board[idx(r, c - 1)].t === t && board[idx(r, c - 2)].t === t) ||
+             (r >= 2 && board[idx(r - 1, c)].t === t && board[idx(r - 2, c)].t === t));
+      board[idx(r, c)] = makeCell(t);
+    }
+  } while (!findPossibleMove(board) && ++guard < 60);
+  return board;
+}
+
+/* Shuffle candy colors in place (specials keep their kind) until the
+   board has no ready-made matches but does have a possible move. */
+function shuffleBoard(board, rng) {
+  var spots = [], colors = [], i, k, tmp;
+  for (i = 0; i < CELLS; i++) if (board[i] && board[i].t >= 0) { spots.push(i); colors.push(board[i].t); }
+  for (var attempt = 0; attempt < 300; attempt++) {
+    for (k = colors.length - 1; k > 0; k--) {
+      var j = Math.floor(rng() * (k + 1)); tmp = colors[k]; colors[k] = colors[j]; colors[j] = tmp;
+    }
+    spots.forEach(function (pos, n) { board[pos].t = colors[n]; });
+    if (!findMatches(board).length && findPossibleMove(board)) return true;
+  }
+  /* Fallback for skewed color counts (plain shuffling rarely lands
+     match-free): rebuild greedily from the exact color multiset,
+     never completing a run of three, until a move exists. */
+  var counts = {};
+  colors.forEach(function (t) { counts[t] = (counts[t] || 0) + 1; });
+  for (var build = 0; build < 400; build++) {
+    var left = Object.assign({}, counts), placed = {}, stuck = false;
+    for (var p = 0; p < spots.length && !stuck; p++) {
+      var pos = spots[p], r = rowOf(pos), c = colOf(pos), options = [], total = 0, t;
+      for (t in left) {
+        if (!left[t]) continue;
+        var color = Number(t);
+        if (c >= 2 && placed[idx(r, c - 1)] === color && placed[idx(r, c - 2)] === color) continue;
+        if (r >= 2 && placed[idx(r - 1, c)] === color && placed[idx(r - 2, c)] === color) continue;
+        options.push(color); total += left[t];
+      }
+      if (!options.length) { stuck = true; break; }
+      var roll = rng() * total, chosen = options[options.length - 1];
+      for (var o = 0; o < options.length; o++) {
+        roll -= left[options[o]];
+        if (roll <= 0) { chosen = options[o]; break; }
+      }
+      placed[pos] = chosen; left[chosen]--;
+    }
+    if (stuck) continue;
+    spots.forEach(function (pos2) { board[pos2].t = placed[pos2]; });
+    if (!findMatches(board).length && findPossibleMove(board)) return true;
+  }
+  return false;
+}
+
+var SweetPopLogic = {
+  ROWS: ROWS, COLS: COLS, CELLS: CELLS, CANDIES: CANDIES, LEVELS: LEVELS,
+  idx: idx, rowOf: rowOf, colOf: colOf, areNeighbours: areNeighbours,
+  findMatches: findMatches, findPossibleMove: findPossibleMove,
+  planCreations: planCreations, expandStriped: expandStriped,
+  bombClearSet: bombClearSet, applyGravity: applyGravity,
+  createBoard: createBoard, shuffleBoard: shuffleBoard
+};
+if (typeof module !== "undefined" && module.exports) module.exports = SweetPopLogic;
+if (typeof window !== "undefined") window.SweetPopLogic = SweetPopLogic;
+</script>
+
+<script>
+"use strict";
+/* ================================================================
+   Sweet Pop — UI layer (DOM, input, animation, sound, progress)
+   ================================================================ */
+(function () {
+  if (typeof document === "undefined") return;
+  var L = window.SweetPopLogic;
+  var $ = function (id) { return document.getElementById(id); };
+  var boardEl = $("board"), toastEl = $("toast");
+  var sleep = function (ms) { return new Promise(function (res) { setTimeout(res, ms); }); };
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- progress (localStorage) ---------- */
+  var SAVE_KEY = "sweet-pop-progress-v1";
+  var progress = { unlocked: 1, stars: {}, best: {}, muted: false };
+  try {
+    var saved = JSON.parse(window.localStorage.getItem(SAVE_KEY) || "null");
+    if (saved && typeof saved === "object") progress = Object.assign(progress, saved);
+  } catch (e) { /* storage unavailable: play session-only */ }
+  function save() {
+    try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (e) {}
+  }
+
+  /* ---------- candy artwork (glossy SVG, distinct shape per color) ---------- */
+  var uidCounter = 0;
+  function shapeMarkup(shape, fill, stroke) {
+    var s = ' fill="' + fill + '" stroke="' + stroke + '" stroke-width="3.5" stroke-linejoin="round"';
+    switch (shape) {
+      case "circle":  return '<circle cx="50" cy="50" r="37"' + s + "/>";
+      case "drop":    return '<path d="M50 8 C62 30 84 47 84 66 a34 34 0 1 1 -68 0 C16 47 38 30 50 8 Z"' + s + "/>";
+      case "square":  return '<rect x="15" y="15" width="70" height="70" rx="21"' + s + "/>";
+      case "diamond": return '<path d="M50 9 L89 50 L50 91 L11 50 Z"' + s + "/>";
+      case "hex":     return '<path d="M50 10 L85 30 L85 70 L50 90 L15 70 L15 30 Z"' + s + "/>";
+      case "tri":     return '<path d="M50 12 L87 80 Q90 88 81 88 L19 88 Q10 88 13 80 Z"' + s + "/>";
+    }
+    return "";
+  }
+  function candyArt(t, s) {
+    var uid = "c" + (++uidCounter);
+    if (t === -1) {  // color bomb: chocolate ball with sprinkles
+      var sprinkles = [
+        [34,34,"#ff4f7e",25],[56,28,"#ffd60a",-30],[70,44,"#2fd67c",55],[42,52,"#3a86ff",-15],
+        [62,62,"#ff8500",35],[36,68,"#c77dff",-50],[54,76,"#ff4f7e",10],[72,68,"#ffd60a",-65],
+        [28,50,"#2fd67c",70],[48,40,"#ffffff",-40]
+      ].map(function (p) {
+        return '<rect x="' + (p[0]-6) + '" y="' + (p[1]-2.4) + '" width="12" height="4.8" rx="2.4" fill="' + p[2] +
+               '" transform="rotate(' + p[3] + " " + p[0] + " " + p[1] + ')"/>';
+      }).join("");
+      return '<svg class="art" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<circle cx="50" cy="50" r="39" fill="#5b2a3c" stroke="#33141f" stroke-width="3.5"/>' +
+        '<ellipse cx="50" cy="76" rx="30" ry="13" fill="#33141f" opacity=".45"/>' + sprinkles +
+        '<ellipse cx="35" cy="29" rx="16" ry="9" fill="#fff" opacity=".5" transform="rotate(-24 35 29)"/>' +
+        '<circle cx="29" cy="23" r="4" fill="#fff" opacity=".9"/></svg>';
+    }
+    var candy = L.CANDIES[t], shape = shapeMarkup(candy.shape, candy.main, candy.dark);
+    var clipShape = shapeMarkup(candy.shape, "#000", "none");
+    var stripes = "";
+    if (s === 1) stripes = [29, 46, 63].map(function (y) {
+      return '<rect x="0" y="' + y + '" width="100" height="9.5" fill="#fff" opacity=".92"/>'; }).join("");
+    if (s === 2) stripes = [29, 46, 63].map(function (x) {
+      return '<rect x="' + x + '" y="0" width="9.5" height="100" fill="#fff" opacity=".92"/>'; }).join("");
+    return '<svg class="art" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<defs><clipPath id="' + uid + '">' + clipShape + "</clipPath></defs>" + shape +
+      '<g clip-path="url(#' + uid + ')">' +
+        '<ellipse cx="50" cy="88" rx="42" ry="24" fill="' + candy.dark + '" opacity=".38"/>' +
+        '<ellipse cx="50" cy="16" rx="40" ry="22" fill="' + candy.light + '" opacity=".55"/>' + stripes +
+      "</g>" +
+      '<ellipse cx="36" cy="30" rx="15" ry="9" fill="#fff" opacity=".68" transform="rotate(-24 36 30)"/>' +
+      '<circle cx="29" cy="23" r="4" fill="#fff" opacity=".95"/></svg>';
+  }
+  function starSVG(lit, size) {
+    return '<svg viewBox="0 0 24 24" width="' + (size || 24) + '" height="' + (size || 24) + '" aria-hidden="true">' +
+      '<path d="M12 2.4l2.95 6.05 6.65.92-4.83 4.64 1.18 6.59L12 17.42l-5.95 3.18 1.18-6.59L2.4 9.37l6.65-.92z" ' +
+      'fill="' + (lit ? "#ffb703" : "#ddcdf0") + '" stroke="' + (lit ? "#d98e00" : "#b79fd1") +
+      '" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  }
+  var TICK = '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="#1e7a34" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg>';
+  var LOCK = '<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.6" fill="currentColor" stroke="none" opacity=".55"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
+
+  /* ---------- sound (tiny WebAudio synth, mutable) ---------- */
+  var audioCtx = null;
+  function ensureAudio() {
+    if (progress.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) { audioCtx = null; }
+  }
+  function tone(freq, dur, type, vol, slideTo, delay) {
+    if (progress.muted || !audioCtx) return;
+    var t0 = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    gain.gain.setValueAtTime(vol || 0.12, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  var sfx = {
+    select:  function () { tone(700, .07, "sine", .06); },
+    swap:    function () { tone(320, .14, "sine", .09, 560); },
+    invalid: function () { tone(190, .18, "triangle", .1, 120); },
+    pop:     function (cascade) { var f = 520 + cascade * 90; tone(f, .13, "sine", .14, f * 1.7); tone(f * 1.5, .1, "triangle", .07, f * 2.1, .03); },
+    special: function () { [880, 1174, 1568].forEach(function (f, i) { tone(f, .16, "sine", .1, null, i * .07); }); },
+    bomb:    function () { tone(140, .45, "sawtooth", .1, 40); tone(900, .3, "sine", .1, 1800, .05); },
+    shuffle: function () { [440, 554, 659, 554].forEach(function (f, i) { tone(f, .1, "triangle", .08, null, i * .06); }); },
+    win:     function () { [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, .26, "sine", .12, null, i * .11); }); },
+    lose:    function () { [392, 330, 262].forEach(function (f, i) { tone(f, .3, "triangle", .1, null, i * .16); }); }
+  };
+  function renderSoundBtn() {
+    $("btn-sound").innerHTML = progress.muted
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
+    $("btn-sound").setAttribute("aria-label", progress.muted ? "Unmute sound" : "Mute sound");
+  }
+
+  /* ---------- game state ---------- */
+  var state = {
+    level: 0, board: [], score: 0, moves: 0, collected: {},
+    selected: null, hintPair: null, busy: false, paused: false, over: false,
+    nextId: 1, idleTimer: null, endNextAction: null
+  };
+  var els = new Map();  // candy id -> element
+  function makeCell(t) { return { id: state.nextId++, t: t, s: 0 }; }
+  function levelDef() { return L.LEVELS[state.level]; }
+
+  var toastTimer = null;
+  function toast(msg, ms) {
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, ms || 2100);
+  }
+
+  /* ---------- screens ---------- */
+  function showScreen(name) {
+    $("screen-home").classList.toggle("active", name === "home");
+    $("screen-game").classList.toggle("active", name === "game");
+    window.scrollTo(0, 0);
+  }
+  function nextPlayLevel() {
+    for (var i = 0; i < L.LEVELS.length; i++) if (!progress.stars[i + 1]) return i;
+    return L.LEVELS.length - 1;
+  }
+  function renderHome() {
+    $("hero-candies").innerHTML = [0, 4, 3, 1].map(function (t) {
+      return '<span class="hc">' + candyArt(t, 0) + "</span>";
+    }).join("");
+    var total = 0;
+    Object.keys(progress.stars).forEach(function (k) { total += progress.stars[k] || 0; });
+    $("total-stars").innerHTML = starSVG(true, 19) + "<span>" + total + " / " + (L.LEVELS.length * 3) + " stars</span>";
+    $("btn-play-label").textContent = "Play Level " + (nextPlayLevel() + 1);
+    var grid = $("level-grid"); grid.innerHTML = "";
+    L.LEVELS.forEach(function (_, i) {
+      var n = i + 1, locked = n > progress.unlocked, stars = progress.stars[n] || 0;
+      var btn = document.createElement("button");
+      btn.className = "level-tile" + (i % 2 ? " alt" : "") + (locked ? " locked" : "") +
+                      (!locked && n === progress.unlocked && !stars ? " current" : "");
+      btn.setAttribute("aria-label", locked ? "Level " + n + " locked" : "Play level " + n + ", " + stars + " stars");
+      btn.innerHTML = locked ? LOCK + "<span>" + n + "</span>"
+        : "<span>" + n + '</span><span class="tile-stars">' +
+          [0, 1, 2].map(function (k) { return starSVG(k < stars, 13); }).join("") + "</span>";
+      if (!locked) btn.addEventListener("click", function () { ensureAudio(); startLevel(i); });
+      grid.appendChild(btn);
+    });
+  }
+  function goHome() {
+    clearTimeout(state.idleTimer);
+    $("overlay-pause").classList.remove("open");
+    $("overlay-end").classList.remove("open");
+    state.paused = false;
+    renderHome(); showScreen("home");
+  }
+
+  /* ---------- HUD ---------- */
+  function goalChipsHTML() {
+    var def = levelDef(), html = "";
+    if (def.score > 0) {
+      var remain = Math.max(0, def.score - state.score), done = remain === 0;
+      html += '<span class="goal-chip' + (done ? " done" : "") + '"><span class="mini">' + starSVG(true, 27) +
+              '</span><span class="remain">' + remain.toLocaleString() + " pts</span>" + TICK + "</span>";
+    }
+    Object.keys(def.collect).forEach(function (key) {
+      var t = Number(key), left = Math.max(0, def.collect[key] - (state.collected[t] || 0));
+      html += '<span class="goal-chip' + (left === 0 ? " done" : "") + '" title="Collect ' + L.CANDIES[t].name + '">' +
+              '<span class="mini">' + candyArt(t, 0) + '</span><span class="remain">x ' + left + "</span>" + TICK + "</span>";
+    });
+    return html;
+  }
+  function renderHUD() {
+    var def = levelDef();
+    $("level-pill").textContent = "Level " + (state.level + 1);
+    $("hud-score").textContent = state.score.toLocaleString();
+    $("hud-moves").textContent = state.moves;
+    $("hud-moves-box").classList.toggle("low", state.moves <= 5 && !state.over);
+    $("hud-best").textContent = Math.max(progress.best[state.level + 1] || 0, state.score).toLocaleString();
+    $("hud-goals").innerHTML = goalChipsHTML();
+    var track = $("star-track");
+    track.querySelectorAll(".star-mark").forEach(function (m) { m.remove(); });
+    def.stars.forEach(function (threshold, i) {
+      var mark = document.createElement("span");
+      mark.className = "star-mark" + (state.score >= threshold ? " lit" : "");
+      mark.style.left = Math.min(97, (threshold / def.stars[2]) * 100) + "%";
+      mark.innerHTML = starSVG(state.score >= threshold, 25);
+      mark.title = threshold.toLocaleString() + " points";
+      track.appendChild(mark);
+    });
+    $("star-fill").style.width = Math.min(100, (state.score / def.stars[2]) * 100) + "%";
+  }
+
+  /* ---------- board rendering (elements persist per candy id) ---------- */
+  function renderBoard(spawns, bornIds) {
+    spawns = spawns || new Map(); bornIds = bornIds || new Set();
+    var present = new Set();
+    state.board.forEach(function (cell, i) {
+      if (!cell) return;
+      present.add(cell.id);
+      var r = L.rowOf(i), c = L.colOf(i), el = els.get(cell.id), isNew = false;
+      if (!el) {
+        isNew = true;
+        el = document.createElement("div");
+        el.className = "candy"; el.tabIndex = 0; el.setAttribute("role", "gridcell");
+        el.innerHTML = candyArt(cell.t, cell.s);
+        el._t = cell.t; el._s = cell.s;
+        boardEl.appendChild(el); els.set(cell.id, el);
+      }
+      if (el._t !== cell.t || el._s !== cell.s) {
+        el.innerHTML = candyArt(cell.t, cell.s); el._t = cell.t; el._s = cell.s;
+      }
+      el._pos = i;
+      el.setAttribute("aria-label",
+        cell.t === -1 ? "Color bomb" :
+        L.CANDIES[cell.t].name + (cell.s === 1 ? ", striped, clears its row" :
+                                  cell.s === 2 ? ", striped, clears its column" : ""));
+      el.classList.toggle("selected", state.selected === i);
+      el.classList.toggle("hint", !!state.hintPair && state.hintPair.indexOf(i) >= 0);
+      var target = "translate(" + c * 100 + "%," + r * 100 + "%)";
+      if (isNew && spawns.has(cell.id)) {
+        el.style.transition = "none";
+        el.style.transform = "translate(" + c * 100 + "%," + spawns.get(cell.id) * 100 + "%)";
+        void el.offsetHeight;  // commit start position before animating in
+        el.style.transition = "";
+      }
+      el.style.transform = target;
+      if (bornIds.has(cell.id)) {
+        el.classList.remove("born"); void el.offsetHeight; el.classList.add("born");
+        setTimeout(function () { el.classList.remove("born"); }, 460);
+      }
+    });
+    els.forEach(function (el, id) {
+      if (!present.has(id)) { el.remove(); els.delete(id); }
+    });
+  }
+
+  /* ---------- effects ---------- */
+  function cellCenter(i) { return { x: (L.colOf(i) + .5) * 12.5, y: (L.rowOf(i) + .5) * 12.5 }; }
+  function spawnParticles(i, t) {
+    if (reducedMotion) return;
+    var center = cellCenter(i);
+    var colors = t === -1 ? ["#ff4f7e", "#ffd60a", "#2fd67c", "#3a86ff", "#9d4edd", "#ff8500"]
+                          : [L.CANDIES[t].main, L.CANDIES[t].light, "#ffffff"];
+    for (var k = 0; k < 7; k++) {
+      var p = document.createElement("span");
+      var size = 6 + Math.random() * 7;
+      p.className = "particle";
+      p.style.width = p.style.height = size + "px";
+      p.style.left = "calc(" + center.x + "% - " + size / 2 + "px)";
+      p.style.top = "calc(" + center.y + "% - " + size / 2 + "px)";
+      p.style.background = colors[k % colors.length];
+      boardEl.appendChild(p);
+      var ang = Math.random() * Math.PI * 2, dist = 34 + Math.random() * 58;
+      p.animate([
+        { transform: "translate(0,0) scale(1)", opacity: 1 },
+        { transform: "translate(" + Math.cos(ang) * dist + "px," + (Math.sin(ang) * dist + 26) + "px) scale(0)", opacity: 0 }
+      ], { duration: 480 + Math.random() * 280, easing: "cubic-bezier(.2,.8,.4,1)" })
+       .onfinish = (function (node) { return function () { node.remove(); }; })(p);
+    }
+  }
+  function spawnBeam(i, s) {
+    var beam = document.createElement("div"); beam.className = "beam";
+    if (s === 1) { beam.style.left = "0"; beam.style.width = "100%"; beam.style.height = "3.4%"; beam.style.top = (L.rowOf(i) * 12.5 + 4.6) + "%"; }
+    else {
+      beam.style.top = "0"; beam.style.height = "100%"; beam.style.width = "3.4%"; beam.style.left = (L.colOf(i) * 12.5 + 4.6) + "%";
+      beam.style.background = "linear-gradient(180deg, transparent, rgba(255,255,255,.95), transparent)";
+    }
+    boardEl.appendChild(beam);
+    beam.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }],
+                 { duration: 400, easing: "ease-out" }).onfinish = function () { beam.remove(); };
+  }
+  function floatScore(text, atIndex) {
+    var center = cellCenter(atIndex);
+    var el = document.createElement("div");
+    el.className = "float-score"; el.textContent = text;
+    el.style.left = center.x + "%"; el.style.top = center.y + "%";
+    boardEl.appendChild(el);
+    el.animate([
+      { transform: "translate(-50%,-50%) scale(.7)", opacity: 0 },
+      { transform: "translate(-50%,-90%) scale(1.12)", opacity: 1, offset: .3 },
+      { transform: "translate(-50%,-190%) scale(1)", opacity: 0 }
+    ], { duration: 900, easing: "ease-out" }).onfinish = function () { el.remove(); };
+  }
+  function confetti() {
+    if (reducedMotion) return;
+    var colors = ["#ff4f7e", "#ffd60a", "#2fd67c", "#3a86ff", "#9d4edd", "#ff8500"];
+    for (var k = 0; k < 80; k++) {
+      var piece = document.createElement("div");
+      var size = 7 + Math.random() * 7;
+      piece.className = "confetti";
+      piece.style.width = size + "px"; piece.style.height = (size * .62) + "px";
+      piece.style.left = Math.random() * 100 + "vw"; piece.style.top = "-4vh";
+      piece.style.background = colors[k % colors.length];
+      if (k % 3 === 0) piece.style.borderRadius = "50%";
+      document.body.appendChild(piece);
+      piece.animate([
+        { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+        { transform: "translateY(108vh) translateX(" + (Math.random() * 140 - 70) + "px) rotate(" +
+                       (540 + Math.random() * 540) + "deg)", opacity: .9 }
+      ], { duration: 2200 + Math.random() * 1600, delay: Math.random() * 450, easing: "cubic-bezier(.25,.6,.45,1)" })
+       .onfinish = (function (node) { return function () { node.remove(); }; })(piece);
+    }
+  }
+
+  /* ---------- core turn flow ---------- */
+  function goalsMet() {
+    var def = levelDef();
+    if (def.score > 0 && state.score < def.score) return false;
+    return Object.keys(def.collect).every(function (key) {
+      return (state.collected[Number(key)] || 0) >= def.collect[key];
+    });
+  }
+
+  async function animateClear(clearSet, creations, cascade, groups) {
+    var gained = clearSet.size * 60 * cascade;
+    (groups || []).forEach(function (g) { if (g.len === 4) gained += 120; else if (g.len >= 5) gained += 300; });
+    state.score += gained;
+    var sumR = 0, sumC = 0, first = null;
+    clearSet.forEach(function (i) {
+      var cell = state.board[i];
+      if (!cell) return;
+      if (cell.t >= 0) state.collected[cell.t] = (state.collected[cell.t] || 0) + 1;
+      if (cell.s === 1 || cell.s === 2) spawnBeam(i, cell.s);
+      spawnParticles(i, cell.t);
+      var el = els.get(cell.id);
+      if (el) el.classList.add("popping");
+      sumR += L.rowOf(i); sumC += L.colOf(i); if (first === null) first = i;
+    });
+    if (first !== null) {
+      var centroid = L.idx(Math.round(sumR / clearSet.size), Math.round(sumC / clearSet.size));
+      floatScore("+" + gained + (cascade > 1 ? "  x" + cascade : ""), centroid);
+    }
+    if (creations.size) {
+      var madeBomb = Array.from(creations.values()).some(function (v) { return v.s === 3; });
+      sfx.special();
+      toast(madeBomb ? "Color bomb! Swap it with a candy to clear that color."
+                     : "Striped candy! Match it to blast a line.", 1900);
+    }
+    sfx.pop(cascade);
+    renderHUD();
+    await sleep(340);
+    var bornIds = new Set();
+    creations.forEach(function (spec, i) {
+      var cell = state.board[i];
+      if (cell) { cell.t = spec.t; cell.s = spec.s; bornIds.add(cell.id); }
+    });
+    clearSet.forEach(function (i) { state.board[i] = null; });
+    var spawns = L.applyGravity(state.board, levelDef().colors, Math.random, makeCell);
+    renderBoard(spawns, bornIds);
+    await sleep(400);
+  }
+
+  async function resolveCascades(preferred) {
+    var cascade = 1, groups;
+    while ((groups = L.findMatches(state.board)).length) {
+      var creations = L.planCreations(state.board, groups, preferred);
+      var clearSet = new Set();
+      groups.forEach(function (g) { g.cells.forEach(function (i) { if (!creations.has(i)) clearSet.add(i); }); });
+      L.expandStriped(state.board, clearSet, new Set(creations.keys()));
+      await animateClear(clearSet, creations, cascade, groups);
+      cascade++; preferred = [];
+    }
+  }
+
+  async function finishTurn() {
+    renderHUD();
+    if (goalsMet()) {
+      state.over = true;
+      var bonus = state.moves * 100;
+      if (bonus > 0) { state.score += bonus; toast("Goal complete! +" + bonus + " for spare moves."); }
+      var def = levelDef();
+      var stars = Math.max(1, def.stars.filter(function (t) { return state.score >= t; }).length);
+      var n = state.level + 1;
+      progress.stars[n] = Math.max(progress.stars[n] || 0, stars);
+      progress.best[n] = Math.max(progress.best[n] || 0, state.score);
+      progress.unlocked = Math.max(progress.unlocked, Math.min(L.LEVELS.length, n + 1));
+      save(); renderHUD(); sfx.win(); confetti();
+      await sleep(650);
+      showEnd(true, stars);
+    } else if (state.moves <= 0) {
+      state.over = true;
+      var n2 = state.level + 1;
+      progress.best[n2] = Math.max(progress.best[n2] || 0, state.score);
+      save(); sfx.lose();
+      await sleep(500);
+      showEnd(false, 0);
+    } else if (!L.findPossibleMove(state.board)) {
+      toast("No moves left — shuffling the board.");
+      sfx.shuffle();
+      await sleep(750);
+      if (!L.shuffleBoard(state.board, Math.random)) {
+        state.board = L.createBoard(levelDef().colors, Math.random, makeCell);
+      }
+      renderBoard();
+      boardEl.querySelectorAll(".candy").forEach(function (el) {
+        el.classList.add("shake");
+        setTimeout(function () { el.classList.remove("shake"); }, 340);
+      });
+      await sleep(360);
+    }
+    state.busy = false;
+    if (!state.over && !state.paused) resetIdle();
+  }
+
+  async function attemptSwap(a, b) {
+    if (state.busy || state.paused || state.over) return;
+    if (!L.areNeighbours(a, b) || !state.board[a] || !state.board[b]) return;
+    ensureAudio(); clearHint(); clearTimeout(state.idleTimer);
+    state.busy = true; state.selected = null;
+    var tmp = state.board[a]; state.board[a] = state.board[b]; state.board[b] = tmp;
+    sfx.swap(); renderBoard();
+    await sleep(250);
+
+    if (state.board[a].t === -1 || state.board[b].t === -1) {   // color bomb swap: always valid
+      state.moves--; renderHUD(); sfx.bomb();
+      var clearSet = L.bombClearSet(state.board, a, b);
+      await animateClear(clearSet, new Map(), 1, []);
+      await resolveCascades([]);
+      await finishTurn();
+      return;
+    }
+    if (!L.findMatches(state.board).length) {                   // no match: swap back, no move spent
+      sfx.invalid();
+      [a, b].forEach(function (i) {
+        var el = els.get(state.board[i].id);
+        if (el) { el.classList.add("shake"); setTimeout(function () { el.classList.remove("shake"); }, 320); }
+      });
+      await sleep(200);
+      tmp = state.board[a]; state.board[a] = state.board[b]; state.board[b] = tmp;
+      renderBoard();
+      await sleep(250);
+      state.busy = false; resetIdle();
+      return;
+    }
+    state.moves--; renderHUD();
+    await resolveCascades([a, b]);
+    await finishTurn();
+  }
+
+  /* ---------- hint / idle ---------- */
+  function clearHint() { if (state.hintPair) { state.hintPair = null; renderBoard(); } }
+  function showHint() {
+    if (state.busy || state.paused || state.over) return;
+    var move = L.findPossibleMove(state.board);
+    if (!move) return;
+    state.hintPair = [move.a, move.b];
+    renderBoard();
+  }
+  function resetIdle() {
+    clearTimeout(state.idleTimer);
+    state.idleTimer = setTimeout(showHint, 6000);
+  }
+
+  /* ---------- level lifecycle ---------- */
+  function startLevel(i) {
+    state.level = i;
+    var def = levelDef();
+    state.score = 0; state.moves = def.moves; state.collected = {};
+    state.selected = null; state.hintPair = null;
+    state.busy = false; state.paused = false; state.over = false;
+    state.board = L.createBoard(def.colors, Math.random, makeCell);
+    els.forEach(function (el) { el.remove(); }); els.clear();
+    boardEl.querySelectorAll(".particle,.beam,.float-score").forEach(function (n) { n.remove(); });
+    $("overlay-pause").classList.remove("open");
+    $("overlay-end").classList.remove("open");
+    showScreen("game");
+    renderHUD();
+    var spawns = new Map();
+    state.board.forEach(function (cell, pos) { spawns.set(cell.id, L.rowOf(pos) - L.ROWS); });
+    renderBoard(spawns);
+    var goalText = [];
+    if (def.score > 0) goalText.push("score " + def.score.toLocaleString());
+    Object.keys(def.collect).forEach(function (key) {
+      goalText.push("collect " + def.collect[key] + " " + L.CANDIES[Number(key)].name);
+    });
+    toast("Level " + (i + 1) + ": " + goalText.join(" and ") + " in " + def.moves + " moves.", 2600);
+    resetIdle();
+  }
+
+  function showEnd(won, stars) {
+    var isLast = state.level === L.LEVELS.length - 1;
+    $("end-title").textContent = won ? (isLast ? "You beat Sweet Pop!" : "Sweet! Level complete") : "Out of moves";
+    $("end-sub").textContent = won
+      ? (state.moves > 0 ? "Finished with " + state.moves + " moves to spare." : "Right down to the last move.")
+      : "So close — the goal was almost there. One more try?";
+    $("end-stars").innerHTML = won
+      ? [0, 1, 2].map(function (k) {
+          return '<span class="ws' + (k < stars ? " earned" : "") + '" style="animation-delay:' + (0.15 + k * 0.28) + 's">' +
+                 starSVG(k < stars, 62) + "</span>";
+        }).join("")
+      : "";
+    $("end-goals").innerHTML = goalChipsHTML();
+    $("end-score").textContent = state.score.toLocaleString();
+    var nextBtn = $("btn-end-next");
+    if (won && !isLast) {
+      nextBtn.textContent = "Next level";
+      state.endNextAction = function () { startLevel(state.level + 1); };
+    } else if (won && isLast) {
+      nextBtn.textContent = "Back to levels";
+      state.endNextAction = goHome;
+    } else {
+      nextBtn.textContent = "Try again";
+      state.endNextAction = function () { startLevel(state.level); };
+    }
+    $("overlay-end").classList.add("open");
+  }
+
+  /* ---------- input: tap, swipe/drag, keyboard ---------- */
+  function cellFromEvent(e) {
+    var rect = boardEl.getBoundingClientRect();
+    var c = Math.floor((e.clientX - rect.left) / rect.width * L.COLS);
+    var r = Math.floor((e.clientY - rect.top) / rect.height * L.ROWS);
+    if (r < 0 || r >= L.ROWS || c < 0 || c >= L.COLS) return null;
+    return L.idx(r, c);
+  }
+  function tapCell(i) {
+    if (state.busy || state.paused || state.over || i === null) return;
+    ensureAudio(); clearHint(); resetIdle();
+    if (state.selected === null) { state.selected = i; sfx.select(); renderBoard(); return; }
+    if (state.selected === i) { state.selected = null; renderBoard(); return; }
+    if (L.areNeighbours(state.selected, i)) { attemptSwap(state.selected, i); return; }
+    state.selected = i; sfx.select(); renderBoard();
+  }
+  var pointerDown = null;
+  boardEl.addEventListener("pointerdown", function (e) {
+    if (state.busy || state.paused || state.over) return;
+    var i = cellFromEvent(e);
+    if (i === null) return;
+    pointerDown = { i: i, x: e.clientX, y: e.clientY };
+    try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  boardEl.addEventListener("pointermove", function (e) {
+    if (!pointerDown) return;
+    var dx = e.clientX - pointerDown.x, dy = e.clientY - pointerDown.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return;
+    var r = L.rowOf(pointerDown.i), c = L.colOf(pointerDown.i);
+    if (Math.abs(dx) > Math.abs(dy)) c += dx > 0 ? 1 : -1; else r += dy > 0 ? 1 : -1;
+    var from = pointerDown.i; pointerDown = null;
+    if (r < 0 || r >= L.ROWS || c < 0 || c >= L.COLS) return;
+    ensureAudio(); clearHint();
+    attemptSwap(from, L.idx(r, c));
+  });
+  boardEl.addEventListener("pointerup", function (e) {
+    if (!pointerDown) return;
+    var i = pointerDown.i; pointerDown = null;
+    tapCell(cellFromEvent(e) !== null ? cellFromEvent(e) : i);
+  });
+  boardEl.addEventListener("pointercancel", function () { pointerDown = null; });
+  boardEl.addEventListener("keydown", function (e) {
+    var el = document.activeElement;
+    if (!el || el._pos === undefined || !boardEl.contains(el)) return;
+    var r = L.rowOf(el._pos), c = L.colOf(el._pos), handled = true;
+    if (e.key === "Enter" || e.key === " ") tapCell(el._pos);
+    else if (e.key === "ArrowRight") attemptSwap(el._pos, L.idx(r, Math.min(L.COLS - 1, c + 1)));
+    else if (e.key === "ArrowLeft")  attemptSwap(el._pos, L.idx(r, Math.max(0, c - 1)));
+    else if (e.key === "ArrowDown")  attemptSwap(el._pos, L.idx(Math.min(L.ROWS - 1, r + 1), c));
+    else if (e.key === "ArrowUp")    attemptSwap(el._pos, L.idx(Math.max(0, r - 1), c));
+    else handled = false;
+    if (handled) e.preventDefault();
+  });
+
+  /* ---------- buttons ---------- */
+  $("btn-play").addEventListener("click", function () { ensureAudio(); startLevel(nextPlayLevel()); });
+  $("btn-home").addEventListener("click", goHome);
+  $("btn-hint").addEventListener("click", function () {
+    ensureAudio(); clearHint(); showHint(); resetIdle();
+    if (state.hintPair) toast("Try the glowing pair.", 1500);
+  });
+  $("btn-restart").addEventListener("click", function () { if (!state.busy) startLevel(state.level); });
+  $("btn-sound").addEventListener("click", function () {
+    progress.muted = !progress.muted; save(); renderSoundBtn();
+    if (!progress.muted) { ensureAudio(); sfx.select(); }
+  });
+  $("btn-pause").addEventListener("click", function () {
+    if (state.over) return;
+    state.paused = true; clearTimeout(state.idleTimer); clearHint();
+    $("pause-sub").textContent = "Level " + (state.level + 1) + " — " + state.score.toLocaleString() +
+      " points, " + state.moves + " moves left.";
+    $("overlay-pause").classList.add("open");
+  });
+  $("btn-resume").addEventListener("click", function () {
+    state.paused = false; $("overlay-pause").classList.remove("open"); resetIdle();
+  });
+  $("btn-pause-restart").addEventListener("click", function () { startLevel(state.level); });
+  $("btn-pause-levels").addEventListener("click", goHome);
+  $("btn-end-next").addEventListener("click", function () {
+    $("overlay-end").classList.remove("open");
+    if (state.endNextAction) state.endNextAction();
+  });
+  $("btn-end-replay").addEventListener("click", function () { startLevel(state.level); });
+  $("btn-end-levels").addEventListener("click", goHome);
+
+  renderSoundBtn();
+  renderHome();
+})();
+</script>
+</body>
+</html>

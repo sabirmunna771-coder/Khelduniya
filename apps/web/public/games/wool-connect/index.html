@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wool Connect</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#3b2a3f;--muted:#7a6880;--cream:#fff8ee;--gold:#f2b544;--rose:#e5486c;
+  --glass:rgba(255,248,238,.88);--line:rgba(120,80,60,.22);
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);
+  min-height:100dvh;display:flex;justify-content:center;
+  background:
+    radial-gradient(560px 380px at 15% -5%,rgba(255,158,181,.5),transparent 65%),
+    radial-gradient(560px 420px at 95% 10%,rgba(127,209,217,.45),transparent 65%),
+    radial-gradient(700px 520px at 50% 115%,rgba(242,181,68,.4),transparent 65%),
+    linear-gradient(165deg,#43304f 0%,#5b3a5e 42%,#2e4a5a 100%);
+}
+#app{width:100%;max-width:480px;padding:10px 12px 18px;position:relative}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- HUD ---------- */
+.hud{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);
+  border-radius:18px;padding:7px 10px;box-shadow:0 8px 22px rgba(20,8,30,.35);backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:7px;font-weight:900;font-size:17px;letter-spacing:.2px;margin-right:auto}
+.logo svg{width:30px;height:30px;flex:none}
+.pill{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:4px 10px;font-weight:800;font-size:14px;min-height:32px}
+.pill svg{width:16px;height:16px}
+.iconbtn{width:36px;height:36px;border-radius:12px;background:#fff;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 rgba(120,80,60,.25)}
+.iconbtn:active{transform:translateY(2px);box-shadow:none}
+.iconbtn svg{width:19px;height:19px;fill:var(--ink)}
+.levelbar{display:flex;align-items:center;gap:8px;margin:10px 2px 8px;color:#fff8ee}
+.levelbar .lname{font-weight:900;font-size:16px;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.stars{display:flex;gap:2px;margin-left:auto}
+.stars svg{width:20px;height:20px}
+.stars .on{fill:var(--gold);stroke:#b97e14;stroke-width:1}
+.stars .off{fill:rgba(255,255,255,.25);stroke:rgba(255,255,255,.5);stroke-width:1}
+.progress{height:12px;border-radius:999px;background:rgba(255,248,238,.28);border:1px solid rgba(255,255,255,.35);
+  overflow:hidden;margin:0 2px 10px}
+.progress>div{height:100%;width:0%;border-radius:999px;transition:width .25s ease;
+  background:repeating-linear-gradient(45deg,#f2b544 0 10px,#e5486c 10px 20px,#58b368 20px 30px,#3aa7b8 30px 40px)}
+
+/* ---------- Stage / board ---------- */
+#stage{position:relative}
+.frame{border-radius:26px;padding:14px 14px 16px;position:relative;
+  background:
+    repeating-linear-gradient(93deg,rgba(0,0,0,.07) 0 3px,transparent 3px 26px),
+    linear-gradient(160deg,#b07a45,#8a5a30 55%,#6f4525);
+  box-shadow:0 16px 34px rgba(15,5,25,.5),inset 0 2px 0 rgba(255,220,170,.55),inset 0 -4px 0 rgba(0,0,0,.28)}
+.frame:before,.frame:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffe9b8,#c9932f 60%,#8a5f14);top:7px;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.frame:before{left:8px}.frame:after{right:8px}
+.board{background:linear-gradient(170deg,#f3e3cb,#e8d2b2);border-radius:16px;padding:9px;
+  box-shadow:inset 0 3px 10px rgba(110,70,35,.45)}
+#picture{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
+.cell{aspect-ratio:1;border-radius:26%;position:relative;transition:transform .18s ease,opacity .18s ease;
+  background-color:var(--c);
+  background-image:
+    linear-gradient(115deg,transparent 42%,rgba(0,0,0,.20) 47%,rgba(0,0,0,.20) 53%,transparent 58%),
+    linear-gradient(65deg,transparent 42%,rgba(255,255,255,.38) 47%,rgba(255,255,255,.38) 53%,transparent 58%),
+    linear-gradient(180deg,rgba(255,255,255,.30),transparent 45%,rgba(0,0,0,.16));
+  box-shadow:inset 0 -2px 3px rgba(0,0,0,.22),inset 0 2px 2px rgba(255,255,255,.35)}
+.cell.gone{opacity:0;transform:scale(.25) rotate(24deg);background-image:none;box-shadow:none}
+.cell.loose{box-shadow:inset 0 -2px 3px rgba(0,0,0,.22),inset 0 2px 2px rgba(255,255,255,.35),0 0 0 2px rgba(255,255,255,.85)}
+#strand{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible}
+.particle{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:7;
+  box-shadow:inset 0 -2px 2px rgba(0,0,0,.25)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,14px);z-index:50;opacity:0;pointer-events:none;
+  background:rgba(59,42,63,.93);color:#fff8ee;font-weight:800;font-size:13.5px;padding:8px 15px;border-radius:999px;
+  box-shadow:0 8px 20px rgba(0,0,0,.4);transition:all .25s ease;white-space:nowrap;max-width:96%}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#combo{position:absolute;right:10px;top:-4px;z-index:9;font-weight:900;font-size:19px;color:var(--gold);
+  text-shadow:0 2px 0 #8a5f14,0 4px 10px rgba(0,0,0,.45);opacity:0;transform:scale(.6);transition:all .18s ease;pointer-events:none}
+#combo.show{opacity:1;transform:scale(1) rotate(-4deg)}
+
+/* ---------- Loose ribbon ---------- */
+.ribbon{display:flex;align-items:center;gap:7px;margin:11px 2px 4px;color:#fff8ee;font-weight:800;font-size:13px;
+  text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.ribbon .dot{width:19px;height:19px;border-radius:50%;border:2.5px solid #fff8ee;flex:none;
+  box-shadow:inset 0 -3px 4px rgba(0,0,0,.28),0 2px 5px rgba(0,0,0,.35);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 3px,transparent 3px 6px)}
+
+/* ---------- Spools ---------- */
+.slots{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
+.well{flex:1;max-width:82px;background:rgba(255,248,238,.16);border:1.5px dashed rgba(255,248,238,.45);
+  border-radius:18px;padding:7px 4px 5px;display:flex;flex-direction:column;align-items:center;min-height:104px}
+.shelfbox{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:9px 10px 11px;margin-top:9px;
+  box-shadow:0 10px 24px rgba(20,8,30,.35)}
+.shelfbox h3{margin:0 0 7px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);
+  display:flex;justify-content:space-between;align-items:center}
+.shelfbox h3 span{text-transform:none;letter-spacing:0;font-weight:700;font-size:12px}
+#shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;justify-items:center;min-height:64px}
+.shelf-empty{grid-column:1/-1;color:var(--muted);font-weight:700;font-size:13px;align-self:center}
+.spool{position:relative;width:56px;padding:0;display:flex;flex-direction:column;align-items:center;
+  transition:transform .15s ease;filter:drop-shadow(0 5px 6px rgba(30,10,40,.35))}
+.spool.small{width:44px}
+.spool:active{transform:scale(.94)}
+.cap{width:88%;height:11px;border-radius:5px;z-index:2;flex:none;
+  background:linear-gradient(180deg,#d9a05f,#a9743a 70%,#8a5a30);
+  box-shadow:inset 0 2px 0 rgba(255,230,190,.8),inset 0 -2px 0 rgba(0,0,0,.3)}
+.spool.small .cap{height:9px}
+.body{width:76%;height:56px;margin:-2px 0;position:relative;overflow:hidden;border-radius:4px;
+  background:linear-gradient(90deg,#c9a06b,#e8cfa3 45%,#c9a06b)}
+.spool.small .body{height:42px}
+.yarn{position:absolute;left:0;right:0;bottom:0;height:8%;transition:height .18s ease;
+  background-color:var(--c);
+  background-image:
+    repeating-linear-gradient(38deg,rgba(0,0,0,.20) 0 3px,transparent 3px 7px),
+    repeating-linear-gradient(-38deg,rgba(255,255,255,.28) 0 3px,transparent 3px 7px),
+    linear-gradient(90deg,rgba(0,0,0,.30),transparent 32%,rgba(255,255,255,.45) 52%,transparent 72%,rgba(0,0,0,.30))}
+.spool .cname{font-size:10.5px;font-weight:800;color:#fff8ee;margin-top:4px;text-shadow:0 1px 3px rgba(0,0,0,.5);
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spool.waiting{opacity:.55;filter:grayscale(.35) drop-shadow(0 4px 5px rgba(30,10,40,.3))}
+.spool.loose-spool .cap{box-shadow:0 0 0 2.5px #7be495,inset 0 2px 0 rgba(255,230,190,.8)}
+.spool.hinting{animation:hintpulse .55s ease-in-out infinite alternate;z-index:5}
+@keyframes hintpulse{from{transform:scale(1)}to{transform:scale(1.14)}}
+.spool.shake{animation:shake .42s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-3deg)}
+  45%{transform:translateX(6px) rotate(3deg)}70%{transform:translateX(-4px)}}
+.spool.winding{animation:wind .3s ease-in-out infinite alternate}
+@keyframes wind{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.spool.donepop{animation:donepop .5s ease}
+@keyframes donepop{0%{transform:scale(1)}40%{transform:scale(1.22) rotate(-5deg)}100%{transform:scale(1)}}
+#hintArrow{position:absolute;z-index:10;width:34px;height:34px;pointer-events:none;display:none;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-7px)}to{transform:translateY(3px)}}
+
+/* ---------- Controls ---------- */
+.controls{display:flex;gap:8px;margin-top:12px}
+.ctl{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--glass);
+  border:1px solid var(--line);border-radius:16px;padding:11px 4px;font-weight:900;font-size:14px;
+  box-shadow:0 4px 0 rgba(60,30,60,.35)}
+.ctl:active{transform:translateY(3px);box-shadow:none}
+.ctl svg{width:18px;height:18px;fill:var(--ink)}
+.ctl.primary{background:linear-gradient(180deg,#ffd166,#f2b544);border-color:#c9932f}
+
+/* ---------- Overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(35,18,45,.62);backdrop-filter:blur(5px)}
+.overlay.open{display:flex}
+.sheet{background:linear-gradient(175deg,#fffaf1,#fdeeda);border-radius:26px;width:100%;max-width:420px;
+  max-height:92dvh;overflow:auto;padding:22px 20px;text-align:center;box-shadow:0 24px 50px rgba(0,0,0,.5);
+  animation:sheetin .28s ease}
+@keyframes sheetin{from{transform:translateY(22px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.sheet h1{margin:4px 0 2px;font-size:31px;letter-spacing:.3px}
+.sheet h2{margin:2px 0 8px;font-size:24px}
+.sheet p{color:var(--muted);font-weight:600;line-height:1.45;margin:6px 0 14px}
+.biglogo{width:92px;height:92px;margin:0 auto}
+.btn{display:block;width:100%;padding:14px;border-radius:17px;font-weight:900;font-size:16.5px;margin-top:9px;
+  background:#fff;border:1.5px solid var(--line);box-shadow:0 4px 0 rgba(120,80,60,.3)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.go{background:linear-gradient(180deg,#7be495,#3fae62);color:#fff;border-color:#2e8a4c;
+  box-shadow:0 5px 0 #2e8a4c;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.btn.gold{background:linear-gradient(180deg,#ffd166,#f2b544);border-color:#c9932f;box-shadow:0 5px 0 #c9932f}
+.levelgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+.lvl{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center;
+  box-shadow:0 4px 0 rgba(120,80,60,.25);position:relative}
+.lvl:active{transform:translateY(3px);box-shadow:none}
+.lvl .num{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:1px}
+.lvl .nm{font-weight:900;font-size:15.5px;margin:2px 0 5px}
+.lvl .stars{justify-content:center;margin:0}
+.lvl .stars .off{fill:#eee2d2;stroke:#d8c6ac}
+.lvl.locked{opacity:.55}
+.lvl .lock{width:20px;height:20px;fill:var(--muted)}
+.lvl .swatches{display:flex;gap:3px;justify-content:center;margin-bottom:6px}
+.lvl .swatches i{width:15px;height:15px;border-radius:5px;display:block;box-shadow:inset 0 -3px 4px rgba(0,0,0,.22)}
+.steps{text-align:left;margin:10px 0 4px}
+.step{display:flex;gap:12px;align-items:flex-start;margin:13px 0}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--rose);color:#fff;font-weight:900;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #b02c4c}
+.step b{display:block;font-size:15.5px}
+.step span{color:var(--muted);font-weight:600;font-size:14px;line-height:1.4}
+.win-stars{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.win-stars svg{width:52px;height:52px}
+.win-stars .on{fill:var(--gold);stroke:#b97e14;stroke-width:1;animation:starpop .5s ease both}
+.win-stars .off{fill:#eee2d2;stroke:#d8c6ac;stroke-width:1}
+.win-stars svg:nth-child(2){animation-delay:.14s}.win-stars svg:nth-child(3){animation-delay:.28s}
+@keyframes starpop{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.win-stats{display:flex;gap:8px;margin:12px 0 4px}
+.win-stats div{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:9px 4px}
+.win-stats b{display:block;font-size:18px}
+.win-stats span{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.confetti{position:fixed;width:10px;height:10px;border-radius:50%;z-index:40;pointer-events:none;
+  box-shadow:inset 0 -2px 2px rgba(0,0,0,.25)}
+@media (max-width:380px){.logo{font-size:15px}.spool{width:50px}.body{height:50px}.well{min-height:96px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#e5486c"/>
+      <path d="M9 20q15-8 30 0M8 28q16-8 32 0M11 36q13-7 26 0M17 11q-6 15 0 30M31 11q6 15 0 30" stroke="#b02c4c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M38 38q8 2 6 8" stroke="#e5486c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      Wool Connect
+    </div>
+    <div class="pill" title="Coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f2b544" stroke="#b97e14" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b97e14" stroke-width="2"/></svg><span id="coins">0</span></div>
+    <button class="iconbtn" id="soundBtn" aria-label="Toggle sound"></button>
+    <button class="iconbtn" id="levelsBtn" aria-label="Levels"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg></button>
+  </div>
+
+  <div class="levelbar">
+    <div class="lname" id="levelName">Level 1</div>
+    <div class="stars" id="liveStars"></div>
+  </div>
+  <div class="progress"><div id="progressFill"></div></div>
+
+  <div id="stage">
+    <div id="combo"></div>
+    <div class="frame"><div class="board"><div id="picture"></div></div></div>
+    <div class="ribbon" id="ribbon"></div>
+    <div class="slots" id="slots"></div>
+    <div class="shelfbox">
+      <h3>Spool shelf <span>tap a shelf spool to swap it in</span></h3>
+      <div id="shelf"></div>
+    </div>
+    <svg id="strand" aria-hidden="true"></svg>
+    <svg id="hintArrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42 L8 20 h10 V6 h12 v14 h10 z" fill="#f2b544" stroke="#b97e14" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    <div id="toast"></div>
+  </div>
+
+  <div class="controls">
+    <button class="ctl primary" id="hintBtn"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zM9 20h6v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/></svg>Hint</button>
+    <button class="ctl" id="speedBtn"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg><span id="speedLabel">1x</span></button>
+    <button class="ctl" id="restartBtn"><svg viewBox="0 0 24 24"><path d="M12 5V1L6.5 5.5 12 10V6a6 6 0 1 1-6 6H4a8 8 0 1 0 8-7z"/></svg>Restart</button>
+    <button class="ctl" id="howBtn"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 16h-2v-2h2zm1.8-6.2c-.6.5-.8.8-.8 1.7h-2c0-1.7.7-2.6 1.5-3.3.6-.5.9-.9.9-1.4a1.5 1.5 0 1 0-3 0H9a3.5 3.5 0 1 1 7 0c0 1.2-.5 2-1.2 2.5z"/></svg>How to play</button>
+  </div>
+</div>
+
+<!-- Home -->
+<div class="overlay open" id="homeOverlay">
+  <div class="sheet">
+    <svg class="biglogo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="17" fill="#e5486c"/>
+      <path d="M9 19q15-8 30 0M8 27q16-8 32 0M11 35q13-7 26 0M17 10q-6 15 0 30M31 10q6 15 0 30" stroke="#b02c4c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M38 37q9 1 7 9" stroke="#e5486c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <h1>Wool Connect</h1>
+    <p>The picture is already knitted. Tap a spool below and its yarn strand connects to the
+       bottom of the picture, unravelling that colour stitch by stitch until the board is blank.</p>
+    <button class="btn go" id="playBtn">Play</button>
+    <button class="btn gold" id="homeLevelsBtn">Levels</button>
+    <button class="btn" id="homeHowBtn">How to play</button>
+  </div>
+</div>
+
+<!-- Levels -->
+<div class="overlay" id="levelsOverlay">
+  <div class="sheet">
+    <h2>Choose a picture</h2>
+    <div class="levelgrid" id="levelGrid"></div>
+    <button class="btn" data-close="levelsOverlay">Close</button>
+  </div>
+</div>
+
+<!-- How to play -->
+<div class="overlay" id="howOverlay">
+  <div class="sheet">
+    <h2>How to play</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><b>Look at the finished picture</b>
+        <span>It is already knitted on the board, always clear. Judge every colour from the picture itself.</span></div></div>
+      <div class="step"><div class="n">2</div><div><b>Tap a spool below</b>
+        <span>A solid yarn strand connects the spool to the bottom of the picture. Colours loose at the bottom are shown in the ribbon and ringed in green.</span></div></div>
+      <div class="step"><div class="n">3</div><div><b>Watch it unravel bottom-up</b>
+        <span>That colour unwinds stitch by stitch onto the spool. A colour still knitted in above other stitches will only partly unravel, or wait.</span></div></div>
+      <div class="step"><div class="n">4</div><div><b>Blank board wins</b>
+        <span>Keep connecting spools until every stitch is collected and the board is empty. Spools never show counts, so plan by eye. Tap a shelf spool to swap it into the slots.</span></div></div>
+    </div>
+    <button class="btn go" data-close="howOverlay">Got it</button>
+  </div>
+</div>
+
+<!-- Win -->
+<div class="overlay" id="winOverlay">
+  <div class="sheet">
+    <h2 id="winTitle">Blank board!</h2>
+    <div class="win-stars" id="winStars"></div>
+    <p id="winText">Every stitch collected onto its spool.</p>
+    <div class="win-stats">
+      <div><b id="winTime">0s</b><span>Time</span></div>
+      <div><b id="winCombo">x1</b><span>Best combo</span></div>
+      <div><b id="winCoins">+0</b><span>Coins</span></div>
+    </div>
+    <button class="btn go" id="nextBtn">Next picture</button>
+    <button class="btn gold" id="replayBtn">Replay</button>
+    <button class="btn" id="winLevelsBtn">Levels</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/*LEVELS_START*/
+const LEVELS = [
+{ name:"Sweet Heart", palette:{".":["Cream","#f6e7d7"],"R":["Rose","#e5486c"],"P":["Blush","#ff9eb5"],"G":["Grass","#58b368"]},
+  grid:["............",".RRR....RRR.","RRRRR..RRRRR","RPRRRRRRRRRR","RRRRRRRRRRRR",".RRRRRRRRRR.",".RRRRRRRRRR.","..RRRRRRRR..","...RRRRRR...","....RRRR....",".....RR.....","GGGGGGGGGGGG"] },
+{ name:"Sunny Flower", palette:{"B":["Sky","#a8d8ea"],"Y":["Sun","#ffd93d"],"P":["Petal","#ff6b9d"],"p":["Blossom","#ffb3c9"],"O":["Honey","#ff8c42"],"G":["Leaf","#4caf7d"]},
+  grid:["YYBBBBBBBBBB","YYYBBBBBBBBB","YYBBBPPPPBBB","BBBBPppppPBB","BBBBPpOOpPBB","BBBBPppppPBB","BBBBBPPPPBBB","BBBBBBGBBBBB","BBGGBBGBBBBB","BBBBBBGBGGBB","GGGGGGGGGGGG","GGGGGGGGGGGG"] },
+{ name:"Sail Boat", palette:{"B":["Sky","#a8d8ea"],"Y":["Sun","#ffd93d"],"W":["Sail","#fffaf1"],"N":["Wood","#8b5a2b"],"R":["Hull","#d64545"],"T":["Sea","#2a9d8f"]},
+  grid:["BBBBBBBBBBYY","BBBBBBBBBYYY","BBBBBBNBBBBY","BBBBWWNBBBBB","BBBWWWNWBBBB","BBWWWWNWWBBB","BWWWWWNWWWBB","BBBBBBNBBBBB","BBRRRRRRRRBB","BBBRRRRRRBBB","TTTWTTTTWTTT","TTTTTTTTTTTT"] },
+{ name:"Cosy House", palette:{"B":["Sky","#a8d8ea"],"R":["Roof","#d64545"],"C":["Cream","#f6e7d7"],"N":["Door","#8b5a2b"],"Y":["Lamp","#ffd93d"],"G":["Grass","#58b368"]},
+  grid:["BBBBBBBBBBBB","BBBBBRRBBBBB","BBBBRRRRBBBB","BBBRRRRRRBBB","BBRRRRRRRRBB","BBCCCCCCCCBB","BBCCYYCCNCBB","BBCCYYCCNCBB","BBCCCCCCNCBB","BBCCCCCCNCBB","GGGGGGGGGGGG","GGGGGGGGGGGG"] },
+{ name:"Lucky Star", palette:{"N":["Night","#2b2d5c"],"Y":["Star","#ffd93d"],"W":["Moon","#fffaf1"],"P":["Hill","#7b5ea7"]},
+  grid:["NWNNNNNNNNWN","NNNNNYYNNNNN","WNNNYYYYNNNW","NNYYYYYYYYNN","NNNYYYYYYNNN","NNNNYYYYNNNN","NNNYYYYYYNNN","NNYYYNNYYYNN","NNYYNNNNYYNN","PPPPPPPPPPPP","PPPPPPPPPPPP","PPPPPPPPPPPP"] },
+{ name:"Butterfly", palette:{"M":["Mint","#c8ecd9"],"P":["Petal","#ff6b9d"],"V":["Violet","#7b5ea7"],"N":["Cocoa","#4a3049"],"Y":["Sun","#ffd93d"],"G":["Grass","#58b368"]},
+  grid:["MMMMMMMMMMMM","MMPPMNNMPPMM","MPPPPMMPPPPM","MPYPPNNPPYPM","MPPPPNNPPPPM","MMPPVNNVPPMM","MMVVVNNVVVMM","MVYVVNNVVYVM","MMVVVNNVVVMM","MMMMMNNMMMMM","GGGGGGGGGGGG","GGGGGGGGGGGG"] },
+{ name:"Orchard Apple", palette:{"B":["Sky","#bfe3f0"],"R":["Apple","#e23b3b"],"G":["Leaf","#58b368"],"N":["Stem","#8b5a2b"],"W":["Shine","#fffaf1"]},
+  grid:["BBBBBBBBBBBB","BBBBBBNBBBBB","BBBBBGGGBBBB","BBBRRRRRRBBB","BBRRRRRRRRBB","BRRWRRRRRRRB","BRRWRRRRRRRB","BBRRRRRRRRBB","BBRRRRRRRRBB","BBBRRRRRRBBB","BBBBRRRRBBBB","GGGGGGGGGGGG"] },
+{ name:"Little Fish", palette:{"T":["Water","#3aa7b8"],"O":["Coral","#ff8c42"],"Y":["Fin","#ffd93d"],"N":["Eye","#2b2d5c"],"W":["Bubble","#eafcff"],"S":["Sand","#f2d492"]},
+  grid:["TTTTTTTTTTTT","TTWTTTTTTWTT","TTTTTTTTWTTT","TTTTOOOOOTTT","TTOOOOOOOYTT","TONOOOOOOYYT","TOOOOOOOOYYT","TTOOOOOOOYTT","TTTTOOOOOTTT","TTWTTTTTTTTT","SSSSSSSSSSSS","SSSSSSSSSSSS"] },
+{ name:"Mushroom Cottage", palette:{"B":["Sky","#a8d8ea"],"R":["Cap","#d64545"],"W":["Spot","#fffaf1"],"C":["Cream","#f6e7d7"],"G":["Grass","#58b368"],"P":["Bloom","#ff6b9d"]},
+  grid:["BBBBBBBBBBBB","BBBBRRRRBBBB","BBRRWRRWRRBB","BRRRRRRRRRRB","BRRWRRRRWRRB","BRRRRRRRRRRB","BBBCCCCCCBBB","BBBCCRRCCBBB","BBBCCRRCCBBB","BBBCCRRCCBBB","GGPGGGGGGPGG","GGGGGGGGGGGG"] },
+{ name:"Penguin Pal", palette:{"I":["Ice","#cfeef7"],"N":["Navy","#2b2d5c"],"W":["Snow","#ffffff"],"O":["Beak","#ff8c42"],"R":["Scarf","#e5486c"]},
+  grid:["IIIIIIIIIIII","IIIINNNNIIII","IIINNNNNNIII","IIINWWWWNIII","IIINWNNWNIII","IIIINOONIIII","IIIRRRRRRIII","IINNWWWWNNII","IINWWWWWWNII","IINWWWWWWNII","IIINWWWWNIII","IIIOOIIOOIII"] }
+];
+/*LEVELS_END*/
+
+const ROWS = 12, COLS = 12, SLOT_COUNT = 5, CHUNK = 22;
+const $ = id => document.getElementById(id);
+const stageEl = $("stage"), pictureEl = $("picture"), slotsEl = $("slots"), shelfEl = $("shelf");
+const strandEl = $("strand"), toastEl = $("toast"), comboEl = $("combo");
+
+/* ---------- persistence ---------- */
+let save = { unlocked:0, stars:{}, coins:0, muted:false, speed:1, level:0 };
+try { const raw = localStorage.getItem("woolConnectV1"); if (raw) save = Object.assign(save, JSON.parse(raw)); } catch(e) {}
+function persist(){ try { localStorage.setItem("woolConnectV1", JSON.stringify(save)); } catch(e) {} }
+
+/* ---------- sound (optional, soft pops) ---------- */
+let audioCtx = null;
+function tone(freq, dur, type, vol){
+  if (save.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.12));
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + (dur || 0.12));
+  } catch(e) {}
+}
+const sndPop  = n => tone(420 + Math.min(n,24)*22, 0.09, "sine", 0.05);
+const sndGood = () => { tone(660,.14,"triangle",.09); setTimeout(()=>tone(880,.18,"triangle",.09),90); };
+const sndBad  = () => tone(180,.18,"triangle",.07);
+const sndWin  = () => [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.28,"triangle",.1),i*130));
+
+/* ---------- state ---------- */
+let levelIdx = Math.min(save.level || 0, LEVELS.length - 1);
+let grid = [], total = 0, removed = 0, slots = [], shelf = [];
+let animating = false, mistakes = 0, hintsUsed = 0, streak = 0, bestStreak = 0;
+let levelCoins = 0, startTime = 0, milestonesHit = {}, hintTimer = null;
+let cellEls = [];
+
+function paletteOf(ch){ return LEVELS[levelIdx].palette[ch]; }
+function exposedColors(g){
+  const set = new Set();
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
+    const ch = g[r][c];
+    if (ch && (r === ROWS-1 || !g[r+1][c])) set.add(ch);
+  }
+  return set;
+}
+/* Plan one spool tap: repeatedly take the lowest exposed stitch of this
+   colour (bottom-up wave), up to the spool's remaining room. */
+function planUnravel(g, color, room){
+  const sim = g.map(row => row.slice()), plan = [];
+  while (plan.length < room){
+    let best = null;
+    for (let r=ROWS-1;r>=0 && !best;r--)
+      for (let c=0;c<COLS;c++)
+        if (sim[r][c] === color && (r === ROWS-1 || !sim[r+1][c])){ best = [r,c]; break; }
+    if (!best) break;
+    sim[best[0]][best[1]] = null; plan.push(best);
+  }
+  return plan;
+}
+function makeSpools(){
+  const counts = {}, lowest = {};
+  grid.forEach((row,r)=>row.forEach(ch=>{ if(ch){ counts[ch]=(counts[ch]||0)+1; lowest[ch]=r; } }));
+  const colors = Object.keys(counts).sort((a,b)=> (lowest[b]-lowest[a]) || (counts[b]-counts[a]));
+  const perColor = {};
+  colors.forEach(ch=>{
+    const chunks = []; let left = counts[ch];
+    while (left > 0){ let take = Math.min(CHUNK, left); if (left - take > 0 && left - take < 8) take = left; chunks.push(take); left -= take; }
+    perColor[ch] = chunks;
+  });
+  const queue = []; let added = true;
+  while (added){ added = false;
+    for (const ch of colors) if (perColor[ch].length){ queue.push({color:ch, cap:perColor[ch].shift(), filled:0}); added = true; }
+  }
+  slots = queue.slice(0, SLOT_COUNT); while (slots.length < SLOT_COUNT) slots.push(null);
+  shelf = queue.slice(SLOT_COUNT);
+}
+
+/* ---------- rendering ---------- */
+function starSVG(on){ return '<svg viewBox="0 0 24 24" class="'+(on?"on":"off")+'"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>'; }
+function currentStars(){
+  let s = 3;
+  if (mistakes >= 3 || hintsUsed >= 4) s = 2;
+  if (mistakes >= 7 || hintsUsed >= 8) s = 1;
+  return s;
+}
+function renderHUD(){
+  $("coins").textContent = save.coins;
+  $("levelName").textContent = "Level " + (levelIdx+1) + " · " + LEVELS[levelIdx].name;
+  const s = currentStars();
+  $("liveStars").innerHTML = starSVG(s>=1)+starSVG(s>=2)+starSVG(s>=3);
+  $("progressFill").style.width = (total ? Math.round(removed/total*100) : 0) + "%";
+  $("speedLabel").textContent = save.speed + "x";
+  $("soundBtn").innerHTML = save.muted
+    ? '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm14.6 3 3-3-1.4-1.4-3 3-3-3L11.8 9l3 3-3 3 1.4 1.4 3-3 3 3 1.4-1.4z"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+}
+function renderPicture(){
+  pictureEl.innerHTML = ""; cellEls = [];
+  const loose = exposedColors(grid);
+  for (let r=0;r<ROWS;r++){ cellEls.push([]);
+    for (let c=0;c<COLS;c++){
+      const d = document.createElement("div"); d.className = "cell";
+      const ch = grid[r][c];
+      if (ch){ d.style.setProperty("--c", paletteOf(ch)[1]);
+        if (r === ROWS-1 || !grid[r+1][c]) d.classList.add("loose"); }
+      else d.classList.add("gone");
+      pictureEl.appendChild(d); cellEls[r].push(d);
+    }
+  }
+  const ribbon = $("ribbon");
+  if (!loose.size){ ribbon.innerHTML = "<span>Board blank</span>"; return; }
+  ribbon.innerHTML = "<span>Loose at the bottom:</span>" +
+    [...loose].map(ch=>'<span class="dot" title="'+paletteOf(ch)[0]+'" style="background-color:'+paletteOf(ch)[1]+'"></span>').join("");
+}
+function spoolHTML(sp, small, loose){
+  const pct = 8 + Math.round(sp.filled / sp.cap * 92);
+  return '<span class="cap"></span><span class="body"><span class="yarn" style="--c:'+paletteOf(sp.color)[1]+';height:'+pct+'%"></span></span><span class="cap"></span>' +
+    (small ? "" : '<span class="cname">'+paletteOf(sp.color)[0]+'</span>');
+}
+function renderSpools(){
+  const loose = exposedColors(grid);
+  slotsEl.innerHTML = "";
+  slots.forEach((sp,i)=>{
+    const well = document.createElement("div"); well.className = "well";
+    if (sp){
+      const b = document.createElement("button");
+      b.className = "spool" + (loose.has(sp.color) ? " loose-spool" : " waiting");
+      b.dataset.kind = "slot"; b.dataset.idx = i;
+      b.setAttribute("aria-label", paletteOf(sp.color)[0] + " spool" + (loose.has(sp.color) ? ", loose now" : ", waiting"));
+      b.innerHTML = spoolHTML(sp, false, loose.has(sp.color));
+      b.addEventListener("click", ()=>tapSlot(i));
+      well.appendChild(b);
+    }
+    slotsEl.appendChild(well);
+  });
+  shelfEl.innerHTML = "";
+  if (!shelf.length) shelfEl.innerHTML = '<div class="shelf-empty">Shelf empty — every spool is in play</div>';
+  shelf.forEach((sp,i)=>{
+    const b = document.createElement("button");
+    b.className = "spool small" + (loose.has(sp.color) ? " loose-spool" : "");
+    b.dataset.kind = "shelf"; b.dataset.idx = i;
+    b.setAttribute("aria-label", paletteOf(sp.color)[0] + " shelf spool, tap to swap in");
+    b.innerHTML = spoolHTML(sp, true, loose.has(sp.color));
+    b.addEventListener("click", ()=>tapShelf(i));
+    shelfEl.appendChild(b);
+  });
+}
+function renderAll(){ renderHUD(); renderPicture(); renderSpools(); }
+
+let toastTimer = null;
+function toast(msg, ms){
+  toastEl.textContent = msg; toastEl.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.classList.remove("show"), ms || 2100);
+}
+function showCombo(){
+  if (streak >= 2){ comboEl.textContent = "Combo x" + streak; comboEl.classList.add("show"); }
+  else comboEl.classList.remove("show");
+}
+function stagePoint(el, fx, fy){
+  const s = stageEl.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x: r.left - s.left + r.width*(fx==null?0.5:fx), y: r.top - s.top + r.height*(fy==null?0.5:fy) };
+}
+/* One SOLID yarn strand: a single thick coloured curve, never dotted/dashed. */
+function drawStrand(fromEl, cellEl, colorHex, sway){
+  const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  strandEl.setAttribute("viewBox", "0 0 " + w + " " + h);
+  const a = stagePoint(fromEl, 0.5, 0.12), b = stagePoint(cellEl, 0.5, 0.95);
+  const mx = (a.x + b.x)/2 + (sway || 0), my = (a.y + b.y)/2;
+  strandEl.innerHTML =
+    '<path d="M'+a.x+','+a.y+' Q'+mx+','+my+' '+b.x+','+b.y+'" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M'+a.x+','+a.y+' Q'+mx+','+my+' '+b.x+','+b.y+'" fill="none" stroke="'+colorHex+'" stroke-width="6.5" stroke-linecap="round"/>' +
+    '<path d="M'+a.x+','+a.y+' Q'+mx+','+my+' '+b.x+','+b.y+'" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="'+b.x+'" cy="'+b.y+'" r="6" fill="'+colorHex+'" stroke="rgba(255,255,255,.8)" stroke-width="2"/>';
+}
+function clearStrand(){ strandEl.innerHTML = ""; }
+function spawnParticle(cellEl, colorHex){
+  const p = stagePoint(cellEl), d = document.createElement("div");
+  d.className = "particle"; d.style.background = colorHex;
+  d.style.left = (p.x-4)+"px"; d.style.top = (p.y-4)+"px"; stageEl.appendChild(d);
+  const dx = (Math.random()-0.5)*56, dy = 26 + Math.random()*44;
+  d.animate([{transform:"translate(0,0) scale(1)",opacity:1},
+             {transform:"translate("+dx+"px,"+dy+"px) scale(.3)",opacity:0}],
+            {duration:520, easing:"ease-out"}).onfinish = ()=>d.remove();
+}
+
+/* ---------- gameplay ---------- */
+function tapSlot(i){
+  if (animating) return;
+  const sp = slots[i]; if (!sp) return;
+  hideHint();
+  const room = sp.cap - sp.filled;
+  const plan = planUnravel(grid, sp.color, room);
+  const spoolEl = slotsEl.querySelector('[data-idx="'+i+'"]');
+  if (!plan.length){
+    mistakes++; streak = 0; showCombo(); sndBad(); renderHUD();
+    if (spoolEl){ spoolEl.classList.remove("shake"); void spoolEl.offsetWidth; spoolEl.classList.add("shake"); }
+    toast(paletteOf(sp.color)[0] + " is still knitted in above — clear the bottom first.");
+    return;
+  }
+  animating = true; streak++; bestStreak = Math.max(bestStreak, streak); showCombo();
+  if (spoolEl) spoolEl.classList.add("winding");
+  const colorHex = paletteOf(sp.color)[1];
+  let step = 0;
+  const tick = () => {
+    if (step >= plan.length){ finishTap(i, sp, plan.length, room); return; }
+    const [r,c] = plan[step];
+    grid[r][c] = null; removed++; sp.filled++;
+    const cellEl = cellEls[r][c];
+    if (spoolEl) drawStrand(spoolEl, cellEl, colorHex, Math.sin(step*0.9)*14);
+    cellEl.classList.add("gone"); cellEl.classList.remove("loose");
+    if (step % 3 === 0) spawnParticle(cellEl, colorHex);
+    sndPop(step + streak*2);
+    if (spoolEl){ const y = spoolEl.querySelector(".yarn");
+      if (y) y.style.height = (8 + Math.round(sp.filled/sp.cap*92)) + "%"; }
+    renderHUD(); checkMilestones();
+    step++;
+    setTimeout(tick, 46 / save.speed);
+  };
+  tick();
+}
+function finishTap(i, sp, pulled, room){
+  clearStrand(); animating = false;
+  const spoolEl = slotsEl.querySelector('[data-idx="'+i+'"]');
+  if (sp.filled >= sp.cap){
+    const gain = 10 + streak*2; levelCoins += gain; save.coins += gain; persist();
+    sndGood();
+    if (spoolEl) spoolEl.classList.add("donepop");
+    toast(paletteOf(sp.color)[0] + " spool full. +" + gain + " coins");
+    setTimeout(()=>{
+      slots[i] = shelf.length ? shelf.shift() : null;
+      renderAll(); maybeWin();
+    }, 420);
+  } else {
+    toast(paletteOf(sp.color)[0] + " partly unravelled — the rest is tucked above other stitches.");
+    renderAll(); maybeWin();
+  }
+}
+function tapShelf(i){
+  if (animating) return;
+  hideHint();
+  const sp = shelf[i]; if (!sp) return;
+  const empty = slots.indexOf(null);
+  if (empty >= 0){ slots[empty] = sp; shelf.splice(i,1); toast(paletteOf(sp.color)[0] + " spool moved into the slots."); }
+  else {
+    const loose = exposedColors(grid);
+    let target = slots.findIndex(s => s && !loose.has(s.color));
+    if (target < 0) target = 0;
+    const old = slots[target]; slots[target] = sp; shelf[i] = old;
+    toast("Swapped: " + paletteOf(sp.color)[0] + " in, " + paletteOf(old.color)[0] + " back to the shelf.");
+  }
+  tone(520,.1,"triangle",.06); renderSpools();
+}
+function checkMilestones(){
+  const pct = total ? removed/total*100 : 0;
+  [25,50,75].forEach(m=>{
+    if (pct >= m && !milestonesHit[m]){ milestonesHit[m] = true;
+      toast(m + "% of the picture unravelled.", 1600); tone(784,.16,"triangle",.08); }
+  });
+}
+function maybeWin(){
+  if (removed < total) return;
+  const stars = currentStars(), secs = Math.max(1, Math.round((Date.now()-startTime)/1000));
+  save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
+  save.unlocked = Math.max(save.unlocked, Math.min(levelIdx+1, LEVELS.length-1));
+  persist(); sndWin(); confetti();
+  $("winTitle").textContent = levelIdx === LEVELS.length-1 ? "All pictures unravelled!" : "Blank board!";
+  $("winText").textContent = LEVELS[levelIdx].name + " is fully collected onto its spools.";
+  $("winStars").innerHTML = starSVG(stars>=1)+starSVG(stars>=2)+starSVG(stars>=3);
+  $("winTime").textContent = secs >= 60 ? Math.floor(secs/60)+"m "+(secs%60)+"s" : secs+"s";
+  $("winCombo").textContent = "x" + Math.max(1,bestStreak);
+  $("winCoins").textContent = "+" + levelCoins;
+  $("nextBtn").textContent = levelIdx === LEVELS.length-1 ? "Play again from Level 1" : "Next picture";
+  setTimeout(()=>$("winOverlay").classList.add("open"), 550);
+}
+function confetti(){
+  const colors = ["#e5486c","#f2b544","#58b368","#3aa7b8","#7b5ea7","#ff9eb5"];
+  for (let i=0;i<46;i++){
+    const d = document.createElement("div"); d.className = "confetti";
+    d.style.background = colors[i % colors.length];
+    d.style.left = (Math.random()*100)+"vw"; d.style.top = "-16px";
+    document.body.appendChild(d);
+    d.animate([{transform:"translateY(0) rotate(0)",opacity:1},
+               {transform:"translateY(105vh) translateX("+((Math.random()-0.5)*130)+"px) rotate(540deg)",opacity:.85}],
+              {duration:1900+Math.random()*1300, delay:Math.random()*350, easing:"cubic-bezier(.2,.7,.4,1)"})
+     .onfinish = ()=>d.remove();
+  }
+}
+
+/* ---------- hint ---------- */
+function hideHint(){
+  clearTimeout(hintTimer);
+  document.querySelectorAll(".spool.hinting").forEach(e=>e.classList.remove("hinting"));
+  $("hintArrow").style.display = "none";
+}
+function showHint(){
+  if (animating) return;
+  hintsUsed++; renderHUD(); hideHint();
+  const loose = exposedColors(grid);
+  let kind = "slot", idx = slots.findIndex(s => s && loose.has(s.color));
+  if (idx < 0){ kind = "shelf"; idx = shelf.findIndex(s => loose.has(s.color)); }
+  if (idx < 0){ toast("No spool can pull right now — swap one in from the shelf."); return; }
+  const el = document.querySelector('[data-kind="'+kind+'"][data-idx="'+idx+'"]');
+  const sp = kind === "slot" ? slots[idx] : shelf[idx];
+  toast(kind === "slot"
+    ? "Tap the " + paletteOf(sp.color)[0] + " spool — it is loose at the bottom."
+    : "Tap the " + paletteOf(sp.color)[0] + " shelf spool to swap it in, then tap it again.");
+  if (el){
+    el.classList.add("hinting");
+    const arrow = $("hintArrow"), p = stagePoint(el, 0.5, 0);
+    arrow.style.display = "block"; arrow.style.left = (p.x-17)+"px"; arrow.style.top = (p.y-40)+"px";
+    el.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  hintTimer = setTimeout(hideHint, 3200);
+}
+
+/* ---------- levels / overlays ---------- */
+function startLevel(idx){
+  levelIdx = idx; save.level = idx; persist();
+  grid = LEVELS[idx].grid.map(row => row.split(""));
+  total = ROWS*COLS; removed = 0;
+  mistakes = 0; hintsUsed = 0; streak = 0; bestStreak = 0; levelCoins = 0;
+  milestonesHit = {}; animating = false; startTime = Date.now();
+  makeSpools(); clearStrand(); hideHint(); showCombo(); renderAll();
+  document.querySelectorAll(".overlay").forEach(o=>o.classList.remove("open"));
+}
+function renderLevelGrid(){
+  const g = $("levelGrid"); g.innerHTML = "";
+  LEVELS.forEach((lv,i)=>{
+    const locked = i > save.unlocked, st = save.stars[i] || 0;
+    const b = document.createElement("button");
+    b.className = "lvl" + (locked ? " locked" : "");
+    const sw = Object.values(lv.palette).map(p=>'<i style="background:'+p[1]+'"></i>').join("");
+    b.innerHTML = '<div class="swatches">'+sw+'</div><div class="num">LEVEL '+(i+1)+'</div><div class="nm">'+lv.name+'</div>' +
+      (locked
+        ? '<svg class="lock" viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3z"/></svg>'
+        : '<div class="stars">'+starSVG(st>=1)+starSVG(st>=2)+starSVG(st>=3)+'</div>');
+    b.setAttribute("aria-label", "Level "+(i+1)+" "+lv.name+(locked?" locked":""));
+    if (!locked) b.addEventListener("click", ()=>startLevel(i));
+    else b.addEventListener("click", ()=>toast("Finish the picture before this one to unlock it."));
+    g.appendChild(b);
+  });
+}
+function openLevels(){ renderLevelGrid(); $("levelsOverlay").classList.add("open"); }
+
+$("playBtn").addEventListener("click", ()=>startLevel(levelIdx));
+$("homeLevelsBtn").addEventListener("click", openLevels);
+$("levelsBtn").addEventListener("click", openLevels);
+$("winLevelsBtn").addEventListener("click", ()=>{ $("winOverlay").classList.remove("open"); openLevels(); });
+$("homeHowBtn").addEventListener("click", ()=>$("howOverlay").classList.add("open"));
+$("howBtn").addEventListener("click", ()=>$("howOverlay").classList.add("open"));
+$("hintBtn").addEventListener("click", showHint);
+$("restartBtn").addEventListener("click", ()=>{ if (!animating){ startLevel(levelIdx); toast("Picture re-knitted. Fresh start."); } });
+$("speedBtn").addEventListener("click", ()=>{ save.speed = save.speed === 1 ? 2 : 1; persist(); renderHUD(); toast("Unravelling speed " + save.speed + "x"); });
+$("soundBtn").addEventListener("click", ()=>{ save.muted = !save.muted; persist(); renderHUD(); if (!save.muted) tone(660,.12,"triangle",.08); });
+$("nextBtn").addEventListener("click", ()=>startLevel(levelIdx === LEVELS.length-1 ? 0 : levelIdx+1));
+$("replayBtn").addEventListener("click", ()=>startLevel(levelIdx));
+document.querySelectorAll("[data-close]").forEach(b=>
+  b.addEventListener("click", ()=>$(b.dataset.close).classList.remove("open")));
+window.addEventListener("resize", ()=>{ if (!animating) clearStrand(); hideHint(); });
+
+/* Boot behind the home sheet so the board is ready the moment Play is tapped. */
+grid = LEVELS[levelIdx].grid.map(row => row.split(""));
+total = ROWS*COLS; removed = 0; startTime = Date.now();
+makeSpools(); renderAll();
+</script>
+</body>
+</html>
