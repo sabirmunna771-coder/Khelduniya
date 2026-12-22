@@ -64,5 +64,9 @@ class DatabaseSeeder extends Seeder
         foreach (['match-3', 'relaxing', 'classic', 'reflex', 'brain', 'family'] as $tag) {
             Tag::updateOrCreate(['slug' => $tag], ['name' => Str::title(str_replace('-', ' ', $tag))]);
         }
+
+        // Test developer accounts + their published games. Runs last so it
+        // can attach developer_id and full copy to catalogue rows above.
+        $this->call(TestDeveloperSeeder::class);
     }
 }

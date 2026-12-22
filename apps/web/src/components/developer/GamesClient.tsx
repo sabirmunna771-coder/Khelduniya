@@ -22,7 +22,7 @@ const filters: { key: SubmissionStatus | "all"; label: string }[] = [
 
 export default function GamesClient() {
   const user = useAuthUser();
-  const submissions = useSubmissions(user?.email);
+  const submissions = useSubmissions(user?.email, user?.id);
   const [filter, setFilter] = useState<SubmissionStatus | "all">("all");
 
   const visible = useMemo(
@@ -64,13 +64,21 @@ export default function GamesClient() {
         crumbs={[{ href: "/developer", label: "Developer" }, { label: "My games" }]}
         path="/developer/games"
       >
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/developer/submit"
             className="btn-gold inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-heading text-sm font-black"
           >
             <SendIcon className="h-4 w-4" /> New submission
           </Link>
+          {user.username && (
+            <Link
+              href={`/developer/${user.username}`}
+              className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-7 py-3.5 font-heading text-sm font-extrabold text-white ring-1 ring-white/15 transition hover:bg-white/[0.12]"
+            >
+              <CodeIcon className="h-4 w-4" /> View public profile
+            </Link>
+          )}
         </div>
       </PageHeader>
 
@@ -81,8 +89,8 @@ export default function GamesClient() {
           </span>
           <h2 className="heading-3d-sm mt-4 font-heading text-xl font-black text-white">No submissions yet</h2>
           <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-blue-100/80">
-            Submit your first HTML5 game and it will appear here with its QA status. The demo
-            examples below show how each pipeline stage looks.
+            Submit your first HTML5 game and it will appear here with its QA status, from draft
+            through QA and test launch to published.
           </p>
           <Link
             href="/developer/submit"
@@ -147,6 +155,7 @@ export default function GamesClient() {
                         {s.title}
                       </h3>
                       {s.seeded && <span className="chip text-gold">Demo example</span>}
+                      {s.catalogueSeed && <span className="chip text-emerald-200">Live in catalogue</span>}
                     </div>
                     <p className="mt-0.5 truncate text-[13px] text-muted">
                       {categories.find((c) => c.slug === s.category)?.name ?? s.category} - v{s.version} -{" "}

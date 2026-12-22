@@ -78,7 +78,7 @@ export default function GameDetailClient({ id }: { id: string }) {
 
   // `version` forces a re-read after store changes (submit/delete actions).
   void version;
-  const submission = getSubmission(id, user.email);
+  const submission = getSubmission(id, user.email, user.id);
 
   if (!submission) {
     return (
@@ -109,6 +109,7 @@ export default function GameDetailClient({ id }: { id: string }) {
   const meta = statusMeta[submission.status];
   const editable =
     !submission.seeded &&
+    !submission.catalogueSeed &&
     (submission.status === "draft" || submission.status === "changes_requested");
   const passedCount = submission.qaChecklist.filter((i) => i.state === "passed").length;
 
@@ -128,6 +129,9 @@ export default function GameDetailClient({ id }: { id: string }) {
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
           <StatusChip status={submission.status} />
           {submission.seeded && <span className="chip text-gold">Demo example - read only</span>}
+          {submission.catalogueSeed && (
+            <span className="chip text-emerald-200">Published in catalogue - read only</span>
+          )}
           <span className="text-[13px] font-semibold text-muted">
             v{submission.version} - Updated {formatDate(submission.updatedAt)}
           </span>
@@ -164,6 +168,14 @@ export default function GameDetailClient({ id }: { id: string }) {
                     ? `${submission.zipName} - entry ${submission.zipIndexPath ?? "index.html"}`
                     : "No ZIP build attached yet."}
                 </p>
+                {submission.buildPath && (
+                  <Link
+                    href={`/game/${submission.slug}`}
+                    className="btn-gold mt-1 inline-flex items-center gap-2 rounded-full px-6 py-2.5 font-heading text-sm font-black"
+                  >
+                    <PlayIcon className="h-4 w-4" /> Play live game
+                  </Link>
+                )}
               </div>
             </div>
             <dl className="grid grid-cols-3 gap-2 p-5 text-center">
@@ -282,7 +294,7 @@ export default function GameDetailClient({ id }: { id: string }) {
             </ol>
           </section>
 
-          {!submission.seeded && (
+          {!submission.seeded && !submission.catalogueSeed && (
             <section className="glass rounded-[2rem] p-6 sm:p-7" aria-label="Actions">
               <h2 className="heading-3d-sm font-heading text-lg font-black text-white">Actions</h2>
               <div className="mt-4 flex flex-wrap gap-2.5">

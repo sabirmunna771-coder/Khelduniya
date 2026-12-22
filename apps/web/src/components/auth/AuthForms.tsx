@@ -5,11 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
   AuthError,
+  isDemoMode,
   isValidEmail,
   login,
+  loginAsTestDeveloper,
   register,
   requestPasswordReset
 } from "@/lib/auth";
+import { testDevelopers } from "@/lib/developers";
 import { AlertIcon, MailIcon, UserIcon } from "@/components/icons";
 import {
   AlreadySignedIn,
@@ -66,6 +69,79 @@ function EmailField({
 
 const submitClass =
   "btn-gold w-full rounded-full px-6 py-4 font-heading text-[15px] font-black disabled:cursor-not-allowed disabled:opacity-60";
+
+/**
+ * Demo-mode quick sign-in for the three seeded test developers.
+ * Only rendered while the demo adapter is active (no API configured).
+ */
+function TestAccounts({ next }: { next: string }) {
+  const router = useRouter();
+  const [busyUsername, setBusyUsername] = useState("");
+  const [error, setError] = useState("");
+
+  async function signIn(username: string) {
+    setBusyUsername(username);
+    setError("");
+    try {
+      await loginAsTestDeveloper(username);
+      router.push(next);
+    } catch (err) {
+      setError(errorMessage(err));
+      setBusyUsername("");
+    }
+  }
+
+  return (
+    <section
+      aria-label="Test accounts"
+      className="mt-6 rounded-3xl bg-white/[0.04] p-4 ring-1 ring-dashed ring-cyan-300/40"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="font-heading text-sm font-black text-white">Test accounts</h2>
+        <span className="chip text-cyan-200">Demo mode only</span>
+      </div>
+      <p className="mt-1.5 text-xs leading-relaxed text-muted">
+        One-tap sign-in as a seeded test developer. Password for all three:{" "}
+        <span className="font-extrabold text-blue-100">Test1234</span>
+      </p>
+      {error && (
+        <div className="mt-3">
+          <FormAlert kind="error" message={error} />
+        </div>
+      )}
+      <ul className="mt-3 space-y-2">
+        {testDevelopers.map((dev) => (
+          <li key={dev.id}>
+            <button
+              type="button"
+              disabled={Boolean(busyUsername)}
+              onClick={() => signIn(dev.username)}
+              className="flex w-full items-center gap-3 rounded-2xl bg-white/[0.05] px-3.5 py-3 text-left ring-1 ring-white/10 transition hover:bg-white/[0.1] hover:ring-cyan-300/50 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-heading text-base font-black text-white shadow-lg ring-1 ring-white/30"
+                style={{ background: `linear-gradient(135deg, ${dev.gradient[0]}, ${dev.gradient[1]})` }}
+                aria-hidden="true"
+              >
+                {dev.name.charAt(0)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-extrabold text-white">
+                  {dev.name}{" "}
+                  <span className="font-semibold text-muted">@{dev.username}</span>
+                </span>
+                <span className="block truncate text-xs text-muted">{dev.email}</span>
+              </span>
+              <span className="shrink-0 text-xs font-extrabold text-cyan-300">
+                {busyUsername === dev.username ? "Signing in..." : "Sign in"}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function LoginClient() {
   const router = useRouter();
@@ -139,6 +215,7 @@ export function LoginClient() {
           </button>
         </form>
       )}
+      {!user && isDemoMode && <TestAccounts next={next} />}
     </AuthShell>
   );
 }

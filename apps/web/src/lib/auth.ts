@@ -14,10 +14,14 @@
  * (or use the useAuthUser hook in components/auth/useAuthUser.ts).
  */
 
+import { testDevelopers } from "./developers";
+
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  /** Public developer username (/developer/[username]), when the account has one. */
+  username?: string;
   role: "player" | "developer" | "admin";
   createdAt: string;
 }
@@ -92,6 +96,69 @@ function toAuthUser(record: DemoUserRecord): AuthUser {
   return user;
 }
 
+/**
+ * Seeded test developer accounts (demo mode only). Only a salt and the
+ * SHA-256(salt:password) hash are kept here and in localStorage - never the
+ * plaintext password. Ids/usernames are stable and match lib/developers.ts,
+ * so catalogue attribution, My Games and public profiles all line up.
+ * The shared test password is shown on the login page (demo mode only).
+ */
+const TEST_DEVELOPER_SECRETS: Record<string, { salt: string; passwordHash: string }> = {
+  "test-ali-raza": {
+    salt: "f2380533a949acbcefb8d15b8296741c",
+    passwordHash: "7a15b5d8d105181081483067418ccf81a0b4ed7396e3925709238d1490b82303"
+  },
+  "test-sara-khan": {
+    salt: "858b5943d3522905832a79f391bcc907",
+    passwordHash: "1fe3e4130488330c9fdac9da79b1dc008cffbdcac99ba1693098500385338be7"
+  },
+  "test-hamza-malik": {
+    salt: "6b8c7ec50edd30c290dc929b61077dd6",
+    passwordHash: "5b4c33b222dbe6d78ff73f0d99482269d44e2426322b59b9cf18a0f036887ea8"
+  }
+};
+
+function seededTestDeveloperRecords(existing: DemoUserRecord[]): DemoUserRecord[] {
+  return testDevelopers.map((dev) => {
+    const secret = TEST_DEVELOPER_SECRETS[dev.id];
+    const prior = existing.find((u) => u.id === dev.id);
+    return {
+      id: dev.id,
+      // Keep a display name the test user set on this device; identity,
+      // email, username, role and credentials always stay canonical so the
+      // test login can never be locked out by an older local record.
+      name: prior?.name?.trim() ? prior.name : dev.name,
+      email: dev.email,
+      username: dev.username,
+      role: "developer" as const,
+      createdAt: `${dev.memberSince}T00:00:00.000Z`,
+      salt: secret.salt,
+      passwordHash: secret.passwordHash
+    };
+  });
+}
+
+/**
+ * Merge the seeded test developers into the demo user store (persisting
+ * salt+hash records only). Any pre-existing local record using a test
+ * email/id is replaced by the canonical seed. Returns the full user list.
+ */
+function ensureDemoUsers(): DemoUserRecord[] {
+  const existing = readDemoUsers();
+  const testIds = new Set(testDevelopers.map((d) => d.id));
+  const testEmails = new Set(testDevelopers.map((d) => d.email));
+  const others = existing.filter((u) => !testIds.has(u.id) && !testEmails.has(u.email));
+  const merged = [...others, ...seededTestDeveloperRecords(existing)];
+  if (JSON.stringify(merged) !== JSON.stringify(existing)) {
+    try {
+      writeDemoUsers(merged);
+    } catch {
+      // Storage blocked/full: seeded logins still work from the merged list.
+    }
+  }
+  return merged;
+}
+
 function setDemoSession(userId: string | null) {
   if (userId) {
     localStorage.setItem(SESSION_KEY, JSON.stringify({ userId }));
@@ -106,7 +173,7 @@ function demoCurrentUser(): AuthUser | null {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const { userId } = JSON.parse(raw) as { userId?: string };
-    const record = readDemoUsers().find((u) => u.id === userId);
+    const record = ensureDemoUsers().find((u) => u.id === userId);
     return record ? toAuthUser(record) : null;
   } catch {
     return null;
@@ -149,6 +216,7 @@ function unwrapUser(payload: ApiAuthPayload): AuthUser | null {
     id: String(candidate.id),
     name: candidate.name ?? "Player",
     email: candidate.email,
+    username: candidate.username,
     role: candidate.role ?? "player",
     createdAt: candidate.createdAt ?? new Date().toISOString()
   };
@@ -255,7 +323,7 @@ export async function register(input: {
     );
   }
 
-  const users = readDemoUsers();
+  const users = ensureDemoUsers();
   if (users.some((u) => u.email === email)) {
     throw new AuthError("An account with this email already exists on this device. Try signing in.");
   }
@@ -291,7 +359,7 @@ export async function login(input: {
     );
   }
 
-  const record = readDemoUsers().find((u) => u.email === email);
+  const record = ensureDemoUsers().find((u) => u.email === email);
   if (!record) {
     throw new AuthError(
       "No account with this email exists on this device yet. Create an account first."
@@ -301,6 +369,21 @@ export async function login(input: {
   if (hash !== record.passwordHash) {
     throw new AuthError("That password does not match this account. Please try again.");
   }
+  setDemoSession(record.id);
+  return toAuthUser(record);
+}
+
+/**
+ * One-tap sign-in for a seeded test developer (demo mode only, used by the
+ * "Test accounts" section on the login page). Sets the demo session for the
+ * canonical seeded record; no password is involved or stored.
+ */
+export async function loginAsTestDeveloper(username: string): Promise<AuthUser> {
+  if (!isDemoMode) {
+    throw new AuthError("Test accounts are only available in demo mode.");
+  }
+  const record = ensureDemoUsers().find((u) => u.username === username);
+  if (!record) throw new AuthError("That test account does not exist.");
   setDemoSession(record.id);
   return toAuthUser(record);
 }
@@ -337,7 +420,7 @@ export async function updateProfile(input: { name: string }): Promise<AuthUser> 
     return updated;
   }
 
-  const users = readDemoUsers();
+  const users = ensureDemoUsers();
   const next = users.map((u) => (u.id === user.id ? { ...u, name } : u));
   writeDemoUsers(next);
   emitChange();

@@ -26,8 +26,10 @@ export interface Game {
   /** Gradient cover art generated in code (no external images). */
   gradient: [string, string];
   /** Simple SVG motif key drawn on the cover. */
-  motif: "tiles" | "car" | "spool" | "candy" | "bubble" | "tube" | "snake" | "cards" | "target" | "bolt" | "blocks" | "fruit" | "grid" | "chess" | "dice" | "car2";
+  motif: "tiles" | "car" | "spool" | "candy" | "bubble" | "tube" | "snake" | "cards" | "target" | "bolt" | "blocks" | "fruit" | "grid" | "chess" | "dice" | "car2" | "brick" | "hop";
   developer: string;
+  /** Public profile slug (/developer/[username]) when the developer has one. */
+  developerUsername?: string;
   publishedAt: string;
 }
 
@@ -121,7 +123,7 @@ export const games: Game[] = [
     rating: 4.4, ratingCount: 430, plays: 35600, orientation: "both",
     supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
     buildPath: "/games/neon-snake/index.html", gradient: ["#052e16", "#16A34A"], motif: "snake",
-    developer: "KhelDuniya Studio", publishedAt: "2026-12-21"
+    developer: "Ali Raza", developerUsername: "ali-raza", publishedAt: "2026-12-21"
   },
   {
     slug: "memory-match", title: "Memory Match",
@@ -132,7 +134,7 @@ export const games: Game[] = [
     rating: 4.5, ratingCount: 380, plays: 28900, orientation: "both",
     supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
     buildPath: "/games/memory-match/index.html", gradient: ["#7C3AED", "#06B6D4"], motif: "cards",
-    developer: "KhelDuniya Studio", publishedAt: "2026-12-21"
+    developer: "Ali Raza", developerUsername: "ali-raza", publishedAt: "2026-12-21"
   },
   {
     slug: "bubble-pop", title: "Bubble Pop",
@@ -143,7 +145,7 @@ export const games: Game[] = [
     rating: 4.3, ratingCount: 290, plays: 21400, orientation: "both",
     supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
     isNew: true, buildPath: "/games/bubble-pop/index.html", gradient: ["#0EA5E9", "#A855F7"], motif: "bubble",
-    developer: "KhelDuniya Studio", publishedAt: "2026-12-21"
+    developer: "Sara Khan", developerUsername: "sara-khan", publishedAt: "2026-12-21"
   },
   {
     slug: "reaction-tap", title: "Reaction Tap",
@@ -154,7 +156,29 @@ export const games: Game[] = [
     rating: 4.2, ratingCount: 210, plays: 17800, orientation: "both",
     supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
     isNew: true, buildPath: "/games/reaction-tap/index.html", gradient: ["#B45309", "#F59E0B"], motif: "bolt",
-    developer: "KhelDuniya Studio", publishedAt: "2026-12-21"
+    developer: "Sara Khan", developerUsername: "sara-khan", publishedAt: "2026-12-21"
+  },
+  {
+    slug: "brick-breaker", title: "Brick Breaker",
+    shortDescription: "Bounce the ball off your paddle and smash every brick in the wall.",
+    description: "Brick Breaker is the classic paddle-and-ball arcade game, rebuilt for the browser. Slide your paddle to keep the ball in play, angle your rebounds to reach tricky bricks, and clear the whole wall to win. Simple to learn, hard to put down. Playable right now on KhelDuniya, free on phone and desktop, no download.",
+    instructions: "Move the paddle with your mouse, finger or the arrow keys. Bounce the ball into the bricks to break them all. Do not let the ball slip past your paddle.",
+    category: "arcade", tags: ["bricks", "paddle", "classic", "reflex"],
+    rating: 4.5, ratingCount: 165, plays: 12400, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/brick-breaker/index.html", gradient: ["#312E81", "#DB2777"], motif: "brick",
+    developer: "Hamza Malik", developerUsername: "hamza-malik", publishedAt: "2026-12-21"
+  },
+  {
+    slug: "sky-hop", title: "Sky Hop",
+    shortDescription: "Hop from platform to platform and climb as high into the sky as you can.",
+    description: "Sky Hop is a cheerful climbing game. Hop between floating platforms, time each jump carefully, and climb higher and higher without falling. One mistimed hop ends the run, so every platform counts. Playable right now on KhelDuniya, free in your browser on phone and desktop.",
+    instructions: "Tap, click or use the keyboard to hop from platform to platform. Time each jump, keep climbing, and do not fall. How high can you get?",
+    category: "arcade", tags: ["jumping", "platform", "reflex", "casual"],
+    rating: 4.4, ratingCount: 142, plays: 10800, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/sky-hop/index.html", gradient: ["#0284C7", "#65A30D"], motif: "hop",
+    developer: "Hamza Malik", developerUsername: "hamza-malik", publishedAt: "2026-12-21"
   },
   {
     slug: "block-blast", title: "Block Blast",
@@ -230,6 +254,11 @@ export function getGame(slug: string): Game | undefined {
 
 export function getCategory(slug: string): Category | undefined {
   return categories.find((c) => c.slug === slug);
+}
+
+/** Published catalogue games belonging to a developer profile. */
+export function gamesByDeveloper(username: string): Game[] {
+  return games.filter((g) => g.developerUsername === username);
 }
 
 export function gamesByCategory(slug: string): Game[] {

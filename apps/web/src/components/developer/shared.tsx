@@ -13,14 +13,14 @@ import {
 import { CheckIcon, PlayIcon } from "@/components/icons";
 
 /** Submissions for the signed-in developer, refreshed on store changes. */
-export function useSubmissions(ownerEmail?: string): GameSubmission[] | null {
+export function useSubmissions(ownerEmail?: string, ownerId?: string): GameSubmission[] | null {
   const [list, setList] = useState<GameSubmission[] | null>(null);
   useEffect(() => {
-    const sync = () => setList(listSubmissions(ownerEmail));
+    const sync = () => setList(listSubmissions(ownerEmail, ownerId));
     sync();
     window.addEventListener(DEVELOPER_CHANGE_EVENT, sync);
     return () => window.removeEventListener(DEVELOPER_CHANGE_EVENT, sync);
-  }, [ownerEmail]);
+  }, [ownerEmail, ownerId]);
   return list;
 }
 

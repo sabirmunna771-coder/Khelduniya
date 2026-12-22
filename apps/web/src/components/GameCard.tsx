@@ -155,6 +155,34 @@ function Motif({ motif }: { motif: Game["motif"] }) {
           </g>
         </svg>
       );
+    case "brick":
+      return (
+        <svg className={common} viewBox="0 0 200 150" aria-hidden="true">
+          {[[34,26,"#FF5A4E"],[76,26,"#FFB81C"],[118,26,"#22C3EE"],[55,50,"#7ED321"],[97,50,"#EC4899"],[139,50,"#A855F7"],[76,74,"#F97316"],[118,74,"#FFFFFF"]].map(([x,y,f],i)=>(
+            <rect key={i} x={Number(x)} y={Number(y)} width="38" height="18" rx="6" fill={String(f)} opacity="0.95" />
+          ))}
+          <circle cx="104" cy="106" r="9" fill="#FFFFFF" />
+          <rect x="62" y="122" width="76" height="13" rx="6.5" fill="#FFB81C" stroke="#FFFFFF" strokeWidth="2.5" />
+        </svg>
+      );
+    case "hop":
+      return (
+        <svg className={common} viewBox="0 0 200 150" aria-hidden="true">
+          <ellipse cx="46" cy="34" rx="26" ry="11" fill="#FFFFFF" opacity="0.85" />
+          <ellipse cx="158" cy="24" rx="30" ry="12" fill="#FFFFFF" opacity="0.7" />
+          {[[28,118,58],[82,92,58],[128,64,58]].map(([x,y,w],i)=>(
+            <g key={i}>
+              <rect x={x} y={y} width={w} height="14" rx="7" fill="#65A30D" />
+              <rect x={x} y={y} width={w} height="6" rx="3" fill="#A3E635" />
+            </g>
+          ))}
+          <circle cx="112" cy="70" r="15" fill="#FFB81C" stroke="#FFFFFF" strokeWidth="3" />
+          <circle cx="107" cy="66" r="2.6" fill="#061633" />
+          <circle cx="117" cy="66" r="2.6" fill="#061633" />
+          <path d="M106 74 q6 5 12 0" fill="none" stroke="#061633" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M52 104 q26-26 46-24" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="1 9" />
+        </svg>
+      );
     default:
       return null;
   }
@@ -270,6 +298,9 @@ export default function GameCard({ game, index = 0 }: { game: Game; index?: numb
             <PlayIcon className="h-3 w-3 text-cyan2" /> {formatPlays(game.plays)}
           </span>
         </div>
+        <p className="mt-1 truncate text-[11px] font-semibold text-muted/85">
+          by <span className="font-bold text-blue-100/90">{game.developer}</span>
+        </p>
       </div>
     </Link>
   );

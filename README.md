@@ -9,7 +9,19 @@ players and earn from advertising (Phase 2).
 
 Full plan: [docs/KhelDuniya-Complete-Documentation-v3.md](docs/KhelDuniya-Complete-Documentation-v3.md)
 
-## Status: Milestone 3 (owner games playable)
+## Status: Milestone 3 + 3D v2 + test developers
+
+Test developer accounts (demo mode, one-tap on `/login`; also seeded by
+the Laravel `TestDeveloperSeeder`): Ali Raza `ali@khelduniya.test`,
+Sara Khan `sara@khelduniya.test`, Hamza Malik `hamza@khelduniya.test`,
+password `Test1234` for all three. Each has 2 published playable games
+(Ali: Neon Snake, Memory Match; Sara: Bubble Pop, Reaction Tap; Hamza:
+Brick Breaker, Sky Hop) and a public profile at
+`/developer/<username>`. Playable Now has 12 games. The `/developer`
+page explains the upload flow step by step: games are built outside
+(Unity/Godot/Construct/HTML5), exported as a web-build ZIP with
+`index.html` inside (max 50 MB), uploaded via Submit Game, QA reviewed,
+test launched, then published.
 
 Built and verified:
 

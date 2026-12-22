@@ -51,7 +51,13 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
       gamePlatform: ["Web Browser", "Mobile", "Desktop"],
       applicationCategory: "Game",
       operatingSystem: "Any",
-      author: { "@type": "Organization", name: game.developer },
+      author: game.developerUsername
+        ? {
+            "@type": "Person",
+            name: game.developer,
+            url: `${brand.siteUrl}/developer/${game.developerUsername}`
+          }
+        : { "@type": "Organization", name: game.developer },
       aggregateRating: {
         "@type": "AggregateRating",
         ratingValue: game.rating,
@@ -99,6 +105,19 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
         <div>
           <h1 className="heading-3d font-heading text-4xl font-black tracking-tight text-white drop-shadow sm:text-5xl">{game.title}</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">{game.shortDescription}</p>
+          <p className="mt-1.5 text-[13px] font-semibold text-muted">
+            by{" "}
+            {game.developerUsername ? (
+              <Link
+                href={`/developer/${game.developerUsername}`}
+                className="font-extrabold text-cyan-300 transition hover:text-cyan-200"
+              >
+                {game.developer}
+              </Link>
+            ) : (
+              <span className="font-extrabold text-blue-100">{game.developer}</span>
+            )}
+          </p>
         </div>
         <div className="glass flex items-center gap-4 rounded-3xl px-5 py-3.5 text-sm">
           <span className="flex items-center gap-1 font-bold text-gold">
@@ -126,7 +145,18 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
               </div>
               <div className="glass-soft rounded-2xl p-3.5">
                 <dt className="text-[11px] font-extrabold uppercase tracking-wider text-muted">Developer</dt>
-                <dd className="mt-1 font-bold text-white">{game.developer}</dd>
+                <dd className="mt-1 font-bold text-white">
+                  {game.developerUsername ? (
+                    <Link
+                      href={`/developer/${game.developerUsername}`}
+                      className="text-cyan-300 transition hover:text-cyan-200"
+                    >
+                      {game.developer}
+                    </Link>
+                  ) : (
+                    game.developer
+                  )}
+                </dd>
               </div>
               <div className="glass-soft rounded-2xl p-3.5">
                 <dt className="text-[11px] font-extrabold uppercase tracking-wider text-muted">Devices</dt>

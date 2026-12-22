@@ -13,35 +13,53 @@ import {
   SendIcon,
   ShieldIcon,
   TrophyIcon,
-  UploadIcon
+  UserIcon
 } from "@/components/icons";
 import PageHeader from "@/components/PageHeader";
 import { useAuthUser } from "@/components/auth/useAuthUser";
 
 const steps = [
   {
-    icon: UploadIcon,
-    title: "1. Submit",
-    text: "Upload your HTML5 build as a ZIP with index.html at the root, plus cover art and game details.",
+    icon: UserIcon,
+    title: "1. Register / log in",
+    text: "Create a free KhelDuniya account, or sign in if you already have one. Developer access is included - there is no separate application.",
     gradient: "from-violet2 to-fuchsia-600"
   },
   {
-    icon: ShieldIcon,
-    title: "2. QA review",
-    text: "We play-test on mobile and desktop against a published checklist: loading, controls, size, content and no external ads or links.",
-    gradient: "from-cyan2 to-blue-600"
-  },
-  {
-    icon: ChartIcon,
-    title: "3. Test launch",
-    text: "Your game goes live to a small player group first. We measure plays, click-through rate and session length together.",
+    icon: SendIcon,
+    title: "2. Developer, then Submit Game",
+    text: "Open the Developer portal and choose Submit a game (or New submission under My games) to start your submission.",
     gradient: "from-fuchsia-600 to-pink-500"
   },
   {
-    icon: TrophyIcon,
-    title: "4. Full launch",
-    text: "Games that players love roll out to everyone, get category placement and become eligible for revenue share when ads launch.",
+    icon: ImageIcon,
+    title: "3. Game details and cover",
+    text: "Add the title, category, tags, description, how-to-play instructions and orientation, plus cover art that stays readable at small thumbnail size.",
+    gradient: "from-cyan2 to-blue-600"
+  },
+  {
+    icon: ArchiveIcon,
+    title: "4. Upload your game ZIP",
+    text: "Upload your finished web build as a ZIP with index.html inside it, 50 MB maximum (20 MB target for fast mobile loading). The form checks the ZIP in your browser before you submit.",
+    gradient: "from-blue-600 to-violet2"
+  },
+  {
+    icon: ShieldIcon,
+    title: "5. QA review",
+    text: "We play-test on mobile and desktop against a published checklist: loading, controls, size, content and no external ads or links.",
+    gradient: "from-cyan2 to-teal-500"
+  },
+  {
+    icon: ChartIcon,
+    title: "6. Test launch",
+    text: "Your game goes live to a small player group first. We measure plays, click-through rate and session length together.",
     gradient: "from-amber-400 to-orange-500"
+  },
+  {
+    icon: TrophyIcon,
+    title: "7. Published + revenue",
+    text: "Games that players love are published for everyone with category placement, and become eligible for revenue share when ads launch.",
+    gradient: "from-emerald-500 to-teal-500"
   }
 ];
 
@@ -106,7 +124,11 @@ export default function DeveloperHomeClient() {
       </PageHeader>
 
       <section className="mt-8" aria-label="How publishing works">
-        <h2 className="heading-3d-sm font-heading text-2xl font-black text-white">How publishing works</h2>
+        <h2 className="heading-3d-sm font-heading text-2xl font-black text-white">How publishing works, step by step</h2>
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-blue-100/80">
+          From account to published game in seven steps. You build the game; KhelDuniya hosts it,
+          reviews it and puts it in front of players.
+        </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {steps.map(({ icon: Icon, title, text, gradient }) => (
             <article key={title} className="glass animate-rise rounded-[1.8rem] p-6">
@@ -119,6 +141,69 @@ export default function DeveloperHomeClient() {
               <p className="mt-1.5 text-sm leading-relaxed text-blue-100/80">{text}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section
+        className="glass relative mt-6 overflow-hidden rounded-[2rem] p-6 ring-1 ring-white/10 sm:p-8"
+        aria-label="Game ZIP structure"
+      >
+        <div className="aurora -right-16 -top-20 h-48 w-48 bg-cyan-500/30" aria-hidden="true" />
+        <div className="relative grid gap-7 lg:grid-cols-2 lg:items-center">
+          <div>
+            <span className="chip text-cyan-200">
+              <ArchiveIcon className="h-3.5 w-3.5" /> Upload format
+            </span>
+            <h2 className="heading-3d-sm mt-3 font-heading text-2xl font-black text-white">
+              Game ZIP structure
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-blue-100/85">
+              Build your game outside KhelDuniya, in whatever tool you like - Unity (WebGL),
+              Godot, Construct, GameMaker or plain HTML5/JavaScript - then export a{" "}
+              <strong className="text-white">web build</strong>, zip it, and upload the ZIP here.
+              The portal does not build or compile games for you; it hosts the finished web build
+              you upload.
+            </p>
+            <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-blue-100/85">
+              {[
+                "index.html is the required entry point - at the ZIP root, or inside one top folder.",
+                "Keep every file the game needs inside the ZIP: scripts, styles, images and sounds.",
+                "Use relative paths (assets/hero.png), not absolute or external URLs, so the game loads from our hosting.",
+                "50 MB maximum ZIP size; 20 MB or under loads fastest on mobile."
+              ].map((line) => (
+                <li key={line} className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-300/40">
+                    <CheckIcon className="h-3 w-3" />
+                  </span>
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="relative overflow-hidden rounded-[1.6rem] bg-[#04102a]/90 p-5 shadow-[0_24px_50px_rgba(2,8,26,0.55),inset_0_1px_0_rgba(255,255,255,0.15)] ring-1 ring-white/15 sm:p-6">
+            <div className="flex items-center gap-2" aria-hidden="true">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+              <span className="h-2.5 w-2.5 rounded-full bg-gold" />
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+              <span className="ml-2 text-[11px] font-extrabold uppercase tracking-wider text-muted">
+                Example upload
+              </span>
+            </div>
+            <pre className="mt-4 overflow-x-auto font-mono text-[13px] leading-7 text-blue-100">
+{`my-game.zip
+|-- `}<span className="font-bold text-gold">index.html</span>{`      <- entry point (required)
+|-- style.css
+|-- game.js
+|-- assets/
+|   |-- images/
+|   |-- sounds/
+|-- favicon.png`}
+            </pre>
+            <p className="mt-4 border-t border-white/[0.08] pt-3.5 text-xs leading-relaxed text-muted">
+              Unity, Godot and Construct web exports already produce this shape - zip the export
+              folder as it is, making sure its index.html is included.
+            </p>
+          </div>
         </div>
       </section>
 

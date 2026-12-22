@@ -6,7 +6,14 @@
  * later is a fetch call, not a redesign. Three seeded demo submissions are
  * merged into every list so the pipeline states are visible immediately —
  * they are labelled as demo examples in the UI and cannot be edited/deleted.
+ *
+ * The three seeded test developers (lib/developers.ts) additionally own
+ * seeded "published" records for their live catalogue games, keyed by
+ * ownerId, so My Games shows each of them exactly their own two games.
  */
+
+import { gamesByDeveloper } from "./games";
+import { getDeveloperByEmail, getDeveloperById, testDevelopers } from "./developers";
 
 export type SubmissionStatus =
   | "draft"
@@ -45,7 +52,11 @@ export interface GameSubmission {
   id: string;
   /** Owner email for user submissions; undefined for seeded demo examples. */
   ownerEmail?: string;
+  /** Stable owner auth id (test developers and new submissions). */
+  ownerId?: string;
   seeded?: boolean;
+  /** Seeded record for a game already published in the catalogue (read-only). */
+  catalogueSeed?: boolean;
   title: string;
   slug: string;
   category: string;
@@ -301,6 +312,63 @@ export const seededSubmissions: GameSubmission[] = [
   }
 ];
 
+/** Placeholder CTR (percent) for seeded published games, by slug. */
+const SEEDED_CTR: Record<string, number> = {
+  "neon-snake": 5.8,
+  "memory-match": 5.1,
+  "bubble-pop": 6.2,
+  "reaction-tap": 4.7,
+  "brick-breaker": 5.5,
+  "sky-hop": 5.3
+};
+
+/**
+ * Published records for each test developer's live catalogue games.
+ * Built from the catalogue so titles, covers, stats and build paths can
+ * never drift from what players see. Owner-only: listSubmissions and
+ * getSubmission only expose a record to its owner.
+ */
+export const seededPublishedSubmissions: GameSubmission[] = testDevelopers.flatMap((dev) =>
+  gamesByDeveloper(dev.username).map((game) => {
+    const publishedAt = `${game.publishedAt}T09:00:00.000Z`;
+    return {
+      id: `seeded-published-${game.slug}`,
+      ownerId: dev.id,
+      ownerEmail: dev.email,
+      catalogueSeed: true,
+      title: game.title,
+      slug: game.slug,
+      category: game.category,
+      tags: game.tags,
+      description: game.description,
+      howToPlay: game.instructions,
+      orientation: game.orientation,
+      supportsMobile: game.supportsMobile,
+      supportsDesktop: game.supportsDesktop,
+      coverGradient: game.gradient,
+      coverName: `${game.slug}-cover.png`,
+      zipName: `${game.slug}.zip`,
+      zipSizeBytes: 4_200_000,
+      zipFileCount: 24,
+      zipIndexPath: "index.html",
+      version: "1.0.0",
+      buildPath: game.buildPath,
+      status: "published" as SubmissionStatus,
+      qaChecklist: seededQa(ALL_QA_KEYS),
+      timeline: [
+        event("Draft created", publishedAt, undefined, "draft"),
+        event("Submitted for QA", publishedAt, `Build ${game.slug}.zip.`, "in_qa"),
+        event("QA passed", publishedAt, "All checklist items passed.", "test_launch"),
+        event("Published", publishedAt, "Live for every KhelDuniya player.", "published")
+      ],
+      stats: { plays: game.plays, ctr: SEEDED_CTR[game.slug] ?? 5.0, revenue: 0 },
+      createdAt: publishedAt,
+      updatedAt: publishedAt,
+      submittedAt: publishedAt
+    };
+  })
+);
+
 /* ------------------------------------------------------------------ */
 /* Local store                                                         */
 /* ------------------------------------------------------------------ */
@@ -326,27 +394,52 @@ function writeUserSubmissions(list: GameSubmission[]) {
   emitChange();
 }
 
-/** Seeded demo examples + the signed-in developer's own submissions. */
-export function listSubmissions(ownerEmail?: string): GameSubmission[] {
-  const mine = readUserSubmissions().filter(
-    (s) => !ownerEmail || s.ownerEmail === ownerEmail
-  );
-  return [...mine, ...seededSubmissions].sort((a, b) =>
-    b.updatedAt.localeCompare(a.updatedAt)
-  );
+function ownsSubmission(
+  submission: GameSubmission,
+  ownerEmail?: string,
+  ownerId?: string
+): boolean {
+  if (ownerId && submission.ownerId) return submission.ownerId === ownerId;
+  return Boolean(ownerEmail) && submission.ownerEmail === ownerEmail;
 }
 
-export function getSubmission(id: string, ownerEmail?: string): GameSubmission | null {
+/**
+ * Submissions visible to the signed-in developer:
+ *  - their own submissions (matched by ownerId, falling back to email for
+ *    records created before ownerId existed),
+ *  - for a seeded test developer, their published catalogue games - and
+ *    only theirs; the generic demo examples are not shown to them,
+ *  - for any other signed-in developer, the seeded demo examples, as before.
+ * With no owner (signed out) only the demo examples are returned.
+ */
+export function listSubmissions(ownerEmail?: string, ownerId?: string): GameSubmission[] {
+  const testDeveloper =
+    (ownerId ? getDeveloperById(ownerId) : undefined) ??
+    (ownerEmail ? getDeveloperByEmail(ownerEmail) : undefined);
+  const mine = readUserSubmissions().filter((s) => ownsSubmission(s, ownerEmail, ownerId));
+  const extras = testDeveloper
+    ? seededPublishedSubmissions.filter((s) => s.ownerId === testDeveloper.id)
+    : seededSubmissions;
+  return [...mine, ...extras].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export function getSubmission(
+  id: string,
+  ownerEmail?: string,
+  ownerId?: string
+): GameSubmission | null {
   const seeded = seededSubmissions.find((s) => s.id === id);
   if (seeded) return seeded;
+  const published = seededPublishedSubmissions.find((s) => s.id === id);
+  if (published) return ownsSubmission(published, ownerEmail, ownerId) ? published : null;
   const found = readUserSubmissions().find((s) => s.id === id);
   if (!found) return null;
-  if (ownerEmail && found.ownerEmail !== ownerEmail) return null;
-  return found;
+  return ownsSubmission(found, ownerEmail, ownerId) ? found : null;
 }
 
 export interface SubmissionInput {
   ownerEmail: string;
+  ownerId?: string;
   title: string;
   slug: string;
   category: string;

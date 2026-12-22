@@ -92,8 +92,8 @@ export default function SubmitClient() {
     if (!user || hydrated.current) return;
     hydrated.current = true;
     if (draftId) {
-      const existing = getSubmission(draftId, user.email);
-      if (existing && !existing.seeded) {
+      const existing = getSubmission(draftId, user.email, user.id);
+      if (existing && !existing.seeded && !existing.catalogueSeed) {
         setEditingId(existing.id);
         setForm({
           title: existing.title,
@@ -209,6 +209,7 @@ export default function SubmitClient() {
   function buildInput(): SubmissionInput {
     return {
       ownerEmail: user!.email,
+      ownerId: user!.id,
       title: form.title.trim(),
       slug: form.slug,
       category: form.category,
