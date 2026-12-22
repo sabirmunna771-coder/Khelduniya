@@ -53,7 +53,7 @@ function SearchBox() {
           blurTimer.current = setTimeout(() => setOpen(false), 150);
         }}
         type="search"
-        placeholder="Search free games..."
+        placeholder="Search games and categories"
         aria-label="Search games"
         className="relative w-full rounded-full bg-gradient-to-b from-[#030c22]/80 to-white/[0.08] py-3.5 pl-12 pr-4 text-sm font-semibold text-white shadow-[inset_0_4px_10px_rgba(1,5,18,0.75),inset_0_-2px_0_rgba(255,255,255,0.18),0_4px_0_rgba(1,5,18,0.6)] ring-1 ring-white/15 outline-none backdrop-blur transition placeholder:text-muted/80 focus:bg-white/[0.1] focus:ring-2 focus:ring-cyan2/80"
       />

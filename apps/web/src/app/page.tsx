@@ -1,293 +1,176 @@
 import Link from "next/link";
 import { brand } from "@/lib/brand";
-import { categories, formatPlays, games } from "@/lib/games";
-import GameCard, { GameCover } from "@/components/GameCard";
-import ExplorePages from "@/components/ExplorePages";
-import HeroParallax from "@/components/HeroParallax";
-import HouseAd from "@/components/HouseAd";
-import {
-  CheckIcon,
-  ChevronIcon,
-  GamepadIcon,
-  PlayIcon,
-  SparkleIcon,
-  StarIcon
-} from "@/components/icons";
+import { categories, games, gamesByCategory, type Game } from "@/lib/games";
+import { ContinuePlaying, GameRail, GameTile } from "@/components/HomeRails";
+import { BoltIcon, ChevronIcon, GamepadIcon, PlayIcon } from "@/components/icons";
 
-/** Floating extruded tiles that make up the hero 3D scene (desktop cluster). */
-const heroTiles = [
-  { right: "248px", top: "118px", width: "13.5rem", z: 30, ry: "-17deg", rx: "7deg", tilt: "-4deg", delay: "0s", depth: "parallax-mid" },
-  { right: "30px", top: "34px", width: "11.5rem", z: 20, ry: "-22deg", rx: "9deg", tilt: "5deg", delay: "0.9s", depth: "parallax-far" },
-  { right: "64px", top: "322px", width: "10.5rem", z: 25, ry: "-13deg", rx: "5deg", tilt: "-6deg", delay: "1.7s", depth: "parallax-near" },
-  { right: "386px", top: "26px", width: "8.5rem", z: 10, ry: "-26deg", rx: "11deg", tilt: "7deg", delay: "2.4s", depth: "parallax-far" }
-];
+const bySlug = (slug: string) => games.find((g) => g.slug === slug);
+const pick = (slugs: string[]): Game[] =>
+  slugs.map(bySlug).filter((g): g is Game => Boolean(g));
 
-/** Home grid: owner's 6 games + Brick Breaker + Sky Hop, all playable. */
-const homeGridSlugs = [
+const ownerSlugs = [
   "triple-tile",
   "parking-jam",
   "wool-connect",
   "sweet-pop",
   "bubble-shooter",
-  "water-color-sort",
-  "brick-breaker",
-  "sky-hop"
+  "water-color-sort"
 ];
 
 export default function HomePage() {
-  const featured = games.find((g) => g.featured) ?? games[0];
   const playable = games.filter((g) => g.buildPath);
-  const homeGames = homeGridSlugs
-    .map((slug) => games.find((g) => g.slug === slug))
-    .filter((g): g is (typeof games)[number] => Boolean(g));
-  const totalPlays = games.reduce((sum, g) => sum + g.plays, 0);
+  const originals = pick(ownerSlugs);
+  const byPlays = [...games].sort((a, b) => b.plays - a.plays);
+  const byRating = [...games].sort((a, b) => b.rating - a.rating || b.plays - a.plays);
+  const newest = [...games].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+
+  // Top Picks mosaic: one big tile, two small, one wide (2 rows on desktop).
+  const mosaic = pick(["triple-tile", "parking-jam", "sweet-pop", "bubble-shooter"]);
+
+  const collections = [
+    {
+      title: "Train your brain",
+      subtitle: "Puzzles and challenges that keep you thinking",
+      href: "/games/puzzle",
+      tint: "bg-gradient-to-r from-teal-900/90 via-teal-800/60 to-transparent",
+      games: pick(["triple-tile", "water-color-sort", "memory-match", "sudoku-daily", "block-blast", "parking-jam", "chess-master"])
+    },
+    {
+      title: "Adrenaline rush",
+      subtitle: "Buckle up. Pure action, reflexes and adrenaline",
+      href: "/trending",
+      tint: "bg-gradient-to-r from-rose-950/95 via-rose-900/60 to-transparent",
+      games: pick(["neon-snake", "sky-hop", "brick-breaker", "reaction-tap", "bubble-shooter", "city-parking-3d"])
+    },
+    {
+      title: "5-minute fun",
+      subtitle: "Quick games made for your next break",
+      href: "/playable",
+      tint: "bg-gradient-to-r from-amber-900/80 via-amber-800/50 to-transparent",
+      games: pick(["bubble-pop", "reaction-tap", "sky-hop", "sweet-pop", "neon-snake", "brick-breaker"])
+    },
+    {
+      title: "Timeless classics",
+      subtitle: "Great games everyone grew up with",
+      href: "/games/board",
+      tint: "bg-gradient-to-r from-violet-950/95 via-violet-900/60 to-transparent",
+      games: pick(["chess-master", "ludo-kingdom", "sudoku-daily", "memory-match", "brick-breaker", "neon-snake", "bubble-shooter"])
+    },
+    {
+      title: "Just relax",
+      subtitle: "Sit back and enjoy the moments where everything clicks",
+      href: "/games/casual",
+      tint: "bg-gradient-to-r from-emerald-950/95 via-emerald-900/60 to-transparent",
+      games: pick(["wool-connect", "water-color-sort", "fruit-merge", "sweet-pop", "triple-tile", "bubble-pop"])
+    }
+  ];
 
   return (
-    <div className="pb-4">
-      {/* 3D hero scene: layered aurora, sparkles, perspective floor and
-          floating extruded game tiles with pointer parallax */}
-      <HeroParallax className="hero-scene animate-rise relative mt-5 overflow-hidden rounded-[2.2rem] ring-1 ring-white/20">
-        <div className="parallax-bg absolute inset-0" aria-hidden="true">
-          <GameCover game={featured} large hideBadges />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#050f28f7] via-[#071a3de0] to-[#071a3d59]" aria-hidden="true" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#040c22f2] via-transparent to-violet-900/30" aria-hidden="true" />
+    <div className="pb-2">
+      <h1 className="sr-only">
+        {brand.name} - free online games, no download
+      </h1>
 
-        {/* Layered aurora */}
-        <div className="aurora animate-glow-drift -left-24 top-0 h-80 w-80 bg-violet-600/45" aria-hidden="true" />
-        <div className="aurora animate-aurora right-[16%] top-[-70px] h-72 w-[30rem] bg-fuchsia-600/30" aria-hidden="true" />
-        <div className="aurora animate-glow-drift -right-16 bottom-6 h-72 w-72 bg-cyan-500/35" style={{ animationDelay: "2.2s" }} aria-hidden="true" />
-        <div className="sparkles" aria-hidden="true" />
+      <ContinuePlaying fallback={originals.slice(0, 4)} />
 
-        {/* Perspective floor + warm floor glow */}
-        <div className="hero-floor" aria-hidden="true" />
-        <div className="hero-floor-glow" aria-hidden="true" />
-
-        {/* Floating clay orbs */}
-        <div className="parallax-near pointer-events-none absolute right-5 top-5 z-[6] sm:right-10 sm:top-8" aria-hidden="true">
-          <span className="orb-3d animate-float flex h-12 w-12 items-center justify-center bg-gradient-to-b from-amber-200 via-gold to-orange-500 text-[#3a2400] sm:h-14 sm:w-14" style={{ ["--tilt" as string]: "8deg" }}>
-            <StarIcon className="h-6 w-6 drop-shadow-[0_2px_0_rgba(255,255,255,0.6)]" />
+      {/* Promo strip */}
+      <Link
+        href="/playable"
+        className="group mt-4 flex items-center gap-3 overflow-hidden rounded-xl bg-gradient-to-r from-violet-700 via-fuchsia-600 to-violet-600 px-4 py-3 ring-1 ring-white/20 transition hover:brightness-110"
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/40">
+          <BoltIcon className="h-5 w-5 text-white" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-heading text-sm font-black uppercase tracking-wide text-white sm:text-base">
+            Play free, no download
           </span>
-        </div>
-        <div className="parallax-mid pointer-events-none absolute bottom-24 right-[44%] z-[6] hidden xl:block" aria-hidden="true">
-          <span className="orb-3d animate-float flex h-11 w-11 items-center justify-center bg-gradient-to-b from-cyan-200 via-cyan-400 to-cyan-600 text-white" style={{ ["--tilt" as string]: "-10deg", animationDelay: "1.3s" }}>
-            <PlayIcon className="ml-0.5 h-5 w-5 drop-shadow-[0_2px_0_rgba(2,8,26,0.45)]" />
+          <span className="block truncate text-xs font-medium text-white/85">
+            {playable.length} games playable right now in your browser, on phone and desktop.
           </span>
-        </div>
-        <div className="parallax-far pointer-events-none absolute left-[46%] top-10 z-[6] hidden xl:block" aria-hidden="true">
-          <span className="orb-3d animate-float flex h-10 w-10 items-center justify-center bg-gradient-to-b from-fuchsia-300 via-fuchsia-500 to-violet-700 text-white" style={{ ["--tilt" as string]: "12deg", animationDelay: "2s" }}>
-            <SparkleIcon className="h-5 w-5 drop-shadow-[0_2px_0_rgba(2,8,26,0.45)]" />
-          </span>
-        </div>
+        </span>
+        <span className="shrink-0 rounded-full bg-lime-400 px-3.5 py-1.5 font-heading text-xs font-black text-lime-950 transition group-hover:scale-105">
+          Play now
+        </span>
+      </Link>
 
-        {/* Floating extruded game tiles (wide screens) */}
-        <div className="pointer-events-none absolute inset-0 z-[5] hidden xl:block" aria-hidden="true">
-          {playable.slice(0, 4).map((g, i) => {
-            const t = heroTiles[i];
-            return (
-              <div
-                key={g.slug}
-                className={`${t.depth} absolute`}
-                style={{ right: t.right, top: t.top, width: t.width, zIndex: t.z }}
-              >
-                <div
-                  className="animate-float-3d relative"
-                  style={{
-                    ["--ry" as string]: t.ry,
-                    ["--rx" as string]: t.rx,
-                    ["--tilt" as string]: t.tilt,
-                    animationDelay: t.delay
-                  }}
-                >
-                  <span className="tile-floor" />
-                  <div className="tile-3d relative overflow-hidden rounded-[1.6rem] ring-1 ring-white/40">
-                    <GameCover game={g} />
-                    <p className="bg-gradient-to-b from-[#0d2a5e] to-[#061633] px-3.5 py-2.5 font-heading text-sm font-extrabold text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.25)]">
-                      {g.title}
-                    </p>
-                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent" />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="parallax-content relative z-10 max-w-2xl px-6 pb-8 pt-10 sm:px-10 sm:pt-14 lg:pt-16 xl:pb-16">
-          <span className="chip text-gold ring-gold/50" style={{ background: "rgba(4,15,39,0.72)" }}>
-            <SparkleIcon className="h-3.5 w-3.5" />
-            Featured game - {featured.title}
-          </span>
-          <h1 className="heading-3d mt-6 font-heading text-[2.85rem] font-black leading-[1.0] tracking-tight text-white sm:text-7xl">
-            {brand.nameParts[0]}
-            <span className="text-gradient">{brand.nameParts[1]}</span>
-            <span className="heading-3d-sm mt-3 block text-[1.7rem] leading-tight sm:text-[2.6rem]">
-              A world of <span className="text-gradient-gold">free games</span>,
-              <br className="hidden sm:block" /> ready in one tap.
-            </span>
-          </h1>
-          <p className="mt-5 max-w-xl text-[15px] font-medium leading-relaxed text-blue-100/90 [text-shadow:0_2px_10px_rgba(2,8,26,0.9)] sm:text-base">
-            {brand.positioning} Start with our flagship puzzle{" "}
-            <strong className="text-white">{featured.title}</strong> - {featured.shortDescription}
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
-            <span className="chip text-white">
-              <StarIcon className="h-3.5 w-3.5 text-gold" /> {featured.rating.toFixed(1)} rating
-            </span>
-            <span className="chip text-white">
-              <PlayIcon className="h-3 w-3 text-cyan-300" /> {formatPlays(totalPlays)} plays
-            </span>
-            <span className="chip text-white">
-              <GamepadIcon className="h-4 w-4 text-violet-300" /> {games.length} games - {playable.length} playable now
-            </span>
-          </div>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
-            <Link
-              href={`/game/${featured.slug}`}
-              className="btn-gold flex items-center gap-3 rounded-full py-4 pl-5 pr-9 font-heading text-lg font-black sm:text-xl"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-[#5a3d05] to-[#3a2400] text-gold shadow-[0_4px_0_rgba(20,12,0,0.9),inset_0_2px_0_rgba(255,214,102,0.55)] ring-1 ring-amber-200/40">
-                <PlayIcon className="ml-0.5 h-5 w-5" />
-              </span>
-              Play {featured.title}
-            </Link>
-            <Link
-              href="/games"
-              className="glass btn-glass-3d flex items-center gap-1.5 rounded-full px-7 py-4 font-heading text-base font-extrabold text-white"
-            >
-              Browse all games
-              <ChevronIcon className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2.5 text-[13px] font-bold text-blue-100/90 [text-shadow:0_2px_8px_rgba(2,8,26,0.9)]">
-            {["No download", "No install", "Free on phone and desktop"].map((item) => (
-              <li key={item} className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-b from-emerald-300 to-emerald-500 text-emerald-950 shadow-[0_4px_0_rgba(6,60,28,0.9),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-emerald-200/60">
-                  <CheckIcon className="h-3.5 w-3.5" />
-                </span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Extruded tile strip for phone / tablet, where the floating
-            cluster does not fit beside the headline */}
-        <div className="relative z-10 px-6 pb-11 pr-8 sm:px-10 xl:hidden" aria-hidden="true">
-          <div className="grid max-w-2xl grid-cols-4 gap-3 sm:gap-5" style={{ perspective: "800px" }}>
-            {playable.slice(0, 4).map((g, i) => (
-              <div
-                key={g.slug}
-                style={{ transform: `rotateY(${[-13, -6, 6, 13][i]}deg)`, transformStyle: "preserve-3d" }}
-              >
-               <div
-                className="animate-float"
-                style={{
-                  ["--tilt" as string]: `${[-5, 4, -3, 5][i]}deg`,
-                  animationDelay: `${i * 0.7}s`
-                }}
-               >
-                <div className="tile-3d relative overflow-hidden rounded-2xl ring-1 ring-white/40">
-                  <GameCover game={g} hideBadges />
-                  <p className="truncate bg-gradient-to-b from-[#0d2a5e] to-[#061633] px-2 py-1.5 text-center font-heading text-[11px] font-extrabold text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.25)] sm:text-xs">
-                    {g.title}
-                  </p>
-                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent" />
-                </div>
-               </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </HeroParallax>
-
-      <div className="mt-8">
-        <HouseAd slot="leaderboard" />
-      </div>
-
-      {/* Featured games: 8 playable games, 4 columns x 2 rows on desktop,
-          2 columns on mobile. Show More goes straight to the Games page. */}
-      <section className="mt-11" aria-label="Featured games">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="heading-3d-sm font-heading text-3xl font-black tracking-tight text-white sm:text-4xl">
-            Play <span className="text-gradient-gold">Now</span>
+      {/* Top picks mosaic */}
+      <section className="mt-7" aria-label="Top picks for you">
+        <Link href="/popular" className="group/title flex items-center gap-1 px-0.5">
+          <h2 className="font-heading text-[17px] font-black tracking-tight text-white sm:text-lg">
+            Top picks for you
           </h2>
-          <p className="text-sm font-bold text-blue-100/80">
-            {homeGames.length} featured games - free, no download
-          </p>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-7">
-          {homeGames.map((g, i) => (
-            <GameCard key={g.slug} game={g} index={i} />
-          ))}
-        </div>
-        <div className="mt-9 flex justify-center">
-          <Link
-            href="/games"
-            className="btn-gold flex w-full items-center justify-center gap-2.5 rounded-full px-10 font-heading text-lg font-black sm:w-auto sm:min-w-[320px]"
-            style={{ paddingTop: "1.05rem", paddingBottom: "1.05rem" }}
-          >
-            Show More Games
-            <ChevronIcon className="h-5 w-5" />
-          </Link>
+          <ChevronIcon className="h-4 w-4 text-white/80 transition group-hover/title:translate-x-0.5" />
+        </Link>
+        <div className="mt-2 grid auto-rows-[104px] grid-cols-2 gap-2 sm:auto-rows-[128px] lg:auto-rows-[148px] lg:grid-cols-4">
+          {mosaic[0] && <GameTile game={mosaic[0]} className="col-span-2 row-span-2 h-full w-full" />}
+          {mosaic[1] && <GameTile game={mosaic[1]} className="h-full w-full" />}
+          {mosaic[2] && <GameTile game={mosaic[2]} className="h-full w-full" />}
+          {mosaic[3] && <GameTile game={mosaic[3]} className="col-span-2 h-full w-full" />}
         </div>
       </section>
 
-      {/* Entry cards to the dedicated pages - the full catalogue lives on its own pages */}
-      <div className="mt-11">
-        <ExplorePages heading="Where do you want to play?" />
-      </div>
+      <GameRail title="Featured games" href="/popular" games={byRating.slice(0, 10)} />
+      <GameRail title="New games" href="/new" games={newest.slice(0, 10)} />
 
-      {/* Quick category jumps */}
-      <nav aria-label="Jump to a category" className="mt-9 flex flex-wrap items-center gap-2.5">
-        <span className="heading-3d-sm text-sm font-extrabold text-white">Jump to:</span>
-        {categories.map((c) => (
-          <Link
-            key={c.slug}
-            href={`/games/${c.slug}`}
-            className="nav-pill rounded-full bg-gradient-to-b from-white/[0.16] to-white/[0.05] px-4 py-2.5 text-[13px] font-extrabold text-white ring-1 ring-white/15 hover:ring-cyan2/70"
-          >
-            {c.name} games
+      <GameRail
+        title="KhelDuniya Originals"
+        href="/playable"
+        games={originals}
+        portrait
+      />
+
+      <GameRail title="Can't stop playing" href="/trending" games={byPlays.slice(0, 10)} />
+
+      {collections.map((c) => (
+        <GameRail key={c.title} title={c.title} subtitle={c.subtitle} href={c.href} tint={c.tint} games={c.games} />
+      ))}
+
+      {/* Category rails */}
+      {categories.map((c) => (
+        <GameRail
+          key={c.slug}
+          title={`${c.name} Games`}
+          href={`/games/${c.slug}`}
+          games={gamesByCategory(c.slug)}
+        />
+      ))}
+
+      {/* Footer info block + category chips */}
+      <section className="mt-10 grid gap-2 lg:grid-cols-[1.2fr_2fr]" aria-label="About KhelDuniya games">
+        <div className="rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/10">
+          <h2 className="font-heading text-lg font-black text-white">
+            Free Online Games at {brand.name}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-white/70">
+            {brand.name} brings you free browser games you can play instantly, with no downloads and
+            no installs. Start with our own originals like Triple Tile, Parking Jam and Wool
+            Connect, then explore puzzle, arcade, racing and board games from our developers. Just
+            tap a game and play, on phone, tablet or desktop.
+          </p>
+          <Link href="/about" className="mt-3 inline-flex items-center gap-1 text-sm font-extrabold text-cyan-300 hover:text-cyan-200">
+            Learn more <ChevronIcon className="h-4 w-4" />
           </Link>
-        ))}
-      </nav>
-
-      {/* Trust / CTA strip */}
-      <section className="glass relative mt-11 overflow-hidden rounded-[2.2rem] p-6 sm:p-8" aria-label="Why KhelDuniya">
-        <div className="aurora animate-glow-drift -right-20 -top-24 h-64 w-64 bg-violet-600/40" aria-hidden="true" />
-        <div className="aurora animate-aurora -bottom-24 left-1/3 h-56 w-56 bg-cyan-500/30" aria-hidden="true" />
-        <div className="sparkles" aria-hidden="true" />
-        <div className="hero-floor-glow" aria-hidden="true" />
-        <div className="relative flex flex-wrap items-center gap-6">
-          <div className="min-w-[240px] flex-1">
-            <h2 className="heading-3d-sm font-heading text-2xl font-black tracking-tight text-white sm:text-3xl">
-              Free games, <span className="text-gradient-gold">zero downloads</span>
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-100/85">
-              Every game runs instantly in your browser on phone, tablet and desktop. We publish our
-              own original games first, including Triple Tile, Parking Jam and Wool Connect.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3.5">
-            <div className="glass-soft rounded-[1.4rem] px-5 py-3.5 text-center">
-              <p className="heading-3d-sm font-heading text-2xl font-black text-white">{games.length}</p>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-muted">Games</p>
-            </div>
-            <div className="glass-soft rounded-[1.4rem] px-5 py-3.5 text-center">
-              <p className="heading-3d-sm font-heading text-2xl font-black text-white">{playable.length}</p>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-muted">Playable now</p>
-            </div>
-            <Link
-              href="/playable"
-              className="btn-gold flex items-center gap-2 rounded-full px-7 py-4 font-heading text-base font-black"
-            >
-              <PlayIcon className="h-4 w-4" /> Start playing
-            </Link>
-          </div>
         </div>
+        <nav aria-label="All game categories" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {categories.map((c) => (
+            <Link
+              key={c.slug}
+              href={`/games/${c.slug}`}
+              className="flex items-center gap-2.5 rounded-2xl bg-white/[0.05] px-4 py-3.5 font-heading text-sm font-extrabold text-white ring-1 ring-white/10 transition hover:bg-white/[0.12]"
+            >
+              <GamepadIcon className="h-5 w-5 shrink-0 text-cyan-300" />
+              {c.name}
+            </Link>
+          ))}
+          <Link
+            href="/playable"
+            className="flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-violet-700 to-fuchsia-600 px-4 py-3.5 font-heading text-sm font-extrabold text-white ring-1 ring-white/20 transition hover:brightness-110"
+          >
+            <PlayIcon className="h-5 w-5 shrink-0" />
+            Playable Now
+          </Link>
+        </nav>
       </section>
     </div>
   );

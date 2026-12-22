@@ -26,13 +26,11 @@ html {
 }
 
 body {
-  background-color: var(--ink);
+  background-color: #101014;
   background-image:
-    radial-gradient(1200px 620px at 88% -14%, rgba(124, 58, 237, 0.52), transparent 62%),
-    radial-gradient(1050px 580px at -14% 0%, rgba(6, 182, 212, 0.36), transparent 58%),
-    radial-gradient(860px 520px at 52% 118%, rgba(214, 37, 152, 0.22), transparent 60%),
-    radial-gradient(640px 420px at 108% 62%, rgba(255, 184, 28, 0.1), transparent 60%),
-    linear-gradient(180deg, #081d45 0%, #061633 42%, #030c22 100%);
+    radial-gradient(1200px 620px at 88% -14%, rgba(124, 58, 237, 0.28), transparent 62%),
+    radial-gradient(1050px 580px at -14% 0%, rgba(6, 182, 212, 0.18), transparent 58%),
+    linear-gradient(180deg, #14141c 0%, #101014 42%, #0b0b0f 100%);
   background-attachment: fixed;
   color: #ffffff;
   font-family: Inter, system-ui, sans-serif;
@@ -652,4 +650,15 @@ body::before {
     transform: none !important;
   }
   .sparkles { animation: none !important; opacity: 0.6; }
+}
+
+/* Dense home rails: hidden scrollbars, peek comes from tile widths */
+.rail-scroll,
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.rail-scroll::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
