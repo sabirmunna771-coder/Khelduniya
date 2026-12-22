@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Game } from "@/lib/games";
 import { games as allGames } from "@/lib/games";
 import { getRecent } from "@/lib/storage";
@@ -9,7 +9,11 @@ import { track } from "@/lib/analytics";
 import { GameCover } from "./GameCard";
 import { ChevronIcon, PlayIcon, StarIcon } from "./icons";
 
-/** Thumbnail-first tile: cover fills the tile, title + play reveal on hover. */
+/**
+ * Thumbnail-first tile: cover art (with title baked in) fills the tile.
+ * No title strip below and no always-visible mobile title - hover/focus
+ * reveals a play button + rating only.
+ */
 export function GameTile({
   game,
   className = "",
@@ -24,33 +28,24 @@ export function GameTile({
       href={`/game/${game.slug}`}
       onClick={() => track("game_card_click", { slug: game.slug, source: "home_rail" })}
       aria-label={`${game.title}${game.buildPath ? "" : " (coming soon)"}`}
-      className={`group relative block shrink-0 snap-start overflow-hidden rounded-xl bg-[#151515] ring-1 ring-white/10 transition duration-300 hover:z-10 hover:scale-[1.04] hover:ring-2 hover:ring-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan2 motion-reduce:transition-none motion-reduce:hover:scale-100 ${className}`}
+      className={`group relative block shrink-0 snap-start overflow-hidden rounded-lg bg-[#17171d] ring-1 ring-white/5 transition duration-200 hover:z-10 hover:scale-[1.03] hover:ring-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 motion-reduce:transition-none motion-reduce:hover:scale-100 ${className}`}
     >
       <span className="absolute inset-0 [&>div]:h-full">
-        <GameCover game={game} />
+        <GameCover game={game} portrait={portrait} />
       </span>
       <span
-        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-2.5 pb-2 pt-8 opacity-0 transition duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
         aria-hidden="true"
       >
-        <span className="min-w-0">
-          <span className={`block truncate font-heading font-extrabold text-white ${portrait ? "text-base" : "text-[13px]"}`}>
-            {game.title}
-          </span>
-          <span className="flex items-center gap-1 text-[11px] font-bold text-gold">
-            <StarIcon className="h-3 w-3" /> {game.rating.toFixed(1)}
-            <span className="font-semibold text-white/70">
-              {game.buildPath ? "Play now" : "Coming soon"}
-            </span>
+        <span className="flex h-11 w-11 scale-90 items-center justify-center rounded-full bg-white text-black shadow-lg transition duration-200 group-hover:scale-100">
+          <PlayIcon className="ml-0.5 h-5 w-5" />
+        </span>
+        <span className="absolute bottom-2 left-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-bold text-amber-400">
+          <StarIcon className="h-3 w-3" /> {game.rating.toFixed(1)}
+          <span className="font-semibold text-white/85">
+            {game.buildPath ? "Play now" : "Coming soon"}
           </span>
         </span>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-black shadow-lg">
-          <PlayIcon className="ml-0.5 h-4 w-4" />
-        </span>
-      </span>
-      {/* Always-visible title on touch screens (no hover there) */}
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 pb-1.5 pt-6 lg:hidden" aria-hidden="true">
-        <span className="block truncate text-[11px] font-extrabold text-white">{game.title}</span>
       </span>
     </Link>
   );
@@ -61,14 +56,48 @@ export interface RailProps {
   href: string;
   games: Game[];
   subtitle?: string;
-  /** Tinted header band (collection rails), e.g. a gradient class string. */
+  /** Tinted collection band classes wrapping header + rail. */
   tint?: string;
+  /** Icon chip shown before the title (collection bands). */
+  icon?: ReactNode;
   portrait?: boolean;
 }
 
-/** Horizontal scroll rail with peek + desktop arrows, CrazyGames-style. */
-export function GameRail({ title, href, games, subtitle, tint, portrait = false }: RailProps) {
+function RailTitle({ title, href, subtitle, icon }: Pick<RailProps, "title" | "href" | "subtitle" | "icon">) {
+  return (
+    <div className="min-w-0">
+      <Link href={href} className="group/title inline-flex max-w-full items-center gap-1.5">
+        {icon}
+        <h2 className="truncate font-heading text-[15px] font-bold tracking-tight text-white sm:text-[17px]">
+          {title}
+        </h2>
+        <ChevronIcon className="h-4 w-4 shrink-0 text-white/70 transition group-hover/title:translate-x-0.5" />
+      </Link>
+      {subtitle ? <p className="truncate text-xs font-medium text-white/55">{subtitle}</p> : null}
+    </div>
+  );
+}
+
+/** Horizontal scroll rail: ~6 landscape tiles + peek on desktop, 2.3 on mobile. */
+export function GameRail({ title, href, games, subtitle, tint, icon, portrait = false }: RailProps) {
   const scroller = useRef<HTMLDivElement>(null);
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(true);
+
+  const syncArrows = () => {
+    const el = scroller.current;
+    if (!el) return;
+    setCanLeft(el.scrollLeft > 8);
+    setCanRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 8);
+  };
+
+  useEffect(() => {
+    syncArrows();
+    window.addEventListener("resize", syncArrows);
+    return () => window.removeEventListener("resize", syncArrows);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [games.length]);
+
   if (games.length === 0) return null;
 
   const scrollBy = (dir: 1 | -1) => {
@@ -77,64 +106,66 @@ export function GameRail({ title, href, games, subtitle, tint, portrait = false 
     el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
   };
 
-  return (
-    <section className="mt-7" aria-label={title}>
-      <div className={tint ? `rounded-t-2xl px-3 pb-1 pt-2.5 sm:px-4 ${tint}` : "px-0.5"}>
-        <div className="flex items-center justify-between gap-3">
-          <Link href={href} className="group/title flex min-w-0 items-center gap-1">
-            <h2 className="truncate font-heading text-[17px] font-black tracking-tight text-white sm:text-lg">
-              {title}
-            </h2>
-            <ChevronIcon className="h-4 w-4 shrink-0 text-white/80 transition group-hover/title:translate-x-0.5" />
-          </Link>
-          <div className="hidden shrink-0 gap-1.5 lg:flex">
-            <button
-              type="button"
-              onClick={() => scrollBy(-1)}
-              aria-label={`Scroll ${title} left`}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white/25"
-            >
-              <ChevronIcon dir="left" className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollBy(1)}
-              aria-label={`Scroll ${title} right`}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white/25"
-            >
-              <ChevronIcon className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-        {subtitle ? <p className="pb-1 text-xs font-medium text-white/70">{subtitle}</p> : null}
-      </div>
+  const arrow =
+    "absolute top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white opacity-0 ring-1 ring-white/25 backdrop-blur transition hover:bg-black/90 focus:opacity-100 group-hover/rail:opacity-100 lg:flex";
+
+  const rail = (
+    <div className="group/rail relative">
       <div
         ref={scroller}
-        className={`rail-scroll flex snap-x gap-2 overflow-x-auto scroll-smooth pb-1 ${tint ? "rounded-b-2xl px-3 pb-3 pt-2 sm:px-4" : ""}`}
-        style={tint ? { background: "rgba(255,255,255,0.035)" } : undefined}
+        onScroll={syncArrows}
+        className="rail-scroll flex snap-x gap-2 overflow-x-auto scroll-smooth py-1"
       >
-        {games.map((g) => (
+        {games.map((g, i) => (
           <GameTile
-            key={g.slug}
+            key={`${g.slug}-${i}`}
             game={g}
             portrait={portrait}
             className={
               portrait
-                ? "aspect-[3/4.4] w-[38vw] max-w-[190px] sm:w-[170px] lg:w-[185px]"
-                : "aspect-[16/10] w-[62vw] max-w-[300px] sm:w-[240px] lg:w-[262px]"
+                ? "aspect-[3/4] w-[34vw] max-w-[150px] sm:w-[160px] sm:max-w-none lg:w-[180px]"
+                : "aspect-[16/10] w-[42vw] max-w-[220px] sm:w-[220px] sm:max-w-none lg:w-[232px] xl:w-[244px]"
             }
           />
         ))}
         <Link
           href={href}
-          className={`flex shrink-0 snap-start items-center justify-center rounded-xl bg-white/[0.06] font-heading text-sm font-extrabold text-white ring-1 ring-white/10 transition hover:bg-white/[0.14] ${
-            portrait ? "aspect-[3/4.4] w-[30vw] max-w-[140px]" : "aspect-[16/10] w-[34vw] max-w-[160px]"
+          className={`flex shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-lg bg-white/[0.04] font-heading text-[13px] font-bold text-white/80 ring-1 ring-white/5 transition hover:bg-white/[0.09] hover:text-white ${
+            portrait ? "aspect-[3/4] w-[28vw] max-w-[120px] sm:w-[130px]" : "aspect-[16/10] w-[30vw] max-w-[130px] sm:w-[130px]"
           }`}
         >
           Show more
-          <ChevronIcon className="ml-1 h-4 w-4" />
+          <ChevronIcon className="h-4 w-4" />
         </Link>
       </div>
+      {canLeft && (
+        <button type="button" onClick={() => scrollBy(-1)} aria-label={`Scroll ${title} left`} className={`${arrow} left-1`}>
+          <ChevronIcon dir="left" className="h-5 w-5" />
+        </button>
+      )}
+      {canRight && (
+        <button type="button" onClick={() => scrollBy(1)} aria-label={`Scroll ${title} right`} className={`${arrow} right-1`}>
+          <ChevronIcon className="h-5 w-5" />
+        </button>
+      )}
+    </div>
+  );
+
+  if (tint) {
+    return (
+      <section className="mt-[18px]" aria-label={title}>
+        <div className={`rounded-xl px-3 pb-2 pt-3 ring-1 ring-white/5 ${tint}`}>
+          <RailTitle title={title} href={href} subtitle={subtitle} icon={icon} />
+          <div className="mt-1.5">{rail}</div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mt-[18px]" aria-label={title}>
+      <RailTitle title={title} href={href} subtitle={subtitle} icon={icon} />
+      <div className="mt-1.5">{rail}</div>
     </section>
   );
 }
@@ -152,17 +183,17 @@ export function ContinuePlaying({ fallback }: { fallback: Game[] }) {
   }, []);
 
   const list = recent && recent.length > 0 ? recent : fallback;
+  if (list.length === 0) return null;
   return (
-    <section className="mt-4" aria-label="Continue playing">
-      <Link href="/recent" className="group/title flex items-center gap-1 px-0.5">
-        <h2 className="font-heading text-[17px] font-black tracking-tight text-white sm:text-lg">
-          Continue playing
-        </h2>
-        <ChevronIcon className="h-4 w-4 text-white/80 transition group-hover/title:translate-x-0.5" />
-      </Link>
-      <div className="rail-scroll mt-2 flex snap-x gap-2 overflow-x-auto pb-1">
-        {list.map((g) => (
-          <GameTile key={g.slug} game={g} className="aspect-[16/10] w-[44vw] max-w-[210px] sm:w-[190px]" />
+    <section className="mt-1" aria-label="Continue playing">
+      <RailTitle title="Continue playing" href="/recent" />
+      <div className="rail-scroll mt-1.5 flex snap-x gap-2 overflow-x-auto py-1">
+        {list.map((g, i) => (
+          <GameTile
+            key={`${g.slug}-${i}`}
+            game={g}
+            className="aspect-[16/10] w-[42vw] max-w-[220px] sm:w-[220px] sm:max-w-none lg:w-[232px] xl:w-[244px]"
+          />
         ))}
       </div>
     </section>

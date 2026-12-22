@@ -300,3 +300,84 @@ export function LayersIcon({ className = "h-5 w-5" }: IconProps) {
     </svg>
   );
 }
+
+export function MenuIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
+      <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+    </svg>
+  );
+}
+export function BrainIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9.5 4.5A2.8 2.8 0 0 0 6.7 7.3c-1.6.4-2.7 1.8-2.7 3.5 0 .7.2 1.4.6 2A3.4 3.4 0 0 0 7.5 19c.6.5 1.4.8 2 .8V6.2c0-1-.8-1.7-0-1.7Z" />
+      <path d="M14.5 4.5a2.8 2.8 0 0 1 2.8 2.8c1.6.4 2.7 1.8 2.7 3.5 0 .7-.2 1.4-.6 2a3.4 3.4 0 0 1-2.9 6.2c-.6.5-1.4.8-2 .8V6.2c0-1 .8-1.7 0-1.7Z" />
+    </svg>
+  );
+}
+export function UsersIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round">
+      <circle cx="9" cy="8.5" r="3.5" /><path d="M3 20a6 6 0 0 1 12 0" />
+      <path d="M15.5 5.6a3.5 3.5 0 0 1 0 5.8M17.5 14.6A6 6 0 0 1 21 20" />
+    </svg>
+  );
+}
+export function SmileIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round">
+      <circle cx="12" cy="12" r="9" /><path d="M8 14.5a5 5 0 0 0 8 0" />
+      <circle cx="9" cy="9.5" r="0.8" fill="currentColor" stroke="none" /><circle cx="15" cy="9.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+export function LeafIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 19C5 11 10 5 20 4c-.6 10-5.5 15-13 15" /><path d="M5 19c1.5-5 4.5-8.5 9-11" />
+    </svg>
+  );
+}
+export function CrownIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round">
+      <path d="m3.5 8 4.5 3.5L12 5l4 6.5L20.5 8 19 18.5H5L3.5 8Z" /><path d="M5 21h14" strokeLinecap="round" />
+    </svg>
+  );
+}
+export function TargetIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+      <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+export function CompassIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
+    </svg>
+  );
+}
+export function CursorIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round">
+      <path d="M6 3.5 18 12l-6.5 1.5L9 20 6 3.5Z" />
+    </svg>
+  );
+}
+export function BallIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" /><path d="M12 8l3 2.2-1.2 3.6h-3.6L9 10.2 12 8Z" /><path d="M12 3v5M20.5 9.5 15 10.2M17.5 19l-3.7-5.2M6.5 19l3.7-5.2M3.5 9.5 9 10.2" />
+    </svg>
+  );
+}
+export function WordIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m4 19 5-14 5 14M6 14h6" /><path d="M16.5 19v-6a2.5 2.5 0 0 1 5 0v6M16.5 15.5h5" />
+    </svg>
+  );
+}

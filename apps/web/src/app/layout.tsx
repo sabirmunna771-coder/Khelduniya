@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { brand } from "@/lib/brand";
 import Header from "@/components/Header";
+import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
 import CookieConsent from "@/components/CookieConsent";
 import "./globals.css";
@@ -30,8 +31,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="min-h-screen font-body">
         <Header />
-        <main className="relative mx-auto w-full max-w-7xl px-3 pb-24 sm:px-5 lg:pb-0">{children}</main>
-        <Footer />
+        <Sidebar />
+        {/* Shifts with the desktop sidebar rail (56px collapsed / 220px expanded) */}
+        <div className="transition-[padding] duration-300 ease-out lg:pl-[var(--kd-sidebar,56px)]">
+          <main className="relative mx-auto w-full max-w-[1600px] px-3 pb-20 pt-2 md:px-4 lg:pb-0">
+            {children}
+          </main>
+          <Footer />
+        </div>
         <CookieConsent />
       </body>
     </html>
