@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { brand } from "@/lib/brand";
 import { categories, formatPlays, games } from "@/lib/games";
-import { GameCover } from "@/components/GameCard";
+import GameCard, { GameCover } from "@/components/GameCard";
 import ExplorePages from "@/components/ExplorePages";
 import HeroParallax from "@/components/HeroParallax";
 import HouseAd from "@/components/HouseAd";
@@ -22,9 +22,24 @@ const heroTiles = [
   { right: "386px", top: "26px", width: "8.5rem", z: 10, ry: "-26deg", rx: "11deg", tilt: "7deg", delay: "2.4s", depth: "parallax-far" }
 ];
 
+/** Home grid: owner's 6 games + Brick Breaker + Sky Hop, all playable. */
+const homeGridSlugs = [
+  "triple-tile",
+  "parking-jam",
+  "wool-connect",
+  "sweet-pop",
+  "bubble-shooter",
+  "water-color-sort",
+  "brick-breaker",
+  "sky-hop"
+];
+
 export default function HomePage() {
   const featured = games.find((g) => g.featured) ?? games[0];
   const playable = games.filter((g) => g.buildPath);
+  const homeGames = homeGridSlugs
+    .map((slug) => games.find((g) => g.slug === slug))
+    .filter((g): g is (typeof games)[number] => Boolean(g));
   const totalPlays = games.reduce((sum, g) => sum + g.plays, 0);
 
   return (
@@ -193,7 +208,35 @@ export default function HomePage() {
         <HouseAd slot="leaderboard" />
       </div>
 
-      {/* Entry cards to the dedicated pages - the catalogue lives on its own pages, not as sections here */}
+      {/* Featured games: 8 playable games, 4 columns x 2 rows on desktop,
+          2 columns on mobile. Show More goes straight to the Games page. */}
+      <section className="mt-11" aria-label="Featured games">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="heading-3d-sm font-heading text-3xl font-black tracking-tight text-white sm:text-4xl">
+            Play <span className="text-gradient-gold">Now</span>
+          </h2>
+          <p className="text-sm font-bold text-blue-100/80">
+            {homeGames.length} featured games - free, no download
+          </p>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-7">
+          {homeGames.map((g, i) => (
+            <GameCard key={g.slug} game={g} index={i} />
+          ))}
+        </div>
+        <div className="mt-9 flex justify-center">
+          <Link
+            href="/games"
+            className="btn-gold flex w-full items-center justify-center gap-2.5 rounded-full px-10 font-heading text-lg font-black sm:w-auto sm:min-w-[320px]"
+            style={{ paddingTop: "1.05rem", paddingBottom: "1.05rem" }}
+          >
+            Show More Games
+            <ChevronIcon className="h-5 w-5" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Entry cards to the dedicated pages - the full catalogue lives on its own pages */}
       <div className="mt-11">
         <ExplorePages heading="Where do you want to play?" />
       </div>
