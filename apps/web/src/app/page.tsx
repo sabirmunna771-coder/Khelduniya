@@ -157,7 +157,7 @@ export default function HomePage() {
       {/* Promo strip */}
       <Link
         href="/playable"
-        className="group mt-3 flex h-11 items-center gap-3 overflow-hidden rounded-lg bg-violet-700 px-3 transition hover:bg-violet-600 sm:px-4"
+        className="group mt-3 flex h-14 items-center gap-3 overflow-hidden rounded-lg bg-violet-700 px-3 transition hover:bg-violet-600 sm:px-4"
       >
         <BoltIcon className="h-5 w-5 shrink-0 text-white" />
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-white/90 sm:text-sm">
@@ -173,13 +173,13 @@ export default function HomePage() {
       {/* Top picks mosaic */}
       <section className="mt-[18px]" aria-label="Top picks for you">
         <Link href="/popular" className="group/title inline-flex items-center gap-1">
-          <h2 className="text-base font-bold text-white">
+          <h2 className="text-[17px] font-bold text-white">
             Top picks for you
           </h2>
           <ChevronIcon className="h-4 w-4 text-white/70 transition group-hover/title:translate-x-0.5" />
         </Link>
         <div className="rail-scroll mt-2 overflow-x-auto pb-1">
-          <div className="grid auto-rows-[84px] grid-cols-4 gap-2 sm:auto-rows-[104px] lg:w-[calc(100%+196px)] lg:auto-rows-[118px] lg:grid-cols-7">
+          <div className="grid auto-rows-[76px] grid-cols-4 gap-2 sm:auto-rows-[92px] lg:auto-rows-[104px] lg:grid-cols-7">
             {mosaic[0] && <GameTile game={mosaic[0]} className="col-span-2 row-span-2 h-full w-full" />}
             {mosaic[1] && <GameTile game={mosaic[1]} className="h-full w-full" />}
             {mosaic[2] && <GameTile game={mosaic[2]} className="h-full w-full" />}
@@ -287,7 +287,7 @@ export default function HomePage() {
             <Link
               key={`${c.label}-${c.href}`}
               href={c.href}
-              className="flex h-10 items-center gap-2 rounded-lg bg-white/[0.04] px-3 text-[13px] font-semibold text-white/80 ring-1 ring-white/5 transition hover:bg-white/[0.09] hover:text-white"
+              className="flex h-14 items-center gap-2.5 rounded-lg bg-[#1c1c22] px-3.5 text-[13px] font-semibold text-white/80 ring-1 ring-white/5 transition hover:bg-white/[0.09] hover:text-white"
             >
               {c.href === "/playable" ? (
                 <PlayIcon className="h-4 w-4 shrink-0 text-[#84e33d]" />

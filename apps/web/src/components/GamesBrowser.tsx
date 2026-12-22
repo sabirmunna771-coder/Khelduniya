@@ -85,7 +85,7 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
           <p className="mt-1 text-sm text-white/55">Try another category, or turn off the playable-only filter.</p>
         </div>
       ) : (
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-7">
           {visible.map((g, i) => (
             <GameCard key={g.slug} game={g} index={i} />
           ))}

@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Sidebar />
         {/* Shifts with the desktop sidebar rail (56px collapsed / 220px expanded) */}
         <div className="transition-[padding] duration-300 ease-out lg:pl-[var(--kd-sidebar,56px)]">
-          <main className="relative mx-auto w-full max-w-[1600px] px-3 pb-20 pt-2 md:px-4 lg:pb-0">
+          <main className="relative mx-auto w-full px-3 pb-20 pt-2 lg:pb-0">
             {children}
           </main>
           <Footer />

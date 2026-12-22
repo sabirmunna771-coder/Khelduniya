@@ -40,7 +40,7 @@ export default function CollectionPage({
         </p>
       </PageHeader>
 
-      <div className={`mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 ${rankBadges ? "gap-y-9" : ""}`}>
+      <div className={`mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-7 ${rankBadges ? "gap-y-9" : ""}`}>
         {list.map((g, i) => (
           <div key={g.slug} className="relative">
             {rankBadges && (

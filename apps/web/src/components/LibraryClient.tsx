@@ -40,7 +40,7 @@ export default function LibraryClient({ mode }: { mode: "favorites" | "recent" }
   }
 
   return (
-    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-7">
       {list.map((g, i) => (
         <GameCard key={g.slug} game={g} index={i} />
       ))}

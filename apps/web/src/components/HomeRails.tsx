@@ -34,13 +34,10 @@ export function GameTile({
         <GameCover game={game} portrait={portrait} />
       </span>
       <span
-        className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute inset-0 flex bg-transparent opacity-0 transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
         aria-hidden="true"
       >
-        <span className="flex h-11 w-11 scale-90 items-center justify-center rounded-full bg-white text-black transition duration-200 group-hover:scale-100">
-          <PlayIcon className="ml-0.5 h-5 w-5" />
-        </span>
-        <span className="absolute bottom-2 left-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-bold text-amber-400">
+        <span className="absolute bottom-0 left-0 right-0 flex items-center gap-2 bg-black/75 px-2.5 py-1.5 text-left"><span className="min-w-0 flex-1 truncate text-[13px] font-bold text-white">{game.title}</span><span className="flex items-center gap-1 text-[11px] font-bold text-amber-400"><StarIcon className="h-3 w-3" />{game.rating.toFixed(1)}</span></span><span className="absolute bottom-9 left-2.5 hidden left-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-bold text-amber-400">
           <StarIcon className="h-3 w-3" /> {game.rating.toFixed(1)}
           <span className="font-semibold text-white/85">
             {game.buildPath ? "Play now" : "Coming soon"}
@@ -68,7 +65,7 @@ function RailTitle({ title, href, subtitle, icon }: Pick<RailProps, "title" | "h
     <div className="min-w-0">
       <Link href={href} className="group/title inline-flex max-w-full items-center gap-1.5">
         {icon}
-        <h2 className="truncate text-base font-bold text-white">
+        <h2 className="truncate text-[17px] font-bold leading-tight text-white">
           {title}
         </h2>
         <ChevronIcon className="h-4 w-4 shrink-0 text-white/70 transition group-hover/title:translate-x-0.5" />
@@ -124,14 +121,14 @@ export function GameRail({ title, href, games, subtitle, tint, icon, portrait = 
             className={
               portrait
                 ? "aspect-[3/4] w-[34vw] max-w-[150px] sm:w-[160px] sm:max-w-none lg:w-[180px]"
-                : "aspect-[16/10] w-[42vw] max-w-[220px] sm:w-[220px] sm:max-w-none lg:w-[232px] xl:w-[244px]"
+                : "aspect-[16/9] w-[44vw] max-w-[210px] sm:w-[200px] sm:max-w-none lg:w-[206px] xl:w-[216px]"
             }
           />
         ))}
         <Link
           href={href}
           className={`flex shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-lg bg-[#1c1c22] text-[13px] font-semibold text-white/75 ring-1 ring-white/[0.06] transition hover:bg-[#23232b] hover:text-white ${
-            portrait ? "aspect-[3/4] w-[28vw] max-w-[120px] sm:w-[130px]" : "aspect-[16/10] w-[30vw] max-w-[130px] sm:w-[130px]"
+            portrait ? "aspect-[3/4] w-[28vw] max-w-[120px] sm:w-[130px]" : "aspect-[16/9] w-[30vw] max-w-[130px] sm:w-[130px]"
           }`}
         >
           Show more
@@ -153,8 +150,8 @@ export function GameRail({ title, href, games, subtitle, tint, icon, portrait = 
 
   if (tint) {
     return (
-      <section className="mt-[18px]" aria-label={title}>
-        <div className={`rounded-lg px-3 pb-2 pt-3 ring-1 ring-white/5 ${tint}`}>
+      <section className="mt-6" aria-label={title}>
+        <div className={`-mx-3 px-3 pb-2.5 pt-3 ${tint}`}>
           <RailTitle title={title} href={href} subtitle={subtitle} icon={icon} />
           <div className="mt-1.5">{rail}</div>
         </div>
@@ -163,7 +160,7 @@ export function GameRail({ title, href, games, subtitle, tint, icon, portrait = 
   }
 
   return (
-    <section className="mt-[18px]" aria-label={title}>
+    <section className="mt-6" aria-label={title}>
       <RailTitle title={title} href={href} subtitle={subtitle} icon={icon} />
       <div className="mt-1.5">{rail}</div>
     </section>
@@ -182,7 +179,7 @@ export function ContinuePlaying({ fallback }: { fallback: Game[] }) {
     setRecent(found);
   }, []);
 
-  const list = recent && recent.length > 0 ? recent : fallback;
+  const list = recent && recent.length > 0 ? recent : [];
   if (list.length === 0) return null;
   return (
     <section className="mt-1" aria-label="Continue playing">
@@ -192,7 +189,7 @@ export function ContinuePlaying({ fallback }: { fallback: Game[] }) {
           <GameTile
             key={`${g.slug}-${i}`}
             game={g}
-            className="aspect-[16/10] w-[42vw] max-w-[220px] sm:w-[220px] sm:max-w-none lg:w-[232px] xl:w-[244px]"
+            className="aspect-[16/9] w-[44vw] max-w-[210px] sm:w-[200px] sm:max-w-none lg:w-[206px] xl:w-[216px]"
           />
         ))}
       </div>

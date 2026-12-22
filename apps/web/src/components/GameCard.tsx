@@ -44,7 +44,7 @@ export function GameCover({
 }) {
   return (
     <div
-      className={`relative w-full overflow-hidden bg-[#1c1c22] ${portrait ? "aspect-[3/4]" : large ? "aspect-[16/9]" : "aspect-[16/10]"}`}
+      className={`relative w-full overflow-hidden bg-[#1c1c22] ${portrait ? "aspect-[3/4]" : large ? "aspect-[16/9]" : "aspect-[16/9]"}`}
       aria-hidden="true"
     >
       <div className="absolute inset-0 transition duration-200 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
@@ -55,6 +55,7 @@ export function GameCover({
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover"
+          style={{ filter: `saturate(${1 + ((game.slug.charCodeAt(0) + game.slug.length) % 5) * 0.06}) contrast(1.04)` }}
           draggable={false}
         />
       </div>
@@ -105,38 +106,18 @@ export default function GameCard({ game }: { game: Game; index?: number }) {
       ref={ref}
       href={`/game/${game.slug}`}
       onClick={() => track("game_card_click", { slug: game.slug })}
-      className="group relative block overflow-hidden rounded-lg bg-[#1c1c22] ring-1 ring-white/[0.06] transition hover:ring-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+      aria-label={`${game.title}${game.buildPath ? "" : " (coming soon)"}`}
+      className="group relative block overflow-hidden rounded-lg bg-[#17171d] ring-1 ring-white/5 transition duration-200 hover:z-10 hover:scale-[1.03] hover:ring-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
     >
-      <div className="relative overflow-hidden">
-        <GameCover game={game} />
-        <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition duration-200 group-hover:opacity-100">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-black">
-            <PlayIcon className="ml-0.5 h-6 w-6" />
-          </span>
+      <GameCover game={game} />
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center gap-2 bg-black/75 px-2.5 py-1.5 opacity-0 transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-white">{game.title}</span>
+        <span className="flex shrink-0 items-center gap-1 text-[11px] font-bold text-amber-400">
+          <StarIcon className="h-3 w-3" /> {game.rating.toFixed(1)}
         </span>
-      </div>
-      <div className="p-3">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="truncate text-sm font-bold leading-snug text-white">
-            {game.title}
-          </h3>
-          <span className="mt-0.5 hidden shrink-0 rounded bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-semibold capitalize text-white/60 2xl:inline">
-            {category?.name ?? game.category}
-          </span>
-        </div>
-        <div className="mt-1 flex items-center gap-3 text-xs text-white/50">
-          <span className="flex items-center gap-1 font-bold text-amber-400">
-            <StarIcon className="h-3.5 w-3.5" /> {game.rating.toFixed(1)}
-            <span className="font-medium text-white/40">({game.ratingCount.toLocaleString()})</span>
-          </span>
-          <span className="flex items-center gap-1 font-medium">
-            <PlayIcon className="h-3 w-3" /> {formatPlays(game.plays)}
-          </span>
-        </div>
-        <p className="mt-0.5 truncate text-[11px] text-white/45">
-          by <span className="font-semibold text-white/65">{game.developer}</span>
-        </p>
-      </div>
+        <span className="hidden shrink-0 text-[11px] font-semibold text-white/70 sm:inline">{formatPlays(game.plays)} plays</span>
+      </span>
+      <span className="sr-only">{category?.name ?? game.category} game by {game.developer}</span>
     </Link>
   );
 }

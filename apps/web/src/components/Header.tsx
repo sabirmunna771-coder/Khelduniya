@@ -228,7 +228,7 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#111116]">
-        <div className="mx-auto flex h-[52px] max-w-[1600px] items-center gap-2 px-3 sm:gap-3 md:px-4">
+        <div className="mx-auto flex h-11 items-center gap-2 px-3 sm:gap-3 md:px-4">
           <button
             type="button"
             aria-label="Toggle menu"
@@ -244,19 +244,8 @@ export default function Header() {
               <span className="text-violet-400">{brand.nameParts[1]}</span>
             </span>
           </Link>
-          <nav className="ml-2 hidden items-center gap-4 text-[13px] font-semibold text-white/65 xl:flex" aria-label="Main">
-            {textNav.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={isActive(href) ? "page" : undefined}
-                className={`transition hover:text-white ${isActive(href) ? "text-white" : ""}`}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <div className="mx-auto w-full min-w-0 max-w-[560px] flex-1 px-1 sm:px-3">
+          
+          <div className="mx-auto w-full min-w-0 max-w-[430px] flex-1 px-1 sm:px-3">
             <SearchBox />
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1">
