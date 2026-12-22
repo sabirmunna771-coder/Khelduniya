@@ -20,7 +20,7 @@ export default function PlayablePage() {
       title="Playable right now"
       subtitle="These games run in your browser today. Tap one, press play, and you are in - the rest of the catalogue is being prepared and joins this page as each build lands."
       icon={<BoltIcon className="h-7 w-7" />}
-      iconClass="from-emerald-500 to-teal-500"
+      iconClass="bg-emerald-500"
       path="/playable"
       games={playableGames()}
     />

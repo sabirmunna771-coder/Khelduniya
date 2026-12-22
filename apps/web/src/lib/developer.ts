@@ -95,14 +95,14 @@ export const statusMeta: Record<
   draft: {
     label: "Draft",
     description: "Not submitted yet. Only you can see it.",
-    chipClass: "bg-white/10 text-blue-100 ring-white/20",
+    chipClass: "bg-white/10 text-white/80 ring-white/10",
     dotClass: "bg-slate-300"
   },
   in_qa: {
     label: "In QA",
     description: "Our team is checking the build against the QA checklist.",
-    chipClass: "bg-cyan-400/15 text-cyan-200 ring-cyan-300/40",
-    dotClass: "bg-cyan-300"
+    chipClass: "bg-violet-500/15 text-violet-300 ring-violet-400/40",
+    dotClass: "bg-violet-400"
   },
   changes_requested: {
     label: "Changes requested",

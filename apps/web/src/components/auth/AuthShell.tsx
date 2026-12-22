@@ -8,11 +8,11 @@ import { AlertIcon, CheckIcon, EyeIcon, LockIcon, ShieldIcon } from "@/component
 import { Logo } from "@/components/Logo";
 
 export const inputClass =
-  "w-full rounded-2xl bg-white/[0.06] px-4 py-3.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] ring-1 ring-white/10 outline-none backdrop-blur transition placeholder:text-muted/70 focus:bg-white/[0.09] focus:ring-2 focus:ring-cyan2/80";
-export const labelClass = "mb-1.5 block text-[13px] font-extrabold text-blue-100";
+  "w-full rounded-lg bg-[#23232b] px-3.5 py-3 text-sm font-medium text-white ring-1 ring-white/[0.08] outline-none transition placeholder:text-white/35 focus:bg-[#2a2a33] focus:ring-2 focus:ring-violet-500";
+export const labelClass = "mb-1.5 block text-[13px] font-semibold text-white/80";
 export const fieldErrorClass = "mt-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-rose-300";
 
-/** Premium glass card shell shared by login / register / forgot-password. */
+/** Flat panel shell shared by login / register / forgot-password. */
 export function AuthShell({
   title,
   subtitle,
@@ -25,27 +25,24 @@ export function AuthShell({
   footer: ReactNode;
 }) {
   return (
-    <div className="relative mx-auto w-full max-w-md py-10 sm:py-14">
-      <div className="pointer-events-none absolute -top-6 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full bg-violet-600/30 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-44 w-56 rounded-full bg-cyan-500/20 blur-3xl" />
-      <div className="glass animate-rise relative overflow-hidden rounded-[2rem] p-6 sm:p-8">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet2 via-cyan2 to-gold" />
+    <div className="mx-auto w-full max-w-md py-8 sm:py-12">
+      <div className="panel rounded-lg p-5">
         <div className="flex justify-center">
           <Logo />
         </div>
-        <h1 className="heading-3d mt-5 text-center font-heading text-3xl font-black tracking-tight text-white">
+        <h1 className="mt-5 text-center text-2xl font-bold text-white">
           {title}
         </h1>
-        <p className="mx-auto mt-2 max-w-sm text-center text-sm leading-relaxed text-blue-100/80">
+        <p className="mx-auto mt-1.5 max-w-sm text-center text-sm leading-relaxed text-white/60">
           {subtitle}
         </p>
-        <div className="mt-7">{children}</div>
+        <div className="mt-6">{children}</div>
         <div className="mt-6 border-t border-white/[0.08] pt-5 text-center text-sm text-muted">
           {footer}
         </div>
         {isDemoMode && (
           <p className="mt-4 flex items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-muted/90">
-            <ShieldIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" />
+            <ShieldIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-300" />
             Demo account stored on this device until API launch
           </p>
         )}
@@ -58,7 +55,7 @@ export function FormAlert({ kind, message }: { kind: "error" | "success"; messag
   return (
     <div
       role={kind === "error" ? "alert" : "status"}
-      className={`animate-pop flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold ring-1 ${
+      className={`flex items-start gap-2.5 rounded-lg px-3.5 py-3 text-sm font-medium ring-1 ${
         kind === "error"
           ? "bg-rose-500/10 text-rose-100 ring-rose-400/40"
           : "bg-emerald-500/10 text-emerald-100 ring-emerald-400/40"
@@ -134,18 +131,18 @@ export function AlreadySignedIn({ user, next }: { user: AuthUser; next: string }
   const [busy, setBusy] = useState(false);
   return (
     <div className="space-y-4 text-center">
-      <p className="text-sm leading-relaxed text-blue-100/85">
-        You are signed in as <span className="font-extrabold text-white">{user.name}</span>
+      <p className="text-sm leading-relaxed text-white/70">
+        You are signed in as <span className="font-bold text-white">{user.name}</span>
         <span className="block text-muted">{user.email}</span>
       </p>
       <Link
         href={next}
-        className="btn-gold block rounded-full px-6 py-3.5 font-heading text-sm font-black"
+        className="btn-primary block rounded-lg px-5 py-2.5 text-sm font-semibold"
       >
         Continue
       </Link>
-      <div className="flex items-center justify-center gap-4 text-sm font-bold">
-        <Link href="/profile" className="text-cyan-300 transition hover:text-cyan-200">
+      <div className="flex items-center justify-center gap-4 text-sm font-semibold">
+        <Link href="/profile" className="text-violet-300 transition hover:text-violet-200">
           View profile
         </Link>
         <button
@@ -176,23 +173,22 @@ export function SignInPrompt({
   next: string;
 }) {
   return (
-    <div className="glass animate-rise relative mx-auto mt-8 max-w-lg overflow-hidden rounded-[2rem] p-8 text-center sm:p-10">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet2 via-cyan2 to-gold" />
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[1.2rem] bg-gradient-to-br from-violet2 to-cyan2 text-white shadow-[0_14px_34px_rgba(2,8,26,0.5)] ring-1 ring-white/25">
-        <LockIcon className="h-7 w-7" />
+    <div className="panel mx-auto mt-8 max-w-lg rounded-lg p-7 text-center sm:p-8">
+      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-violet-600 text-white">
+        <LockIcon className="h-6 w-6" />
       </span>
-      <h2 className="heading-3d-sm mt-4 font-heading text-2xl font-black text-white">{title}</h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-blue-100/80">{message}</p>
+      <h2 className="mt-4 text-xl font-bold text-white">{title}</h2>
+      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-white/70">{message}</p>
       <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Link
           href={`/login?next=${encodeURIComponent(next)}`}
-          className="btn-gold w-full rounded-full px-7 py-3.5 font-heading text-sm font-black sm:w-auto"
+          className="btn-primary w-full rounded-lg px-5 py-2.5 text-sm font-semibold sm:w-auto"
         >
           Sign in
         </Link>
         <Link
           href={`/register?next=${encodeURIComponent(next)}`}
-          className="btn-brand w-full rounded-full px-7 py-3.5 font-heading text-sm font-black text-white sm:w-auto"
+          className="btn-secondary w-full rounded-lg px-5 py-2.5 text-sm font-semibold sm:w-auto"
         >
           Create account
         </Link>

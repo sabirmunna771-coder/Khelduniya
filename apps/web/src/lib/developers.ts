@@ -18,7 +18,7 @@ export interface DeveloperProfile {
   bio: string;
   /** ISO date the developer joined KhelDuniya. */
   memberSince: string;
-  /** Avatar / profile-header gradient. */
+  /** Avatar colour pair (first colour used flat in chrome). */
   gradient: [string, string];
 }
 

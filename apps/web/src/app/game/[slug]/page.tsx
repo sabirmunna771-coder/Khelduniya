@@ -84,17 +84,17 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   ];
 
   return (
-    <div className="animate-rise py-6">
+    <div className="py-4">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <nav aria-label="Breadcrumb" className="glass-soft inline-flex flex-wrap items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold text-muted">
-        <Link href="/" className="hover:text-cyan2">Home</Link>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs font-medium text-white/50">
+        <Link href="/" className="transition hover:text-white">Home</Link>
         {" / "}
-        <Link href="/games" className="hover:text-cyan2">Games</Link>
+        <Link href="/games" className="transition hover:text-white">Games</Link>
         {" / "}
-        <Link href={`/games/${game.category}`} className="capitalize hover:text-cyan2">
+        <Link href={`/games/${game.category}`} className="capitalize transition hover:text-white">
           {category?.name ?? game.category}
         </Link>
         {" / "}
@@ -103,53 +103,53 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="heading-3d font-heading text-4xl font-black tracking-tight text-white drop-shadow sm:text-5xl">{game.title}</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted">{game.shortDescription}</p>
-          <p className="mt-1.5 text-[13px] font-semibold text-muted">
+          <h1 className="text-xl font-bold text-white sm:text-2xl">{game.title}</h1>
+          <p className="mt-1 max-w-2xl text-sm text-white/60">{game.shortDescription}</p>
+          <p className="mt-1.5 text-[13px] text-white/55">
             by{" "}
             {game.developerUsername ? (
               <Link
                 href={`/developer/${game.developerUsername}`}
-                className="font-extrabold text-cyan-300 transition hover:text-cyan-200"
+                className="font-semibold text-violet-300 transition hover:text-violet-200"
               >
                 {game.developer}
               </Link>
             ) : (
-              <span className="font-extrabold text-blue-100">{game.developer}</span>
+              <span className="font-bold text-white/80">{game.developer}</span>
             )}
           </p>
         </div>
-        <div className="glass flex items-center gap-4 rounded-3xl px-5 py-3.5 text-sm">
-          <span className="flex items-center gap-1 font-bold text-gold">
+        <div className="flex items-center gap-4 text-sm">
+          <span className="flex items-center gap-1 font-bold text-amber-400">
             <StarIcon className="h-4 w-4" /> {game.rating.toFixed(1)}
-            <span className="font-medium text-muted">({game.ratingCount.toLocaleString()})</span>
+            <span className="font-medium text-white/45">({game.ratingCount.toLocaleString()})</span>
           </span>
-          <span className="text-muted">{formatPlays(game.plays)} plays</span>
-          <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold text-white">{game.ageRating}</span>
+          <span className="text-white/55">{formatPlays(game.plays)} plays</span>
+          <span className="rounded bg-white/[0.08] px-2 py-0.5 text-xs font-semibold text-white/80">{game.ageRating}</span>
         </div>
       </div>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="mt-4 grid gap-5 lg:grid-cols-[1fr_320px]">
         <div>
           <Player game={game} />
 
-          <section className="glass mt-8 rounded-[2rem] p-6 sm:p-8" aria-label={`About ${game.title}`}>
-            <h2 className="heading-3d-sm font-heading text-xl font-extrabold text-white">About {game.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{game.description}</p>
-            <h3 className="mt-5 font-heading text-base font-extrabold text-white">How to play</h3>
-            <p className="mt-1 text-sm leading-relaxed text-muted">{game.instructions}</p>
-            <dl className="mt-6 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-              <div className="glass-soft rounded-2xl p-3.5">
-                <dt className="text-[11px] font-extrabold uppercase tracking-wider text-muted">Category</dt>
-                <dd className="mt-1 font-bold capitalize text-white">{category?.name ?? game.category}</dd>
+          <section className="panel mt-5 rounded-lg p-5" aria-label={`About ${game.title}`}>
+            <h2 className="text-base font-bold text-white">About {game.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-white/65">{game.description}</p>
+            <h3 className="mt-5 text-sm font-bold text-white">How to play</h3>
+            <p className="mt-1 text-sm leading-relaxed text-white/65">{game.instructions}</p>
+            <dl className="mt-5 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+              <div className="rounded-lg bg-[#17171d] p-3 ring-1 ring-white/[0.06]">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-white/45">Category</dt>
+                <dd className="mt-1 font-semibold capitalize text-white">{category?.name ?? game.category}</dd>
               </div>
-              <div className="glass-soft rounded-2xl p-3.5">
-                <dt className="text-[11px] font-extrabold uppercase tracking-wider text-muted">Developer</dt>
-                <dd className="mt-1 font-bold text-white">
+              <div className="rounded-lg bg-[#17171d] p-3 ring-1 ring-white/[0.06]">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-white/45">Developer</dt>
+                <dd className="mt-1 font-semibold text-white">
                   {game.developerUsername ? (
                     <Link
                       href={`/developer/${game.developerUsername}`}
-                      className="text-cyan-300 transition hover:text-cyan-200"
+                      className="text-violet-300 transition hover:text-violet-200"
                     >
                       {game.developer}
                     </Link>
@@ -158,15 +158,15 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
                   )}
                 </dd>
               </div>
-              <div className="glass-soft rounded-2xl p-3.5">
-                <dt className="text-[11px] font-extrabold uppercase tracking-wider text-muted">Devices</dt>
-                <dd className="mt-1 font-bold text-white">
+              <div className="rounded-lg bg-[#17171d] p-3 ring-1 ring-white/[0.06]">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-white/45">Devices</dt>
+                <dd className="mt-1 font-semibold text-white">
                   {[game.supportsMobile && "Mobile", game.supportsDesktop && "Desktop"].filter(Boolean).join(" + ")}
                 </dd>
               </div>
-              <div className="glass-soft rounded-2xl p-3.5">
-                <dt className="text-[11px] font-extrabold uppercase tracking-wider text-muted">Orientation</dt>
-                <dd className="mt-1 font-bold capitalize text-white">{game.orientation}</dd>
+              <div className="rounded-lg bg-[#17171d] p-3 ring-1 ring-white/[0.06]">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-white/45">Orientation</dt>
+                <dd className="mt-1 font-semibold capitalize text-white">{game.orientation}</dd>
               </div>
             </dl>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -174,7 +174,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
                 <Link
                   key={tag}
                   href={`/tag/${tag}`}
-                  className="rounded-full bg-white/[0.07] px-3.5 py-1.5 text-xs font-bold capitalize text-white ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/[0.14] hover:ring-cyan2/50"
+                  className="rounded-lg bg-[#23232b] px-3 py-1.5 text-xs font-semibold capitalize text-white/80 ring-1 ring-white/[0.06] transition hover:bg-[#2a2a33] hover:text-white"
                 >
                   {tag.replace(/-/g, " ")}
                 </Link>
@@ -183,11 +183,11 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
           </section>
         </div>
 
-        <aside className="space-y-5">
+        <aside className="space-y-4">
           <HouseAd slot="rectangle" />
-          <div className="glass rounded-[2rem] p-6">
-            <h2 className="heading-3d-sm font-heading text-base font-extrabold text-white">Why play on KhelDuniya?</h2>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">
+          <div className="panel rounded-lg p-5">
+            <h2 className="text-base font-bold text-white">Why play on KhelDuniya?</h2>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-white/60">
               <li>Instant play in your browser, no download or install.</li>
               <li>Free on phone, tablet and desktop.</li>
               <li>No account needed; favorites and recent games are saved on your device.</li>

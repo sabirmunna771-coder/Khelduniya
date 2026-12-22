@@ -19,17 +19,17 @@ export const metadata: Metadata = {
 
 export default function CategoriesPage() {
   return (
-    <div className="py-6">
+    <div className="py-4">
       <PageHeader
         title="Game categories"
         subtitle="Pick a mood and jump in. Every category has its own page of free games that run instantly on phone, tablet and desktop."
         icon={<GridIcon className="h-7 w-7" />}
-        iconClass="from-fuchsia-600 to-violet-600"
+        iconClass="bg-fuchsia-600"
         crumbs={[{ label: "Categories" }]}
         path="/categories"
       >
         <p className="mt-4">
-          <span className="chip text-white">{categories.length} categories - {games.length} free games</span>
+          <span className="chip !bg-white/[0.07]">{categories.length} categories - {games.length} free games</span>
         </p>
       </PageHeader>
 
@@ -37,11 +37,11 @@ export default function CategoriesPage() {
         <CategoryCards detailed />
       </div>
 
-      <div className="mt-10">
+      <div className="mt-8">
         <HouseAd slot="leaderboard" />
       </div>
 
-      <div className="mt-12">
+      <div className="mt-8">
         <ExplorePages exclude="/categories" heading="More pages to explore" />
       </div>
     </div>

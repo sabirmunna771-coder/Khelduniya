@@ -28,10 +28,10 @@ export default function SearchClient() {
 
   return (
     <div>
-      <h1 className="heading-3d font-heading text-4xl font-black tracking-tight text-white">
+      <h1 className="text-xl font-bold text-white">
         {q ? (
           <>
-            Results for <span className="text-cyan2">&ldquo;{q}&rdquo;</span>
+            Results for <span className="text-violet-300">&ldquo;{q}&rdquo;</span>
           </>
         ) : (
           "Search games"
@@ -42,14 +42,14 @@ export default function SearchClient() {
         to try another title, category or tag.
       </p>
       {results.length === 0 ? (
-        <div className="mt-8 glass rounded-[2rem] p-10 text-center">
-          <p className="font-heading text-lg font-extrabold text-white">No games found</p>
+        <div className="mt-5 panel rounded-lg p-8 text-center">
+          <p className="text-base font-bold text-white">No games found</p>
           <p className="mt-1 text-sm text-muted">
             Try a shorter word like &ldquo;puzzle&rdquo;, &ldquo;snake&rdquo; or &ldquo;tile&rdquo;.
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {results.map((g, i) => (
             <GameCard key={g.slug} game={g} index={i} />
           ))}

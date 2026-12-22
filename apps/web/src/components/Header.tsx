@@ -58,10 +58,10 @@ function SearchBox() {
         type="search"
         placeholder="Search games and categories"
         aria-label="Search games"
-        className="h-9 w-full rounded-full bg-[#23232b] pl-10 pr-4 text-sm font-medium text-white ring-1 ring-white/[0.06] outline-none transition placeholder:text-white/40 focus:bg-[#2a2a33] focus:ring-white/20"
+        className="h-9 w-full rounded-full bg-[#23232b] pl-10 pr-4 text-sm font-medium text-white ring-1 ring-white/[0.06] outline-none transition placeholder:text-white/40 focus:bg-[#2a2a33] focus:ring-white/10"
       />
       {open && suggestions.length > 0 && (
-        <ul className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl bg-[#1c1c22] p-1.5 shadow-2xl ring-1 ring-white/10">
+        <ul className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-lg bg-[#1c1c22] p-1.5 ring-1 ring-white/10">
           {suggestions.map((g) => (
             <li key={g.slug}>
               <Link
@@ -74,8 +74,8 @@ function SearchBox() {
                 className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-white transition hover:bg-white/[0.07]"
               >
                 <span
-                  className="flex h-9 w-12 shrink-0 items-center justify-center rounded-md ring-1 ring-white/15"
-                  style={{ background: `linear-gradient(135deg, ${g.gradient[0]}, ${g.gradient[1]})` }}
+                  className="flex h-9 w-12 shrink-0 items-center justify-center rounded-md ring-1 ring-white/10"
+                  style={{ background: g.gradient[0] }}
                 >
                   <PlayIcon className="h-4 w-4 text-white" />
                 </span>
@@ -167,7 +167,7 @@ function AccountMenu() {
         aria-expanded={open}
         className="flex h-9 items-center gap-1.5 rounded-full bg-white/[0.07] py-1 pl-1 pr-2 ring-1 ring-white/10 transition hover:bg-white/[0.12]"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-500 font-heading text-xs font-black text-white">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white">
           {avatarInitial(user)}
         </span>
         <span className="hidden max-w-[7rem] truncate text-sm font-bold text-white md:inline">{user.name}</span>
@@ -176,10 +176,10 @@ function AccountMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl bg-[#1c1c22] p-1.5 shadow-2xl ring-1 ring-white/10"
+          className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-lg bg-[#1c1c22] p-1.5 ring-1 ring-white/10"
         >
           <div className="px-3 py-2.5">
-            <p className="truncate font-heading text-sm font-black text-white">{user.name}</p>
+            <p className="truncate text-sm font-bold text-white">{user.name}</p>
             <p className="truncate text-xs text-white/50">{user.email}</p>
           </div>
           <div className="h-px bg-white/[0.07]" />
@@ -227,7 +227,7 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#141419]">
+      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#111116]">
         <div className="mx-auto flex h-[52px] max-w-[1600px] items-center gap-2 px-3 sm:gap-3 md:px-4">
           <button
             type="button"
@@ -239,9 +239,9 @@ export default function Header() {
           </button>
           <Link href="/" aria-label="KhelDuniya home" className="flex shrink-0 items-center gap-2">
             <LogoMark size={30} />
-            <span className="hidden font-heading text-[17px] font-black tracking-tight text-white min-[420px]:block">
+            <span className="hidden text-[17px] font-bold tracking-tight text-white min-[420px]:block">
               {brand.nameParts[0]}
-              <span className="text-cyan-300">{brand.nameParts[1]}</span>
+              <span className="text-violet-400">{brand.nameParts[1]}</span>
             </span>
           </Link>
           <nav className="ml-2 hidden items-center gap-4 text-[13px] font-semibold text-white/65 xl:flex" aria-label="Main">
@@ -282,7 +282,7 @@ export default function Header() {
       {/* Mobile bottom navigation: slim flat bar */}
       <nav
         aria-label="Mobile"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.06] bg-[#141419] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.06] bg-[#111116] lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="grid grid-cols-5">

@@ -20,7 +20,7 @@ export default function TrendingPage() {
       title="Trending now"
       subtitle="What everyone is playing this week, ranked by total plays. Tap a game and it starts instantly - no download, no install."
       icon={<FlameIcon className="h-7 w-7" />}
-      iconClass="from-orange-500 to-rose-600"
+      iconClass="bg-orange-500"
       path="/trending"
       games={trendingGames()}
       rankBadges

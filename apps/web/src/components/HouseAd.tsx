@@ -14,30 +14,30 @@ export default function HouseAd({ slot = "leaderboard" }: { slot?: "leaderboard"
   return (
     <aside
       aria-label="Advertisement"
-      className={`group bevel-slab relative mx-auto w-full overflow-hidden rounded-[1.8rem] ring-1 ring-white/20 ${
+      className={`group relative mx-auto w-full overflow-hidden rounded-lg ring-1 ring-white/10 ${
         slot === "leaderboard" ? "max-w-4xl" : "max-w-sm"
       }`}
     >
       <div className="absolute inset-0">
         <GameCover game={game} large hideBadges />
       </div>
-      <div className={`absolute inset-0 ${slot === "rectangle" ? "bg-gradient-to-r from-[#040f27f5] via-[#040f27e0] to-[#040f278c]" : "bg-gradient-to-r from-[#040f27f0] via-[#040f27c2] to-[#040f2740]"}`} />
-      <span className="absolute right-3 top-3 z-10 rounded-md bg-black/55 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white/85 ring-1 ring-white/20">
+      <div className="absolute inset-0 bg-black/65" />
+      <span className="absolute right-3 top-3 z-10 rounded-md bg-black/55 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white/85 ring-1 ring-white/10">
         Ad
       </span>
       <Link href={`/game/${game.slug}`} className="relative flex items-center gap-4 px-5 py-5 sm:px-6">
-        <span className="btn-gold flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition group-hover:scale-110">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white transition group-hover:bg-violet-500">
           <PlayIcon className="ml-0.5 h-7 w-7" />
         </span>
         <span className="min-w-0">
-          <span className="heading-3d-sm block font-heading text-lg font-black leading-tight text-white sm:text-xl">
+          <span className="block text-base font-bold leading-tight text-white sm:text-lg">
             Play {game.title} free now
           </span>
-          <span className="mt-0.5 block text-sm font-medium leading-snug text-blue-100/85">
+          <span className="mt-0.5 block text-sm leading-snug text-white/65">
             {game.shortDescription} No download.
           </span>
         </span>
-        <span className={`nav-pill ml-auto shrink-0 rounded-full bg-gradient-to-b from-white/[0.22] to-white/[0.08] px-5 py-2.5 font-heading text-sm font-extrabold text-white ring-1 ring-white/30 backdrop-blur ${slot === "rectangle" ? "hidden" : "hidden sm:block"}`}>
+        <span className={`ml-auto shrink-0 rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold text-white transition group-hover:bg-white/[0.16] ${slot === "rectangle" ? "hidden" : "hidden sm:block"}`}>
           Play free
         </span>
       </Link>

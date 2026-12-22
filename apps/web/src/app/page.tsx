@@ -157,15 +157,15 @@ export default function HomePage() {
       {/* Promo strip */}
       <Link
         href="/playable"
-        className="group mt-3 flex h-11 items-center gap-3 overflow-hidden rounded-lg bg-gradient-to-r from-violet-700 via-fuchsia-600 to-violet-600 px-3 ring-1 ring-white/15 transition hover:brightness-110 sm:px-4"
+        className="group mt-3 flex h-11 items-center gap-3 overflow-hidden rounded-lg bg-violet-700 px-3 transition hover:bg-violet-600 sm:px-4"
       >
         <BoltIcon className="h-5 w-5 shrink-0 text-white" />
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-white/90 sm:text-sm">
-          <span className="font-heading font-black uppercase tracking-wide text-white">Play free</span>
+          <span className="font-bold text-white">Play free</span>
           <span className="hidden sm:inline"> — {playable.length} games playable right now in your browser, no download.</span>
           <span className="sm:hidden"> — no download, just play.</span>
         </span>
-        <span className="flex h-7 shrink-0 items-center rounded-full bg-[#84e33d] px-3.5 font-heading text-xs font-black text-[#14260a] transition group-hover:scale-105">
+        <span className="flex h-7 shrink-0 items-center rounded-full bg-[#84e33d] px-3.5 text-xs font-bold text-[#14260a] transition">
           Play now
         </span>
       </Link>
@@ -173,7 +173,7 @@ export default function HomePage() {
       {/* Top picks mosaic */}
       <section className="mt-[18px]" aria-label="Top picks for you">
         <Link href="/popular" className="group/title inline-flex items-center gap-1">
-          <h2 className="font-heading text-[15px] font-bold tracking-tight text-white sm:text-[17px]">
+          <h2 className="text-base font-bold text-white">
             Top picks for you
           </h2>
           <ChevronIcon className="h-4 w-4 text-white/70 transition group-hover/title:translate-x-0.5" />
@@ -254,9 +254,9 @@ export default function HomePage() {
 
       {/* Footer info block + dense chip grid */}
       <section className="mt-8" aria-label="About KhelDuniya games">
-        <div className="grid gap-4 rounded-xl bg-white/[0.03] p-4 ring-1 ring-white/5 sm:p-5 lg:grid-cols-2">
+        <div className="grid gap-4 rounded-lg bg-[#1c1c22] p-4 ring-1 ring-white/[0.06] sm:p-5 lg:grid-cols-2">
           <div>
-            <h2 className="font-heading text-base font-bold text-white sm:text-lg">
+            <h2 className="text-base font-bold text-white">
               Free Online Games at {brand.name}
             </h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-white/60">
@@ -266,14 +266,14 @@ export default function HomePage() {
             </p>
           </div>
           <div>
-            <h2 className="font-heading text-base font-bold text-white sm:text-lg">
+            <h2 className="text-base font-bold text-white">
               Play anywhere, instantly
             </h2>
             <p className="mt-1.5 text-[13px] leading-relaxed text-white/60">
               Every playable game runs right in your browser on phone, tablet and desktop. Make a
               free account to save favorites, pick up where you left off, or publish your own game
               as a developer.{" "}
-              <Link href="/about" className="font-bold text-cyan-300 hover:text-cyan-200">
+              <Link href="/about" className="font-semibold text-violet-300 hover:text-violet-200">
                 Learn more
               </Link>
             </p>

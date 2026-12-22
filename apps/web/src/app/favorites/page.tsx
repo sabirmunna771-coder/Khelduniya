@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function FavoritesPage() {
   return (
-    <div className="py-6">
-      <h1 className="heading-3d font-heading text-4xl font-black tracking-tight text-white">Your favorites</h1>
+    <div className="py-4">
+      <h1 className="text-xl font-bold text-white">Your favorites</h1>
       <p className="mt-2 text-sm text-muted">Saved on this device. Sign in to keep your account and developer games together; cloud sync arrives with the API launch.</p>
       <LibraryClient mode="favorites" />
     </div>

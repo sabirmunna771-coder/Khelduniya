@@ -29,19 +29,19 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
   const label = tag.replace(/-/g, " ");
 
   return (
-    <div className="py-6">
-      <nav aria-label="Breadcrumb" className="text-xs font-semibold text-muted">
-        <Link href="/" className="hover:text-cyan2">Home</Link>
+    <div className="py-4">
+      <nav aria-label="Breadcrumb" className="text-xs font-medium text-white/50">
+        <Link href="/" className="transition hover:text-white">Home</Link>
         {" / "}
-        <Link href="/games" className="hover:text-cyan2">Games</Link>
+        <Link href="/games" className="transition hover:text-white">Games</Link>
         {" / "}
         <span className="capitalize text-white">{label}</span>
       </nav>
-      <h1 className="heading-3d mt-3 font-heading text-4xl font-black capitalize tracking-tight text-white">{label} games</h1>
+      <h1 className="mt-3 text-xl font-bold capitalize text-white">{label} games</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
         Free {label} games you can play instantly in your browser. No download, no install.
       </p>
-      <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-4 xl:grid-cols-6">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {list.map((g, i) => (
           <GameCard key={g.slug} game={g} index={i} />
         ))}

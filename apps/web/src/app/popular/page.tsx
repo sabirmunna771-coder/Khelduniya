@@ -20,7 +20,7 @@ export default function PopularPage() {
       title="Most popular"
       subtitle="Highest rated by our players. If you only try a few games today, start with these crowd favourites."
       icon={<TrophyIcon className="h-7 w-7" />}
-      iconClass="from-yellow-500 to-amber-600"
+      iconClass="bg-yellow-500"
       path="/popular"
       games={popularGames()}
       rankBadges

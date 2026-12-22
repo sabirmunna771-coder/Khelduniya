@@ -37,7 +37,7 @@ export function GameTile({
         className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
         aria-hidden="true"
       >
-        <span className="flex h-11 w-11 scale-90 items-center justify-center rounded-full bg-white text-black shadow-lg transition duration-200 group-hover:scale-100">
+        <span className="flex h-11 w-11 scale-90 items-center justify-center rounded-full bg-white text-black transition duration-200 group-hover:scale-100">
           <PlayIcon className="ml-0.5 h-5 w-5" />
         </span>
         <span className="absolute bottom-2 left-2.5 flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-bold text-amber-400">
@@ -68,7 +68,7 @@ function RailTitle({ title, href, subtitle, icon }: Pick<RailProps, "title" | "h
     <div className="min-w-0">
       <Link href={href} className="group/title inline-flex max-w-full items-center gap-1.5">
         {icon}
-        <h2 className="truncate font-heading text-[15px] font-bold tracking-tight text-white sm:text-[17px]">
+        <h2 className="truncate text-base font-bold text-white">
           {title}
         </h2>
         <ChevronIcon className="h-4 w-4 shrink-0 text-white/70 transition group-hover/title:translate-x-0.5" />
@@ -107,7 +107,7 @@ export function GameRail({ title, href, games, subtitle, tint, icon, portrait = 
   };
 
   const arrow =
-    "absolute top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white opacity-0 ring-1 ring-white/25 backdrop-blur transition hover:bg-black/90 focus:opacity-100 group-hover/rail:opacity-100 lg:flex";
+    "absolute top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white opacity-0 ring-1 ring-white/10 transition hover:bg-black/90 focus:opacity-100 group-hover/rail:opacity-100 lg:flex";
 
   const rail = (
     <div className="group/rail relative">
@@ -130,7 +130,7 @@ export function GameRail({ title, href, games, subtitle, tint, icon, portrait = 
         ))}
         <Link
           href={href}
-          className={`flex shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-lg bg-white/[0.04] font-heading text-[13px] font-bold text-white/80 ring-1 ring-white/5 transition hover:bg-white/[0.09] hover:text-white ${
+          className={`flex shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-lg bg-[#1c1c22] text-[13px] font-semibold text-white/75 ring-1 ring-white/[0.06] transition hover:bg-[#23232b] hover:text-white ${
             portrait ? "aspect-[3/4] w-[28vw] max-w-[120px] sm:w-[130px]" : "aspect-[16/10] w-[30vw] max-w-[130px] sm:w-[130px]"
           }`}
         >
@@ -154,7 +154,7 @@ export function GameRail({ title, href, games, subtitle, tint, icon, portrait = 
   if (tint) {
     return (
       <section className="mt-[18px]" aria-label={title}>
-        <div className={`rounded-xl px-3 pb-2 pt-3 ring-1 ring-white/5 ${tint}`}>
+        <div className={`rounded-lg px-3 pb-2 pt-3 ring-1 ring-white/5 ${tint}`}>
           <RailTitle title={title} href={href} subtitle={subtitle} icon={icon} />
           <div className="mt-1.5">{rail}</div>
         </div>

@@ -26,8 +26,8 @@ const PORTRAIT_COVERS = new Set([
 ]);
 
 /**
- * Rich SVG key-art cover (see GameCoverArt): busy colourful scene with the
- * game title in chunky type on the art, like a CrazyGames thumbnail.
+ * Flat thumbnail: colourful cover art with the game title on the art,
+ * like a CrazyGames tile. The chrome around it stays flat charcoal.
  * Default aspect 16/10, `large` 16/9, `portrait` 3/4 (Originals rail).
  * Badges stay tiny in the corner so the art does the talking.
  */
@@ -44,11 +44,10 @@ export function GameCover({
 }) {
   return (
     <div
-      className={`relative w-full overflow-hidden ${portrait ? "aspect-[3/4]" : large ? "aspect-[16/9]" : "aspect-[16/10]"}`}
-      style={{ background: `linear-gradient(140deg, ${game.gradient[0]} 0%, ${game.gradient[1]} 100%)` }}
+      className={`relative w-full overflow-hidden bg-[#1c1c22] ${portrait ? "aspect-[3/4]" : large ? "aspect-[16/9]" : "aspect-[16/10]"}`}
       aria-hidden="true"
     >
-      <div className="absolute inset-0 transition duration-500 ease-out group-hover:scale-[1.07] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+      <div className="absolute inset-0 transition duration-200 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`/covers/${game.slug}${portrait && PORTRAIT_COVERS.has(game.slug) ? "-portrait" : ""}.svg`}
@@ -59,21 +58,18 @@ export function GameCover({
           draggable={false}
         />
       </div>
-      {/* diagonal sheen that sweeps across the cover on hover */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-2/3 -translate-x-[160%] -skew-x-[18deg] bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[240%] motion-reduce:hidden" />
-      <div className="pointer-events-none absolute inset-0 shadow-[inset_0_2px_0_rgba(255,255,255,0.4),inset_0_-14px_24px_rgba(2,8,26,0.35)] ring-1 ring-inset ring-white/25" />
       {hideBadges ? null : game.buildPath ? (
         <span
-          className="absolute left-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_1px_4px_rgba(2,8,26,0.6)] ring-2 ring-white/85"
+          className="absolute left-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-black/40"
           title="Playable now"
         />
       ) : (
-        <span className="absolute left-1.5 top-1.5 rounded-full bg-black/65 px-1.5 py-px text-[8px] font-extrabold uppercase tracking-wide text-gold ring-1 ring-gold/60 backdrop-blur">
+        <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-px text-[8px] font-bold uppercase tracking-wide text-amber-400">
           Coming soon
         </span>
       )}
       {!hideBadges && game.isNew && (
-        <span className="absolute right-1.5 top-1.5 rounded-full bg-lime-400 px-1.5 py-px text-[8px] font-black uppercase tracking-wide text-emerald-950 shadow-[0_1px_4px_rgba(2,8,26,0.55)] ring-1 ring-white/70">
+        <span className="absolute right-1.5 top-1.5 rounded bg-[#84e33d] px-1.5 py-px text-[8px] font-bold uppercase tracking-wide text-[#14260a]">
           New
         </span>
       )}
@@ -81,7 +77,7 @@ export function GameCover({
   );
 }
 
-export default function GameCard({ game, index = 0 }: { game: Game; index?: number }) {
+export default function GameCard({ game }: { game: Game; index?: number }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const seen = useRef(false);
 
@@ -109,46 +105,36 @@ export default function GameCard({ game, index = 0 }: { game: Game; index?: numb
       ref={ref}
       href={`/game/${game.slug}`}
       onClick={() => track("game_card_click", { slug: game.slug })}
-      style={{ animationDelay: `${Math.min(index, 11) * 55}ms` }}
-      className="card-3d animate-rise group relative block rounded-[1.35rem] ring-1 ring-white/20 hover:ring-cyan2/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan2"
+      className="group relative block overflow-hidden rounded-lg bg-[#1c1c22] ring-1 ring-white/[0.06] transition hover:ring-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
     >
-      {/* floor shadow stays grounded while the card lifts */}
-      <span className="card-floor" aria-hidden="true" />
-      <span className="pointer-events-none absolute inset-x-3 top-0 z-20 h-[3px] rounded-full bg-gradient-to-r from-transparent via-white/90 to-transparent" />
-      {/* visible side + bottom faces of the slab */}
-      <span className="pointer-events-none absolute bottom-2 right-0 top-2 z-20 w-[6px] rounded-r-[1.35rem] bg-gradient-to-b from-[#1b3a78] via-[#0d2450] to-[#050f28]" aria-hidden="true" />
-      <span className="pointer-events-none absolute inset-x-2 bottom-0 z-20 h-[7px] rounded-b-[1.35rem] bg-gradient-to-b from-[#122c5e] to-[#030a1e]" aria-hidden="true" />
-      <span className="shine-sweep z-20" aria-hidden="true" />
-      <span className="pointer-events-none absolute inset-0 z-10 rounded-[1.35rem] shadow-[inset_0_2px_0_rgba(255,255,255,0.45),inset_0_-16px_26px_rgba(2,8,26,0.4)]" />
-      <div className="relative overflow-hidden rounded-t-[1.35rem]">
+      <div className="relative overflow-hidden">
         <GameCover game={game} />
-        <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-ink/70 via-ink/10 to-transparent opacity-0 transition duration-300 group-hover:opacity-100">
-          <span className="btn-gold relative flex h-16 w-16 scale-75 items-center justify-center overflow-hidden rounded-full shadow-[0_8px_0_rgba(122,77,8,0.98),0_9px_0_rgba(69,26,3,0.9),0_24px_40px_rgba(2,8,26,0.65),inset_0_3px_0_rgba(255,255,255,0.95),inset_0_-9px_14px_rgba(146,90,4,0.6)] ring-2 ring-white/80 transition duration-300 group-hover:scale-110 motion-reduce:transition-none">
-            <span className="pointer-events-none absolute left-[16%] top-[8%] h-[34%] w-[52%] rounded-full bg-white/70 blur-[3px]" />
-            <PlayIcon className="relative ml-1 h-8 w-8 drop-shadow-[0_2px_0_rgba(58,36,3,0.55)]" />
+        <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition duration-200 group-hover:opacity-100">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-black">
+            <PlayIcon className="ml-0.5 h-6 w-6" />
           </span>
         </span>
       </div>
-      <div className="relative rounded-b-[1.35rem] bg-gradient-to-b from-[#16336e]/90 via-[#0b2149]/95 to-[#050f28] p-3 pb-4 shadow-[inset_0_2px_0_rgba(255,255,255,0.3),inset_0_-10px_18px_rgba(1,5,18,0.55)] sm:p-3.5 sm:pb-4">
+      <div className="p-3">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="truncate font-heading text-[15px] font-extrabold leading-snug text-white [text-shadow:0_2px_0_rgba(2,8,26,0.9),0_4px_10px_rgba(2,8,26,0.6)] transition group-hover:text-cyan-200">
+          <h3 className="truncate text-sm font-bold leading-snug text-white">
             {game.title}
           </h3>
-          <span className="mt-0.5 hidden shrink-0 rounded-full bg-gradient-to-b from-white/[0.18] to-white/[0.04] px-2 py-0.5 text-[10px] font-bold capitalize text-muted shadow-[0_2px_0_rgba(2,8,26,0.8),inset_0_1px_0_rgba(255,255,255,0.4)] ring-1 ring-white/15 2xl:inline">
+          <span className="mt-0.5 hidden shrink-0 rounded bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-semibold capitalize text-white/60 2xl:inline">
             {category?.name ?? game.category}
           </span>
         </div>
-        <div className="mt-1.5 flex items-center gap-3 text-xs text-muted">
-          <span className="flex items-center gap-1 font-extrabold text-gold">
+        <div className="mt-1 flex items-center gap-3 text-xs text-white/50">
+          <span className="flex items-center gap-1 font-bold text-amber-400">
             <StarIcon className="h-3.5 w-3.5" /> {game.rating.toFixed(1)}
-            <span className="font-medium text-muted/80">({game.ratingCount.toLocaleString()})</span>
+            <span className="font-medium text-white/40">({game.ratingCount.toLocaleString()})</span>
           </span>
-          <span className="flex items-center gap-1 font-semibold">
-            <PlayIcon className="h-3 w-3 text-cyan2" /> {formatPlays(game.plays)}
+          <span className="flex items-center gap-1 font-medium">
+            <PlayIcon className="h-3 w-3" /> {formatPlays(game.plays)}
           </span>
         </div>
-        <p className="mt-1 truncate text-[11px] font-semibold text-muted/85">
-          by <span className="font-bold text-blue-100/90">{game.developer}</span>
+        <p className="mt-0.5 truncate text-[11px] text-white/45">
+          by <span className="font-semibold text-white/65">{game.developer}</span>
         </p>
       </div>
     </Link>

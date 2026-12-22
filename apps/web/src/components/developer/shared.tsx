@@ -28,7 +28,7 @@ export function StatusChip({ status }: { status: SubmissionStatus }) {
   const meta = statusMeta[status];
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide ring-1 ${meta.chipClass}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ring-1 ${meta.chipClass}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`} />
       {meta.label}
@@ -53,30 +53,30 @@ export function Pipeline({ status, compact = false }: { status: SubmissionStatus
                   i <= current
                     ? blocked && i === current
                       ? "bg-amber-400/70"
-                      : "bg-gradient-to-r from-violet2 to-cyan2"
+                      : "bg-violet-600"
                     : "bg-white/10"
                 }`}
               />
             )}
             <span className="flex flex-col items-center gap-1">
               <span
-                className={`flex items-center justify-center rounded-full font-heading font-black ring-1 ${
+                className={`flex items-center justify-center rounded-full font-bold ring-1 ${
                   compact ? "h-6 w-6 text-[10px]" : "h-9 w-9 text-xs"
                 } ${
                   done
-                    ? "bg-gradient-to-br from-violet2 to-cyan2 text-white ring-white/30"
+                    ? "bg-violet-600 text-white ring-white/10"
                     : active
                       ? blocked
                         ? "bg-amber-400/20 text-amber-200 ring-amber-300/60"
-                        : "bg-cyan-400/20 text-cyan-100 ring-cyan-300/60 shadow-[0_0_18px_rgba(6,182,212,0.45)]"
-                      : "bg-white/[0.06] text-muted ring-white/15"
+                        : "bg-violet-500/20 text-violet-200 ring-violet-400/60"
+                      : "bg-white/[0.06] text-muted ring-white/10"
                 }`}
               >
                 {done ? <CheckIcon className={compact ? "h-3 w-3" : "h-4 w-4"} /> : i + 1}
               </span>
               {!compact && (
                 <span
-                  className={`whitespace-nowrap text-[11px] font-extrabold ${
+                  className={`whitespace-nowrap text-[11px] font-bold ${
                     active || done ? "text-white" : "text-muted"
                   }`}
                 >
@@ -106,9 +106,7 @@ export function CoverArt({
       }}
       aria-hidden="true"
     >
-      <span className="absolute -right-6 -top-8 h-24 w-24 rounded-full bg-white/20 blur-xl" />
-      <span className="absolute -bottom-10 -left-4 h-24 w-24 rounded-full bg-black/25 blur-xl" />
-      <PlayIcon className="relative h-9 w-9 text-white/90 drop-shadow-lg" />
+      <PlayIcon className="relative h-9 w-9 text-white/90" />
     </span>
   );
 }

@@ -162,7 +162,7 @@ export default function SubmitClient() {
 
   if (!user) {
     return (
-      <div className="py-6">
+      <div className="py-4">
         <PageHeader
           title="Submit your game"
           subtitle="Publish your HTML5 game on KhelDuniya in four steps."
@@ -301,11 +301,11 @@ export default function SubmitClient() {
   }
 
   return (
-    <div className="py-6">
+    <div className="py-4">
       <PageHeader
         title={editingId ? "Edit submission" : "Submit your game"}
         subtitle="Four steps: details, cover art, your HTML5 ZIP build, then review. Drafts autosave on this device."
-        icon={<SendIcon className="h-7 w-7" />}
+        icon={<SendIcon className="h-6 w-6" />}
         crumbs={[
           { href: "/developer", label: "Developer" },
           { href: "/developer/games", label: "My games" },
@@ -314,7 +314,7 @@ export default function SubmitClient() {
         path="/developer/submit"
       />
 
-      <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Submission steps">
+      <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Submission steps">
         {stepLabels.map((label, i) => (
           <li key={label}>
             <button
@@ -323,16 +323,16 @@ export default function SubmitClient() {
                 if (i < step || validateStep(step)) setStep(i);
               }}
               aria-current={i === step ? "step" : undefined}
-              className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-3 text-left text-[13px] font-extrabold ring-1 transition ${
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-[13px] font-semibold ring-1 transition ${
                 i === step
-                  ? "bg-gradient-to-r from-violet2 to-cyan2 text-white shadow-[0_10px_28px_rgba(109,40,217,0.45)] ring-white/25"
+                  ? "bg-violet-600 text-white ring-white/10"
                   : i < step
-                    ? "bg-white/[0.08] text-cyan-100 ring-white/15 hover:bg-white/[0.12]"
-                    : "bg-white/[0.04] text-muted ring-white/[0.08] hover:bg-white/[0.08]"
+                    ? "bg-[#23232b] text-violet-200 ring-white/[0.08] hover:bg-[#2a2a33]"
+                    : "bg-[#1c1c22] text-white/55 ring-white/[0.06] hover:bg-[#23232b]"
               }`}
             >
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                   i < step ? "bg-emerald-400/25 text-emerald-200" : "bg-white/15 text-white"
                 }`}
               >
@@ -344,7 +344,7 @@ export default function SubmitClient() {
         ))}
       </ol>
 
-      <section className="glass animate-rise mt-5 rounded-[2rem] p-6 sm:p-8">
+      <section className="panel mt-4 rounded-lg p-5 sm:p-6">
         {notice && (
           <div className="mb-5">
             <FormAlert kind="success" message={notice} />
@@ -415,7 +415,7 @@ export default function SubmitClient() {
               {tagList.length > 0 && (
                 <p className="mt-2 flex flex-wrap gap-1.5">
                   {tagList.map((t) => (
-                    <span key={t} className="chip text-cyan-100">{t}</span>
+                    <span key={t} className="chip !bg-white/[0.07] text-violet-200">{t}</span>
                   ))}
                 </p>
               )}
@@ -457,10 +457,10 @@ export default function SubmitClient() {
                     type="button"
                     onClick={() => patch({ orientation: o })}
                     aria-pressed={form.orientation === o}
-                    className={`flex-1 rounded-full px-3 py-2.5 text-[13px] font-extrabold capitalize ring-1 transition ${
+                    className={`flex-1 rounded-lg px-3 py-2.5 text-[13px] font-semibold capitalize ring-1 transition ${
                       form.orientation === o
-                        ? "bg-gradient-to-r from-violet2 to-cyan2 text-white ring-white/25"
-                        : "bg-white/[0.05] text-muted ring-white/10 hover:bg-white/[0.1] hover:text-white"
+                        ? "bg-violet-600 text-white ring-white/10"
+                        : "bg-[#23232b] text-white/60 ring-white/[0.06] hover:bg-[#2a2a33] hover:text-white"
                     }`}
                   >
                     {o}
@@ -482,10 +482,10 @@ export default function SubmitClient() {
                     type="button"
                     onClick={() => patch({ [key]: !form[key] } as Partial<FormState>)}
                     aria-pressed={form[key]}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-[13px] font-extrabold ring-1 transition ${
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-[13px] font-semibold ring-1 transition ${
                       form[key]
-                        ? "bg-gradient-to-r from-violet2 to-cyan2 text-white ring-white/25"
-                        : "bg-white/[0.05] text-muted ring-white/10 hover:bg-white/[0.1] hover:text-white"
+                        ? "bg-violet-600 text-white ring-white/10"
+                        : "bg-[#23232b] text-white/60 ring-white/[0.06] hover:bg-[#2a2a33] hover:text-white"
                     }`}
                   >
                     {form[key] && <CheckIcon className="h-3.5 w-3.5" />} {label}
@@ -501,7 +501,7 @@ export default function SubmitClient() {
           <div className="grid items-start gap-6 sm:grid-cols-2">
             <div>
               <span className={labelClass}>Cover preview</span>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[1.6rem] ring-1 ring-white/20">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg ring-1 ring-white/10">
                 {coverPreview ? (
                   // Object-URL preview of the developer's own upload.
                   // eslint-disable-next-line @next/next/no-img-element
@@ -511,8 +511,8 @@ export default function SubmitClient() {
                     className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center"
                     style={{ background: `linear-gradient(135deg, ${form.coverGradient[0]}, ${form.coverGradient[1]})` }}
                   >
-                    <PlayIcon className="h-12 w-12 text-white/90 drop-shadow-lg" />
-                    <span className="font-heading text-xl font-black text-white drop-shadow">
+                    <PlayIcon className="h-12 w-12 text-white/90" />
+                    <span className="text-xl font-bold text-white">
                       {form.title.trim() || "Your game title"}
                     </span>
                     <span className="text-xs font-bold uppercase tracking-wider text-white/75">
@@ -530,9 +530,9 @@ export default function SubmitClient() {
             <div className="space-y-5">
               <div>
                 <span className={labelClass}>Upload cover image</span>
-                <label className="glass-soft flex cursor-pointer flex-col items-center gap-2 rounded-[1.6rem] border border-dashed border-white/25 px-6 py-8 text-center transition hover:bg-white/[0.08]">
-                  <ImageIcon className="h-8 w-8 text-cyan-300" />
-                  <span className="text-sm font-extrabold text-white">Choose a PNG or JPG</span>
+                <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-white/20 bg-[#17171d] px-6 py-7 text-center transition hover:bg-[#1c1c22]">
+                  <ImageIcon className="h-8 w-8 text-violet-300" />
+                  <span className="text-sm font-bold text-white">Choose a PNG or JPG</span>
                   <span className="text-xs text-muted">Recommended 800 x 600 or larger, readable at thumbnail size.</span>
                   <input
                     type="file"
@@ -556,8 +556,8 @@ export default function SubmitClient() {
                         aria-label={`Gradient ${gradient[0]} to ${gradient[1]}`}
                         aria-pressed={selected}
                         onClick={() => patch({ coverGradient: gradient })}
-                        className={`h-11 w-16 rounded-2xl ring-2 transition hover:scale-105 ${
-                          selected ? "ring-gold" : "ring-white/20"
+                        className={`h-11 w-16 rounded-lg ring-2 transition hover:scale-105 ${
+                          selected ? "ring-2 ring-violet-400" : "ring-white/10"
                         }`}
                         style={{ background: `linear-gradient(135deg, ${gradient[0]}, ${gradient[1]})` }}
                       />
@@ -571,11 +571,11 @@ export default function SubmitClient() {
 
         {step === 2 && (
           <div>
-            <label className="glass-soft flex cursor-pointer flex-col items-center gap-2.5 rounded-[1.8rem] border border-dashed border-white/25 px-6 py-10 text-center transition hover:bg-white/[0.08]">
-              <span className="flex h-14 w-14 items-center justify-center rounded-[1.2rem] bg-gradient-to-br from-violet2 to-cyan2 text-white shadow-lg ring-1 ring-white/25">
+            <label className="flex cursor-pointer flex-col items-center gap-2.5 rounded-lg border border-dashed border-white/20 bg-[#17171d] px-6 py-8 text-center transition hover:bg-[#1c1c22]">
+              <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-violet-600 text-white ring-1 ring-white/10">
                 <UploadIcon className="h-7 w-7" />
               </span>
-              <span className="font-heading text-lg font-extrabold text-white">
+              <span className="text-lg font-bold text-white">
                 {form.zipName ? "Choose a different ZIP" : "Upload your game ZIP"}
               </span>
               <span className="max-w-md text-sm leading-relaxed text-muted">
@@ -590,25 +590,25 @@ export default function SubmitClient() {
               />
             </label>
 
-            {zipBusy && <p className="mt-4 text-sm font-semibold text-cyan-200">Inspecting ZIP contents...</p>}
+            {zipBusy && <p className="mt-4 text-sm font-semibold text-violet-300">Inspecting ZIP contents...</p>}
 
             {form.zipName && !zipBusy && (
-              <div className="glass-soft mt-5 rounded-[1.6rem] p-5">
-                <p className="flex items-center gap-2.5 font-heading text-base font-extrabold text-white">
-                  <ArchiveIcon className="h-5 w-5 text-cyan-300" />
+              <div className="mt-5 rounded-lg bg-[#17171d] p-4 ring-1 ring-white/[0.06]">
+                <p className="flex items-center gap-2.5 text-base font-bold text-white">
+                  <ArchiveIcon className="h-5 w-5 text-violet-300" />
                   <span className="min-w-0 truncate">{form.zipName}</span>
                 </p>
                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                   <div>
-                    <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">Size</dt>
+                    <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">Size</dt>
                     <dd className="mt-0.5 font-bold text-white">{formatBytes(form.zipSizeBytes)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">Files</dt>
+                    <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">Files</dt>
                     <dd className="mt-0.5 font-bold text-white">{form.zipFileCount ?? "-"}</dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">Entry file</dt>
+                    <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">Entry file</dt>
                     <dd className="mt-0.5 truncate font-bold text-white">{form.zipIndexPath ?? "Not verified"}</dd>
                   </div>
                 </dl>
@@ -619,10 +619,10 @@ export default function SubmitClient() {
                 )}
                 {zipResult && zipResult.entries.length > 0 && (
                   <details className="mt-3">
-                    <summary className="cursor-pointer text-[13px] font-bold text-cyan-300">
+                    <summary className="cursor-pointer text-[13px] font-bold text-violet-300">
                       Show first files in archive
                     </summary>
-                    <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-2xl bg-black/25 p-3 font-mono text-xs text-blue-100/80">
+                    <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-lg bg-black/25 p-3 font-mono text-xs text-white/70">
                       {zipResult.entries.slice(0, 40).map((entry) => (
                         <li key={entry} className="truncate">{entry}</li>
                       ))}
@@ -657,7 +657,7 @@ export default function SubmitClient() {
 
         {step === 3 && (
           <div className="grid items-start gap-6 sm:grid-cols-[220px_1fr]">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.6rem] ring-1 ring-white/20">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-lg ring-1 ring-white/10">
               {coverPreview ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={coverPreview} alt="Cover preview" className="h-full w-full object-cover" />
@@ -666,8 +666,8 @@ export default function SubmitClient() {
                   className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center"
                   style={{ background: `linear-gradient(135deg, ${form.coverGradient[0]}, ${form.coverGradient[1]})` }}
                 >
-                  <PlayIcon className="h-10 w-10 text-white/90 drop-shadow-lg" />
-                  <span className="font-heading text-base font-black text-white drop-shadow">
+                  <PlayIcon className="h-10 w-10 text-white/90" />
+                  <span className="text-base font-bold text-white">
                     {form.title.trim() || "Your game title"}
                   </span>
                 </span>
@@ -695,17 +695,17 @@ export default function SubmitClient() {
                 ]
               ].map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{label}</dt>
+                  <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">{label}</dt>
                   <dd className="mt-0.5 font-semibold capitalize text-white">{value}</dd>
                 </div>
               ))}
               <div className="sm:col-span-2">
-                <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">Description</dt>
-                <dd className="mt-0.5 leading-relaxed text-blue-100/85">{form.description || "-"}</dd>
+                <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">Description</dt>
+                <dd className="mt-0.5 leading-relaxed text-white/70">{form.description || "-"}</dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">How to play</dt>
-                <dd className="mt-0.5 leading-relaxed text-blue-100/85">{form.howToPlay || "-"}</dd>
+                <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">How to play</dt>
+                <dd className="mt-0.5 leading-relaxed text-white/70">{form.howToPlay || "-"}</dd>
               </div>
             </dl>
             <p className="text-sm leading-relaxed text-muted sm:col-span-2">
@@ -716,12 +716,12 @@ export default function SubmitClient() {
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-white/[0.08] pt-6">
+        <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-white/[0.08] pt-5">
           {step > 0 && (
             <button
               type="button"
               onClick={() => setStep(step - 1)}
-              className="flex items-center gap-1 rounded-full bg-white/[0.06] px-5 py-3 font-heading text-sm font-extrabold text-white ring-1 ring-white/15 transition hover:bg-white/[0.11]"
+              className="btn-secondary flex items-center gap-1 rounded-lg px-4 py-2.5 text-sm font-semibold"
             >
               <ChevronIcon dir="left" className="h-4 w-4" /> Back
             </button>
@@ -729,7 +729,7 @@ export default function SubmitClient() {
           <button
             type="button"
             onClick={saveDraft}
-            className="rounded-full bg-white/[0.06] px-5 py-3 font-heading text-sm font-extrabold text-cyan-100 ring-1 ring-cyan-300/30 transition hover:bg-cyan-400/15"
+            className="rounded-lg bg-[#23232b] px-4 py-2.5 text-sm font-semibold text-violet-200 ring-1 ring-white/[0.08] transition hover:bg-[#2a2a33]"
           >
             Save draft
           </button>
@@ -740,7 +740,7 @@ export default function SubmitClient() {
               onClick={() => {
                 if (validateStep(step)) setStep(step + 1);
               }}
-              className="btn-brand flex items-center gap-1 rounded-full px-7 py-3.5 font-heading text-sm font-black text-white"
+              className="btn-primary flex items-center gap-1 rounded-lg px-5 py-2.5 text-sm font-semibold text-white"
             >
               Continue <ChevronIcon className="h-4 w-4" />
             </button>
@@ -749,7 +749,7 @@ export default function SubmitClient() {
               type="button"
               onClick={submit}
               disabled={busy}
-              className="btn-gold flex items-center gap-2 rounded-full px-7 py-3.5 font-heading text-sm font-black disabled:opacity-60"
+              className="btn-primary flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
             >
               <SendIcon className="h-4 w-4" /> {busy ? "Submitting..." : "Submit for QA"}
             </button>
@@ -757,7 +757,7 @@ export default function SubmitClient() {
         </div>
         <p className="mt-4 text-xs text-muted">
           Drafts autosave on this device.{" "}
-          <Link href="/developer/games" className="font-bold text-cyan-300 hover:text-cyan-200">
+          <Link href="/developer/games" className="font-semibold text-violet-300 hover:text-violet-200">
             View my games
           </Link>
         </p>

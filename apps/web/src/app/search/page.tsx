@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function SearchPage() {
   return (
-    <div className="py-6">
+    <div className="py-4">
       <Suspense fallback={<p className="text-sm text-muted">Loading search...</p>}>
         <SearchClient />
       </Suspense>

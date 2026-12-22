@@ -37,7 +37,7 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
       <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => setCategory("all")}
-          className={`min-h-[44px] rounded-full px-5 py-2 text-sm font-extrabold ${category === "all" ? "btn-brand text-white" : "nav-pill bg-gradient-to-b from-white/[0.14] to-white/[0.05] text-muted ring-1 ring-white/15 backdrop-blur hover:text-white"}`}
+          className={`min-h-[38px] rounded-lg px-4 py-2 text-sm font-semibold transition ${category === "all" ? "bg-violet-600 text-white" : "bg-[#23232b] text-white/65 ring-1 ring-white/[0.08] hover:bg-[#2a2a33] hover:text-white"}`}
         >
           All
         </button>
@@ -45,26 +45,26 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
           <button
             key={c.slug}
             onClick={() => setCategory(c.slug)}
-            className={`min-h-[44px] rounded-full px-5 py-2 text-sm font-extrabold ${category === c.slug ? "btn-brand text-white" : "nav-pill bg-gradient-to-b from-white/[0.14] to-white/[0.05] text-muted ring-1 ring-white/15 backdrop-blur hover:text-white"}`}
+            className={`min-h-[38px] rounded-lg px-4 py-2 text-sm font-semibold transition ${category === c.slug ? "bg-violet-600 text-white" : "bg-[#23232b] text-white/65 ring-1 ring-white/[0.08] hover:bg-[#2a2a33] hover:text-white"}`}
           >
             {c.name}
           </button>
         ))}
-        <label className="ml-1 flex cursor-pointer items-center gap-2 text-sm font-semibold text-muted">
+        <label className="ml-1 flex cursor-pointer items-center gap-2 text-sm font-medium text-white/65">
           <input
             type="checkbox"
             checked={playableOnly}
             onChange={(e) => setPlayableOnly(e.target.checked)}
-            className="h-4 w-4 rounded accent-cyan-500"
+            className="h-4 w-4 rounded accent-violet-600"
           />
           Playable now only
         </label>
-        <label className="ml-auto flex items-center gap-2 text-sm font-semibold text-muted">
+        <label className="ml-auto flex items-center gap-2 text-sm font-medium text-white/65">
           Sort
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            className="nav-pill rounded-full bg-gradient-to-b from-[#16336e] to-[#0a1f47] px-4 py-2.5 text-sm font-extrabold text-white ring-1 ring-white/20 outline-none backdrop-blur focus:ring-2 focus:ring-cyan2"
+            className="rounded-lg bg-[#23232b] px-3 py-2 text-sm font-semibold text-white ring-1 ring-white/[0.08] outline-none focus:ring-2 focus:ring-violet-500"
           >
             <option value="popular">Most played</option>
             <option value="rating">Highest rated</option>
@@ -74,18 +74,18 @@ export default function GamesBrowser({ initialCategory = "all" }: { initialCateg
         </label>
       </div>
 
-      <p className="mt-4 text-sm text-muted">
+      <p className="mt-3 text-sm text-white/55">
         Showing {visible.length} free game{visible.length === 1 ? "" : "s"}
         {playableOnly ? " you can play right now" : ""}.
       </p>
 
       {visible.length === 0 ? (
-        <div className="glass mt-8 rounded-[2rem] p-10 text-center">
-          <p className="font-heading text-lg font-extrabold text-white">No games match this filter yet</p>
-          <p className="mt-1 text-sm text-muted">Try another category, or turn off the playable-only filter.</p>
+        <div className="panel mt-6 rounded-lg p-8 text-center">
+          <p className="text-base font-bold text-white">No games match this filter yet</p>
+          <p className="mt-1 text-sm text-white/55">Try another category, or turn off the playable-only filter.</p>
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {visible.map((g, i) => (
             <GameCard key={g.slug} game={g} index={i} />
           ))}

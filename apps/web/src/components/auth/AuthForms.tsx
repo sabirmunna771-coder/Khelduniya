@@ -68,7 +68,7 @@ function EmailField({
 }
 
 const submitClass =
-  "btn-gold w-full rounded-full px-6 py-4 font-heading text-[15px] font-black disabled:cursor-not-allowed disabled:opacity-60";
+  "btn-primary w-full rounded-lg px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60";
 
 /**
  * Demo-mode quick sign-in for the three seeded test developers.
@@ -94,15 +94,15 @@ function TestAccounts({ next }: { next: string }) {
   return (
     <section
       aria-label="Test accounts"
-      className="mt-6 rounded-3xl bg-white/[0.04] p-4 ring-1 ring-dashed ring-cyan-300/40"
+      className="mt-6 rounded-lg border border-dashed border-white/15 bg-[#17171d] p-4"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="font-heading text-sm font-black text-white">Test accounts</h2>
-        <span className="chip text-cyan-200">Demo mode only</span>
+        <h2 className="text-sm font-bold text-white">Test accounts</h2>
+        <span className="chip !bg-white/[0.07] text-violet-300">Demo mode only</span>
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-muted">
         One-tap sign-in as a seeded test developer. Password for all three:{" "}
-        <span className="font-extrabold text-blue-100">Test1234</span>
+        <span className="font-bold text-white/80">Test1234</span>
       </p>
       {error && (
         <div className="mt-3">
@@ -116,23 +116,23 @@ function TestAccounts({ next }: { next: string }) {
               type="button"
               disabled={Boolean(busyUsername)}
               onClick={() => signIn(dev.username)}
-              className="flex w-full items-center gap-3 rounded-2xl bg-white/[0.05] px-3.5 py-3 text-left ring-1 ring-white/10 transition hover:bg-white/[0.1] hover:ring-cyan-300/50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center gap-3 rounded-lg bg-[#23232b] px-3.5 py-3 text-left ring-1 ring-white/[0.08] transition hover:bg-[#2a2a33] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-heading text-base font-black text-white shadow-lg ring-1 ring-white/30"
-                style={{ background: `linear-gradient(135deg, ${dev.gradient[0]}, ${dev.gradient[1]})` }}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-base font-bold text-white"
+                style={{ background: dev.gradient[0] }}
                 aria-hidden="true"
               >
                 {dev.name.charAt(0)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-extrabold text-white">
+                <span className="block truncate text-sm font-bold text-white">
                   {dev.name}{" "}
                   <span className="font-semibold text-muted">@{dev.username}</span>
                 </span>
                 <span className="block truncate text-xs text-muted">{dev.email}</span>
               </span>
-              <span className="shrink-0 text-xs font-extrabold text-cyan-300">
+              <span className="shrink-0 text-xs font-semibold text-violet-300">
                 {busyUsername === dev.username ? "Signing in..." : "Sign in"}
               </span>
             </button>
@@ -181,7 +181,7 @@ export function LoginClient() {
           New to KhelDuniya?{" "}
           <Link
             href={`/register?next=${encodeURIComponent(next)}`}
-            className="font-extrabold text-cyan-300 transition hover:text-cyan-200"
+            className="font-semibold text-violet-300 transition hover:text-violet-200"
           >
             Create an account
           </Link>
@@ -205,7 +205,7 @@ export function LoginClient() {
           <div className="flex justify-end">
             <Link
               href="/forgot-password"
-              className="text-[13px] font-bold text-muted transition hover:text-cyan-300"
+              className="text-[13px] font-bold text-muted transition hover:text-violet-300"
             >
               Forgot password?
             </Link>
@@ -262,7 +262,7 @@ export function RegisterClient() {
           Already have an account?{" "}
           <Link
             href={`/login?next=${encodeURIComponent(next)}`}
-            className="font-extrabold text-cyan-300 transition hover:text-cyan-200"
+            className="font-semibold text-violet-300 transition hover:text-violet-200"
           >
             Sign in
           </Link>
@@ -321,11 +321,11 @@ export function RegisterClient() {
           </button>
           <p className="text-center text-xs leading-relaxed text-muted">
             By creating an account you agree to our{" "}
-            <Link href="/terms" className="font-bold text-cyan-300 hover:text-cyan-200">
+            <Link href="/terms" className="font-semibold text-violet-300 hover:text-violet-200">
               Terms
             </Link>{" "}
             and{" "}
-            <Link href="/privacy" className="font-bold text-cyan-300 hover:text-cyan-200">
+            <Link href="/privacy" className="font-semibold text-violet-300 hover:text-violet-200">
               Privacy Policy
             </Link>
             .
@@ -370,7 +370,7 @@ export function ForgotPasswordClient() {
       footer={
         <>
           Remembered it?{" "}
-          <Link href="/login" className="font-extrabold text-cyan-300 transition hover:text-cyan-200">
+          <Link href="/login" className="font-semibold text-violet-300 transition hover:text-violet-200">
             Back to sign in
           </Link>
         </>

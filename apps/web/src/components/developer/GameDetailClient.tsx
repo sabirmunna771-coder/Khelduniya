@@ -33,8 +33,8 @@ import { CoverArt, Pipeline, StatusChip, formatDate } from "./shared";
 const qaStateMeta: Record<QaState, { label: string; className: string }> = {
   passed: { label: "Passed", className: "bg-emerald-400/15 text-emerald-200 ring-emerald-300/40" },
   failed: { label: "Failed", className: "bg-rose-400/15 text-rose-200 ring-rose-300/40" },
-  pending: { label: "Pending", className: "bg-white/[0.07] text-muted ring-white/15" },
-  na: { label: "N/A", className: "bg-white/[0.07] text-muted ring-white/15" }
+  pending: { label: "Pending", className: "bg-white/[0.07] text-muted ring-white/10" },
+  na: { label: "N/A", className: "bg-white/[0.07] text-muted ring-white/10" }
 };
 
 export default function GameDetailClient({ id }: { id: string }) {
@@ -97,7 +97,7 @@ export default function GameDetailClient({ id }: { id: string }) {
         <div className="mt-6 text-center">
           <Link
             href="/developer/games"
-            className="btn-gold inline-block rounded-full px-7 py-3.5 font-heading text-sm font-black"
+            className="btn-primary inline-block rounded-lg px-5 py-2.5 text-sm font-semibold"
           >
             Back to my games
           </Link>
@@ -128,9 +128,9 @@ export default function GameDetailClient({ id }: { id: string }) {
       >
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
           <StatusChip status={submission.status} />
-          {submission.seeded && <span className="chip text-gold">Demo example - read only</span>}
+          {submission.seeded && <span className="chip !bg-white/[0.07] text-amber-300">Demo example - read only</span>}
           {submission.catalogueSeed && (
-            <span className="chip text-emerald-200">Published in catalogue - read only</span>
+            <span className="chip !bg-white/[0.07] text-emerald-300">Published in catalogue - read only</span>
           )}
           <span className="text-[13px] font-semibold text-muted">
             v{submission.version} - Updated {formatDate(submission.updatedAt)}
@@ -140,7 +140,7 @@ export default function GameDetailClient({ id }: { id: string }) {
           <Pipeline status={submission.status} />
         </div>
         {(submission.status === "changes_requested" || submission.status === "rejected") && (
-          <p className="mt-5 flex max-w-2xl items-start gap-2 rounded-2xl bg-amber-400/10 px-4 py-3 text-sm font-semibold text-amber-100 ring-1 ring-amber-300/40">
+          <p className="mt-5 flex max-w-2xl items-start gap-2 rounded-lg bg-amber-400/10 px-4 py-3 text-sm font-semibold text-amber-100 ring-1 ring-amber-300/40">
             <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
             {submission.status === "changes_requested"
               ? "QA requested changes. Check the failed checklist items and timeline notes, update the build, then resubmit."
@@ -151,10 +151,10 @@ export default function GameDetailClient({ id }: { id: string }) {
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-5">
-          <section className="glass overflow-hidden rounded-[2rem]" aria-label="Preview">
+          <section className="panel overflow-hidden rounded-lg" aria-label="Preview">
             <div className="relative aspect-video">
               <CoverArt submission={submission} className="absolute inset-0 h-full w-full" />
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#061633]/45 p-6 text-center backdrop-blur-[1px]">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#061633]/45 p-6 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/35">
                   <PlayIcon className="h-6 w-6 text-white" />
                 </span>
@@ -163,7 +163,7 @@ export default function GameDetailClient({ id }: { id: string }) {
                     ? "Preview build is attached to this submission."
                     : "Playable preview becomes available after QA upload processing."}
                 </p>
-                <p className="text-xs text-blue-100/75">
+                <p className="text-xs text-white/70">
                   {submission.zipName
                     ? `${submission.zipName} - entry ${submission.zipIndexPath ?? "index.html"}`
                     : "No ZIP build attached yet."}
@@ -171,7 +171,7 @@ export default function GameDetailClient({ id }: { id: string }) {
                 {submission.buildPath && (
                   <Link
                     href={`/game/${submission.slug}`}
-                    className="btn-gold mt-1 inline-flex items-center gap-2 rounded-full px-6 py-2.5 font-heading text-sm font-black"
+                    className="btn-primary mt-1 inline-flex items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold"
                   >
                     <PlayIcon className="h-4 w-4" /> Play live game
                   </Link>
@@ -185,18 +185,18 @@ export default function GameDetailClient({ id }: { id: string }) {
                 { label: "Revenue (placeholder)", value: `$${submission.stats.revenue.toFixed(2)}` }
               ].map(({ label, value }) => (
                 <div key={label}>
-                  <dd className="font-heading text-xl font-black text-white">{value}</dd>
-                  <dt className="text-[10px] font-extrabold uppercase tracking-wide text-muted">{label}</dt>
+                  <dd className="text-xl font-bold text-white">{value}</dd>
+                  <dt className="text-[10px] font-bold uppercase tracking-wide text-muted">{label}</dt>
                 </div>
               ))}
             </dl>
           </section>
 
-          <section className="glass rounded-[2rem] p-6 sm:p-7" aria-label="Game details">
-            <h2 className="heading-3d-sm font-heading text-lg font-black text-white">Game details</h2>
-            <p className="mt-2 text-sm leading-relaxed text-blue-100/85">{submission.description}</p>
-            <h3 className="mt-5 text-[11px] font-extrabold uppercase tracking-wide text-muted">How to play</h3>
-            <p className="mt-1 text-sm leading-relaxed text-blue-100/85">{submission.howToPlay}</p>
+          <section className="panel rounded-lg p-5" aria-label="Game details">
+            <h2 className="text-lg font-bold text-white">Game details</h2>
+            <p className="mt-2 text-sm leading-relaxed text-white/70">{submission.description}</p>
+            <h3 className="mt-5 text-[11px] font-bold uppercase tracking-wide text-muted">How to play</h3>
+            <p className="mt-1 text-sm leading-relaxed text-white/70">{submission.howToPlay}</p>
             <dl className="mt-6 grid gap-x-6 gap-y-3.5 text-sm sm:grid-cols-2">
               {[
                 ["Slug", submission.slug],
@@ -218,7 +218,7 @@ export default function GameDetailClient({ id }: { id: string }) {
                 ["Submitted", submission.submittedAt ? formatDate(submission.submittedAt) : "Not yet"]
               ].map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{label}</dt>
+                  <dt className="text-[11px] font-bold uppercase tracking-wide text-muted">{label}</dt>
                   <dd className="mt-0.5 break-words font-semibold capitalize text-white">{value}</dd>
                 </div>
               ))}
@@ -227,12 +227,12 @@ export default function GameDetailClient({ id }: { id: string }) {
         </div>
 
         <div className="space-y-5">
-          <section className="glass rounded-[2rem] p-6 sm:p-7" aria-label="QA checklist">
+          <section className="panel rounded-lg p-5" aria-label="QA checklist">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="heading-3d-sm flex items-center gap-2 font-heading text-lg font-black text-white">
-                <ShieldIcon className="h-5 w-5 text-cyan-300" /> QA checklist
+              <h2 className="flex items-center gap-2 text-lg font-bold text-white">
+                <ShieldIcon className="h-5 w-5 text-violet-300" /> QA checklist
               </h2>
-              <span className="chip text-cyan-100">
+              <span className="chip !bg-white/[0.07] text-violet-200">
                 {passedCount}/{submission.qaChecklist.length} passed
               </span>
             </div>
@@ -240,7 +240,7 @@ export default function GameDetailClient({ id }: { id: string }) {
               {submission.qaChecklist.map((item) => {
                 const state = qaStateMeta[item.state];
                 return (
-                  <li key={item.key} className="glass-soft rounded-2xl px-4 py-3">
+                  <li key={item.key} className="rounded-lg bg-[#17171d] px-3.5 py-3 ring-1 ring-white/[0.06]">
                     <div className="flex items-start gap-2.5">
                       <span
                         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ring-1 ${state.className}`}
@@ -253,11 +253,11 @@ export default function GameDetailClient({ id }: { id: string }) {
                           <ClockIcon className="h-3 w-3" />
                         )}
                       </span>
-                      <span className="flex-1 text-sm font-semibold leading-snug text-blue-100/90">
+                      <span className="flex-1 text-sm font-semibold leading-snug text-white/70">
                         {item.label}
                       </span>
                       <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ring-1 ${state.className}`}
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ring-1 ${state.className}`}
                       >
                         {state.label}
                       </span>
@@ -269,8 +269,8 @@ export default function GameDetailClient({ id }: { id: string }) {
             </ul>
           </section>
 
-          <section className="glass rounded-[2rem] p-6 sm:p-7" aria-label="Timeline">
-            <h2 className="heading-3d-sm font-heading text-lg font-black text-white">Timeline</h2>
+          <section className="panel rounded-lg p-5" aria-label="Timeline">
+            <h2 className="text-lg font-bold text-white">Timeline</h2>
             <ol className="mt-4 space-y-0">
               {[...submission.timeline].reverse().map((entry, i, arr) => (
                 <li key={entry.id} className="relative flex gap-3.5 pb-5 last:pb-0">
@@ -278,15 +278,15 @@ export default function GameDetailClient({ id }: { id: string }) {
                     <span className="absolute left-[7px] top-5 h-[calc(100%-14px)] w-0.5 rounded bg-white/10" />
                   )}
                   <span
-                    className={`relative mt-1 h-4 w-4 shrink-0 rounded-full ring-2 ring-[#0a1f47] ${
+                    className={`relative mt-1 h-4 w-4 shrink-0 rounded-full ring-2 ring-[#111116] ${
                       entry.status ? statusMeta[entry.status].dotClass : "bg-slate-300"
                     }`}
                   />
                   <div className="min-w-0">
-                    <p className="text-sm font-extrabold text-white">{entry.title}</p>
+                    <p className="text-sm font-bold text-white">{entry.title}</p>
                     <p className="text-xs font-semibold text-muted">{formatDate(entry.at)}</p>
                     {entry.detail && (
-                      <p className="mt-1 text-sm leading-relaxed text-blue-100/80">{entry.detail}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-white/70">{entry.detail}</p>
                     )}
                   </div>
                 </li>
@@ -295,13 +295,13 @@ export default function GameDetailClient({ id }: { id: string }) {
           </section>
 
           {!submission.seeded && !submission.catalogueSeed && (
-            <section className="glass rounded-[2rem] p-6 sm:p-7" aria-label="Actions">
-              <h2 className="heading-3d-sm font-heading text-lg font-black text-white">Actions</h2>
+            <section className="panel rounded-lg p-5" aria-label="Actions">
+              <h2 className="text-lg font-bold text-white">Actions</h2>
               <div className="mt-4 flex flex-wrap gap-2.5">
                 {editable && (
                   <Link
                     href={`/developer/submit?draft=${submission.id}`}
-                    className="btn-brand flex items-center gap-2 rounded-full px-6 py-3 font-heading text-sm font-black text-white"
+                    className="btn-primary flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold text-white"
                   >
                     <PencilIcon className="h-4 w-4" />
                     {submission.status === "changes_requested" ? "Edit & resubmit" : "Edit draft"}
@@ -313,7 +313,7 @@ export default function GameDetailClient({ id }: { id: string }) {
                     disabled={!submission.zipName}
                     title={submission.zipName ? undefined : "Attach a ZIP build first (Edit draft)"}
                     onClick={() => submitForQa(submission.id)}
-                    className="btn-gold flex items-center gap-2 rounded-full px-6 py-3 font-heading text-sm font-black disabled:cursor-not-allowed disabled:opacity-50"
+                    className="btn-primary flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <SendIcon className="h-4 w-4" /> Submit for QA
                   </button>
@@ -322,7 +322,7 @@ export default function GameDetailClient({ id }: { id: string }) {
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(true)}
-                    className="flex items-center gap-2 rounded-full bg-white/[0.06] px-6 py-3 font-heading text-sm font-extrabold text-rose-200 ring-1 ring-rose-300/30 transition hover:bg-rose-500/15"
+                    className="flex items-center gap-2 rounded-lg bg-[#23232b] px-5 py-2.5 text-sm font-semibold text-rose-300 ring-1 ring-white/[0.08] transition hover:bg-rose-500/15"
                   >
                     <TrashIcon className="h-4 w-4" />
                     {submission.status === "draft" ? "Delete draft" : "Withdraw submission"}
@@ -336,14 +336,14 @@ export default function GameDetailClient({ id }: { id: string }) {
                         deleteSubmission(submission.id);
                         router.push("/developer/games");
                       }}
-                      className="rounded-full bg-rose-500 px-5 py-2.5 font-heading text-sm font-black text-white transition hover:bg-rose-400"
+                      className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500"
                     >
                       Yes, delete
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
-                      className="rounded-full bg-white/[0.07] px-5 py-2.5 font-heading text-sm font-extrabold text-white ring-1 ring-white/15"
+                      className="btn-secondary rounded-lg px-4 py-2 text-sm font-semibold"
                     >
                       Keep it
                     </button>

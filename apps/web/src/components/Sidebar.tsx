@@ -16,7 +16,6 @@ type Item = {
   href: string;
   label: string;
   icon: ComponentType<{ className?: string }>;
-  chip?: string;
 };
 
 const mainItems: Item[] = [
@@ -31,18 +30,18 @@ const mainItems: Item[] = [
 
 /* Extra genre rows map to the closest real page/tag - no dead links. */
 const categoryItems: Item[] = [
-  { href: "/games/puzzle", label: "Puzzle", icon: PuzzleIcon, chip: "bg-violet-600" },
-  { href: "/games/arcade", label: "Arcade", icon: GamepadIcon, chip: "bg-cyan-600" },
-  { href: "/games/racing", label: "Racing", icon: CarIcon, chip: "bg-orange-500" },
-  { href: "/games/board", label: "Board & Cards", icon: DiceIcon, chip: "bg-rose-600" },
-  { href: "/games/casual", label: "Casual", icon: SmileIcon, chip: "bg-emerald-600" },
-  { href: "/games/arcade", label: "Action", icon: BoltIcon, chip: "bg-red-600" },
-  { href: "/games/arcade", label: ".io", icon: GridIcon, chip: "bg-sky-600" },
-  { href: "/tag/brain", label: "Word", icon: WordIcon, chip: "bg-amber-500" },
-  { href: "/games/racing", label: "Sports", icon: BallIcon, chip: "bg-lime-600" },
-  { href: "/games/arcade", label: "Shooting", icon: TargetIcon, chip: "bg-fuchsia-600" },
-  { href: "/games/casual", label: "Adventure", icon: CompassIcon, chip: "bg-teal-600" },
-  { href: "/tag/tap", label: "Clicker", icon: CursorIcon, chip: "bg-indigo-600" }
+  { href: "/games/puzzle", label: "Puzzle", icon: PuzzleIcon },
+  { href: "/games/arcade", label: "Arcade", icon: GamepadIcon },
+  { href: "/games/racing", label: "Racing", icon: CarIcon },
+  { href: "/games/board", label: "Board & Cards", icon: DiceIcon },
+  { href: "/games/casual", label: "Casual", icon: SmileIcon },
+  { href: "/games/arcade", label: "Action", icon: BoltIcon },
+  { href: "/games/arcade", label: ".io", icon: GridIcon },
+  { href: "/tag/brain", label: "Word", icon: WordIcon },
+  { href: "/games/racing", label: "Sports", icon: BallIcon },
+  { href: "/games/arcade", label: "Shooting", icon: TargetIcon },
+  { href: "/games/casual", label: "Adventure", icon: CompassIcon },
+  { href: "/tag/tap", label: "Clicker", icon: CursorIcon }
 ];
 
 function NavList({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () => void }) {
@@ -51,7 +50,7 @@ function NavList({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href;
 
-  const row = ({ href, label, icon: Icon, chip }: Item) => {
+  const row = ({ href, label, icon: Icon }: Item) => {
     const active = isActive(href);
     return (
       <Link
@@ -62,17 +61,11 @@ function NavList({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () 
         aria-current={active ? "page" : undefined}
         className={`mx-2 flex h-10 items-center gap-3 rounded-lg px-2 text-[13.5px] font-semibold transition ${
           active
-            ? "bg-violet-600 text-white"
+            ? "bg-white/[0.1] text-white"
             : "text-white/70 hover:bg-white/[0.07] hover:text-white"
         } ${expanded ? "" : "justify-center px-0"}`}
       >
-        {chip ? (
-          <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white ${chip}`}>
-            <Icon className="h-4 w-4" />
-          </span>
-        ) : (
-          <Icon className="h-5 w-5 shrink-0" />
-        )}
+        <Icon className="h-5 w-5 shrink-0" />
         {expanded && <span className="truncate">{label}</span>}
       </Link>
     );
@@ -83,7 +76,7 @@ function NavList({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () 
       <div className="space-y-0.5">{mainItems.map(row)}</div>
       <div className="mx-3 my-2.5 border-t border-white/[0.07]" />
       {expanded && (
-        <p className="px-4 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white/35">
+        <p className="px-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/40">
           Categories
         </p>
       )}
@@ -144,7 +137,7 @@ export default function Sidebar() {
       <aside
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
-        className={`fixed bottom-0 left-0 top-[52px] z-30 hidden border-r border-white/[0.06] bg-[#141419] transition-[width] duration-300 ease-out lg:block ${
+        className={`fixed bottom-0 left-0 top-[52px] z-30 hidden border-r border-white/[0.06] bg-[#111116] transition-[width] duration-300 ease-out lg:block ${
           expanded ? "w-[220px]" : "w-14"
         }`}
       >
@@ -160,7 +153,7 @@ export default function Sidebar() {
           className={`absolute inset-0 bg-black/60 transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`}
         />
         <aside
-          className={`absolute inset-y-0 left-0 flex w-[260px] flex-col bg-[#141419] shadow-2xl ease-out ${
+          className={`absolute inset-y-0 left-0 flex w-[260px] flex-col bg-[#111116] ease-out ${
             drawer
               ? "visible translate-x-0 [transition:transform_300ms]"
               : "invisible -translate-x-full [transition:transform_300ms,visibility_0s_300ms]"
@@ -168,9 +161,9 @@ export default function Sidebar() {
         >
           <div className="flex h-[52px] shrink-0 items-center gap-2 border-b border-white/[0.06] px-3">
             <LogoMark size={28} />
-            <span className="font-heading text-[15px] font-black text-white">
+            <span className="text-[15px] font-bold text-white">
               {brand.nameParts[0]}
-              <span className="text-cyan-300">{brand.nameParts[1]}</span>
+              <span className="text-violet-400">{brand.nameParts[1]}</span>
             </span>
             <button
               type="button"

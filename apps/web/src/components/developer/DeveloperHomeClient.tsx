@@ -23,43 +23,43 @@ const steps = [
     icon: UserIcon,
     title: "1. Register / log in",
     text: "Create a free KhelDuniya account, or sign in if you already have one. Developer access is included - there is no separate application.",
-    gradient: "from-violet2 to-fuchsia-600"
+    color: "bg-violet-600"
   },
   {
     icon: SendIcon,
     title: "2. Developer, then Submit Game",
     text: "Open the Developer portal and choose Submit a game (or New submission under My games) to start your submission.",
-    gradient: "from-fuchsia-600 to-pink-500"
+    color: "bg-fuchsia-600"
   },
   {
     icon: ImageIcon,
     title: "3. Game details and cover",
     text: "Add the title, category, tags, description, how-to-play instructions and orientation, plus cover art that stays readable at small thumbnail size.",
-    gradient: "from-cyan2 to-blue-600"
+    color: "bg-violet-600"
   },
   {
     icon: ArchiveIcon,
     title: "4. Upload your game ZIP",
     text: "Upload your finished web build as a ZIP with index.html inside it, 50 MB maximum (20 MB target for fast mobile loading). The form checks the ZIP in your browser before you submit.",
-    gradient: "from-blue-600 to-violet2"
+    color: "bg-blue-600"
   },
   {
     icon: ShieldIcon,
     title: "5. QA review",
     text: "We play-test on mobile and desktop against a published checklist: loading, controls, size, content and no external ads or links.",
-    gradient: "from-cyan2 to-teal-500"
+    color: "bg-violet-600"
   },
   {
     icon: ChartIcon,
     title: "6. Test launch",
     text: "Your game goes live to a small player group first. We measure plays, click-through rate and session length together.",
-    gradient: "from-amber-400 to-orange-500"
+    color: "bg-amber-500"
   },
   {
     icon: TrophyIcon,
     title: "7. Published + revenue",
     text: "Games that players love are published for everyone with category placement, and become eligible for revenue share when ads launch.",
-    gradient: "from-emerald-500 to-teal-500"
+    color: "bg-emerald-500"
   }
 ];
 
@@ -76,46 +76,46 @@ export default function DeveloperHomeClient() {
   const user = useAuthUser();
 
   return (
-    <div className="py-6">
+    <div className="py-4">
       <PageHeader
         title="Developer portal"
         subtitle="Publish your HTML5 game on KhelDuniya, reach players on phone and desktop, and grow from test launch to full launch."
-        icon={<CodeIcon className="h-7 w-7" />}
+        icon={<CodeIcon className="h-6 w-6" />}
         crumbs={[{ label: "Developer" }]}
         path="/developer"
       >
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-5 flex flex-wrap gap-2">
           <Link
             href="/developer/submit"
-            className="btn-gold flex items-center gap-2 rounded-full px-7 py-3.5 font-heading text-sm font-black"
+            className="btn-primary flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
           >
             <SendIcon className="h-4 w-4" /> Submit a game
           </Link>
           <Link
             href="/developer/games"
-            className="flex items-center gap-2 rounded-full bg-white/[0.07] px-7 py-3.5 font-heading text-sm font-extrabold text-white ring-1 ring-white/15 transition hover:bg-white/[0.12]"
+            className="btn-secondary flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
           >
             <LayersIcon className="h-4 w-4" /> My games
           </Link>
         </div>
         {user === null && (
-          <p className="mt-4 text-sm text-blue-100/85">
+          <p className="mt-4 text-sm text-white/70">
             You will need a free account to submit.{" "}
-            <Link href="/login?next=%2Fdeveloper" className="font-extrabold text-cyan-300 hover:text-cyan-200">
+            <Link href="/login?next=%2Fdeveloper" className="font-semibold text-violet-300 hover:text-violet-200">
               Sign in
             </Link>{" "}
             or{" "}
-            <Link href="/register?next=%2Fdeveloper" className="font-extrabold text-cyan-300 hover:text-cyan-200">
+            <Link href="/register?next=%2Fdeveloper" className="font-semibold text-violet-300 hover:text-violet-200">
               create an account
             </Link>
             .
           </p>
         )}
         {user && (
-          <p className="mt-4 text-sm text-blue-100/85">
-            Signed in as <span className="font-extrabold text-white">{user.name}</span>. Your
+          <p className="mt-4 text-sm text-white/70">
+            Signed in as <span className="font-bold text-white">{user.name}</span>. Your
             submissions and their QA status live under{" "}
-            <Link href="/developer/games" className="font-extrabold text-cyan-300 hover:text-cyan-200">
+            <Link href="/developer/games" className="font-semibold text-violet-300 hover:text-violet-200">
               My games
             </Link>
             .
@@ -123,48 +123,47 @@ export default function DeveloperHomeClient() {
         )}
       </PageHeader>
 
-      <section className="mt-8" aria-label="How publishing works">
-        <h2 className="heading-3d-sm font-heading text-2xl font-black text-white">How publishing works, step by step</h2>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-blue-100/80">
+      <section className="mt-7" aria-label="How publishing works">
+        <h2 className="text-base font-bold text-white">How publishing works, step by step</h2>
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-white/60">
           From account to published game in seven steps. You build the game; KhelDuniya hosts it,
           reviews it and puts it in front of players.
         </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {steps.map(({ icon: Icon, title, text, gradient }) => (
-            <article key={title} className="glass animate-rise rounded-[1.8rem] p-6">
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {steps.map(({ icon: Icon, title, text, color }) => (
+            <article key={title} className="panel rounded-lg p-5">
               <span
-                className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${gradient} text-white shadow-lg ring-1 ring-white/25`}
+                className={`flex h-10 w-10 items-center justify-center rounded-lg ${color} text-white`}
               >
-                <Icon className="h-6 w-6" />
+                <Icon className="h-5 w-5" />
               </span>
-              <h3 className="mt-3.5 font-heading text-lg font-extrabold text-white">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-blue-100/80">{text}</p>
+              <h3 className="mt-3 text-[15px] font-bold text-white">{title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-white/60">{text}</p>
             </article>
           ))}
         </div>
       </section>
 
       <section
-        className="glass relative mt-6 overflow-hidden rounded-[2rem] p-6 ring-1 ring-white/10 sm:p-8"
+        className="panel mt-4 rounded-lg p-5 sm:p-6"
         aria-label="Game ZIP structure"
       >
-        <div className="aurora -right-16 -top-20 h-48 w-48 bg-cyan-500/30" aria-hidden="true" />
-        <div className="relative grid gap-7 lg:grid-cols-2 lg:items-center">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
           <div>
-            <span className="chip text-cyan-200">
+            <span className="chip !bg-white/[0.07] text-violet-300">
               <ArchiveIcon className="h-3.5 w-3.5" /> Upload format
             </span>
-            <h2 className="heading-3d-sm mt-3 font-heading text-2xl font-black text-white">
+            <h2 className="mt-3 text-lg font-bold text-white">
               Game ZIP structure
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-blue-100/85">
+            <p className="mt-2 text-sm leading-relaxed text-white/70">
               Build your game outside KhelDuniya, in whatever tool you like - Unity (WebGL),
               Godot, Construct, GameMaker or plain HTML5/JavaScript - then export a{" "}
               <strong className="text-white">web build</strong>, zip it, and upload the ZIP here.
               The portal does not build or compile games for you; it hosts the finished web build
               you upload.
             </p>
-            <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-blue-100/85">
+            <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-white/70">
               {[
                 "index.html is the required entry point - at the ZIP root, or inside one top folder.",
                 "Keep every file the game needs inside the ZIP: scripts, styles, images and sounds.",
@@ -180,18 +179,18 @@ export default function DeveloperHomeClient() {
               ))}
             </ul>
           </div>
-          <div className="relative overflow-hidden rounded-[1.6rem] bg-[#04102a]/90 p-5 shadow-[0_24px_50px_rgba(2,8,26,0.55),inset_0_1px_0_rgba(255,255,255,0.15)] ring-1 ring-white/15 sm:p-6">
+          <div className="overflow-hidden rounded-lg bg-[#111116] p-5 ring-1 ring-white/[0.08]">
             <div className="flex items-center gap-2" aria-hidden="true">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-              <span className="h-2.5 w-2.5 rounded-full bg-gold" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-              <span className="ml-2 text-[11px] font-extrabold uppercase tracking-wider text-muted">
+              <span className="ml-2 text-[11px] font-semibold uppercase tracking-wider text-white/45">
                 Example upload
               </span>
             </div>
-            <pre className="mt-4 overflow-x-auto font-mono text-[13px] leading-7 text-blue-100">
+            <pre className="mt-4 overflow-x-auto font-mono text-[13px] leading-7 text-white/80">
 {`my-game.zip
-|-- `}<span className="font-bold text-gold">index.html</span>{`      <- entry point (required)
+|-- `}<span className="font-bold text-amber-400">index.html</span>{`      <- entry point (required)
 |-- style.css
 |-- game.js
 |-- assets/
@@ -199,7 +198,7 @@ export default function DeveloperHomeClient() {
 |   |-- sounds/
 |-- favicon.png`}
             </pre>
-            <p className="mt-4 border-t border-white/[0.08] pt-3.5 text-xs leading-relaxed text-muted">
+            <p className="mt-4 border-t border-white/[0.08] pt-3.5 text-xs leading-relaxed text-white/50">
               Unity, Godot and Construct web exports already produce this shape - zip the export
               folder as it is, making sure its index.html is included.
             </p>
@@ -207,55 +206,54 @@ export default function DeveloperHomeClient() {
         </div>
       </section>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        <section className="glass rounded-[2rem] p-6 sm:p-8" aria-label="Submission requirements">
-          <h2 className="heading-3d-sm font-heading text-xl font-black text-white">Submission requirements</h2>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <section className="panel rounded-lg p-5 sm:p-6" aria-label="Submission requirements">
+          <h2 className="text-base font-bold text-white">Submission requirements</h2>
           <ul className="mt-4 space-y-3">
             {requirements.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-start gap-3 text-sm leading-relaxed text-blue-100/85">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-300 ring-1 ring-cyan-300/30">
+              <li key={text} className="flex items-start gap-3 text-sm leading-relaxed text-white/70">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.07] text-white/70">
                   <Icon className="h-4 w-4" />
                 </span>
                 {text}
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-sm text-muted">
+          <p className="mt-5 text-sm text-white/55">
             The submit form checks your ZIP in the browser before upload, so most problems are
             caught before QA ever sees the build.
           </p>
         </section>
 
         <section
-          className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-violet-700/40 via-white/[0.05] to-cyan-500/20 p-6 shadow-[0_24px_60px_rgba(2,8,26,0.5)] ring-1 ring-white/10 backdrop-blur sm:p-8"
+          className="panel rounded-lg p-5 sm:p-6"
           aria-label="Revenue share proposal"
         >
-          <div className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-gold/20 blur-3xl" />
-          <span className="chip relative text-gold">Proposal - not final</span>
-          <h2 className="heading-3d-sm relative mt-3 font-heading text-xl font-black text-white">
+          <span className="chip !bg-white/[0.07] text-amber-300">Proposal - not final</span>
+          <h2 className="mt-3 text-base font-bold text-white">
             Revenue share (proposed)
           </h2>
-          <p className="relative mt-2 text-sm leading-relaxed text-blue-100/85">
+          <p className="mt-2 text-sm leading-relaxed text-white/65">
             When advertising launches, our proposed split is{" "}
             <strong className="text-white">70% to the developer / 30% to KhelDuniya</strong> of
             net ad revenue from your game, with payouts from a{" "}
             <strong className="text-white">$50 minimum threshold</strong>.
           </p>
-          <p className="relative mt-3 text-sm leading-relaxed text-blue-100/75">
+          <p className="mt-3 text-sm leading-relaxed text-white/65">
             This is a proposal for discussion, not a final offer or contract. Final terms,
             ad formats and payout methods will be published before any game earns revenue, and
             test-launch games will be first in line.
           </p>
-          <div className="relative mt-5 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-2">
             <Link
               href="/developer/submit"
-              className="btn-gold rounded-full px-6 py-3 font-heading text-sm font-black"
+              className="btn-primary rounded-lg px-5 py-2.5 text-sm font-semibold"
             >
               Start a submission
             </Link>
             <Link
               href="/contact"
-              className="rounded-full bg-white/[0.07] px-6 py-3 font-heading text-sm font-extrabold text-white ring-1 ring-white/15 transition hover:bg-white/[0.12]"
+              className="btn-secondary rounded-lg px-5 py-2.5 text-sm font-semibold"
             >
               Talk to us
             </Link>
@@ -264,7 +262,7 @@ export default function DeveloperHomeClient() {
       </div>
 
       {isDemoMode && (
-        <p className="mt-6 text-center text-xs text-muted">
+        <p className="mt-6 text-center text-xs text-white/45">
           Demo mode: submissions are stored on this device until the developer API launches.
           Seeded demo examples in My games show each pipeline stage.
         </p>

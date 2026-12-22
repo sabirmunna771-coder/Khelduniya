@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Rich layered SVG key-art covers, CrazyGames-thumbnail style:
- * saturated environment (rays / city / hills / grid / room) + a big clay
- * subject cluster filling the frame + chunky title typography on the art
- * + a small ribbon sticker. Pure SVG, no external images, no emojis.
+ * Flat SVG key-art covers, CrazyGames-thumbnail style:
+ * saturated environment (rays / city / hills / grid / room) + a big subject
+ * cluster filling the frame + chunky title typography on the art.
+ * No ribbon stickers or gloss overlays. Pure SVG, no external images.
  * Gradient ids are unique per rendered instance (slug + useId).
  */
 import { useId, type ReactElement } from "react";
@@ -19,33 +19,30 @@ interface CoverConfig {
   env: EnvKind;
   titleColors: [string, string];
   titlePos: "top" | "bottom";
-  ribbon: string;
-  ribbonBg: string;
-  ribbonFg: string;
 }
 
 const CONFIG: Record<string, CoverConfig> = {
-  "triple-tile": { lines: ["TRIPLE", "TILE"], sky: ["#7C3AED", "#A21CAF", "#4C1D95"], ground: "#3B1178", env: "rays", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top", ribbon: "MATCH 3!", ribbonBg: "#FACC15", ribbonFg: "#713F12" },
-  "parking-jam": { lines: ["PARKING", "JAM"], sky: ["#38BDF8", "#2563EB", "#1E3A8A"], ground: "#334155", env: "city", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top", ribbon: "PARK IT!", ribbonBg: "#EF4444", ribbonFg: "#FFFFFF" },
-  "wool-connect": { lines: ["WOOL", "CONNECT"], sky: ["#F9A8D4", "#EC4899", "#86198F"], ground: "#701A75", env: "room", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top", ribbon: "UNRAVEL!", ribbonBg: "#22D3EE", ribbonFg: "#083344" },
-  "sweet-pop": { lines: ["SWEET", "POP"], sky: ["#F472B6", "#E11D63", "#831843"], ground: "#9D174D", env: "candy", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top", ribbon: "MATCH 3!", ribbonBg: "#A3E635", ribbonFg: "#365314" },
-  "bubble-shooter": { lines: ["BUBBLE", "SHOOTER"], sky: ["#0EA5E9", "#2563EB", "#172554"], ground: "#1E3A8A", env: "dark", titleColors: ["#FFFFFF", "#67E8F9"], titlePos: "top", ribbon: "AIM & POP!", ribbonBg: "#FACC15", ribbonFg: "#713F12" },
-  "water-color-sort": { lines: ["WATER COLOR", "SORT"], sky: ["#2DD4BF", "#0891B2", "#164E63"], ground: "#155E75", env: "lab", titleColors: ["#FFFFFF", "#A5F3FC"], titlePos: "top", ribbon: "SORT IT!", ribbonBg: "#FB7185", ribbonFg: "#FFFFFF" },
-  "neon-snake": { lines: ["NEON", "SNAKE"], sky: ["#052E16", "#065F46", "#02120A"], ground: "#022C22", env: "grid", titleColors: ["#A3E635", "#FFFFFF"], titlePos: "top", ribbon: "EAT & GROW!", ribbonBg: "#FACC15", ribbonFg: "#713F12" },
-  "memory-match": { lines: ["MEMORY", "MATCH"], sky: ["#8B5CF6", "#6D28D9", "#2E1065"], ground: "#14532D", env: "table", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top", ribbon: "FIND PAIRS!", ribbonBg: "#38BDF8", ribbonFg: "#082F49" },
-  "bubble-pop": { lines: ["BUBBLE", "POP"], sky: ["#7DD3FC", "#38BDF8", "#0369A1"], ground: "#0284C7", env: "sky", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top", ribbon: "POP! POP!", ribbonBg: "#EC4899", ribbonFg: "#FFFFFF" },
-  "reaction-tap": { lines: ["REACTION", "TAP"], sky: ["#F59E0B", "#EA580C", "#7C2D12"], ground: "#9A3412", env: "rays", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top", ribbon: "TAP FAST!", ribbonBg: "#EF4444", ribbonFg: "#FFFFFF" },
-  "brick-breaker": { lines: ["BRICK", "BREAKER"], sky: ["#312E81", "#7C3AED", "#1E1B4B"], ground: "#1E1B4B", env: "arcade", titleColors: ["#FFFFFF", "#F9A8D4"], titlePos: "top", ribbon: "SMASH 'EM!", ribbonBg: "#FACC15", ribbonFg: "#713F12" },
-  "sky-hop": { lines: ["SKY", "HOP"], sky: ["#7DD3FC", "#0EA5E9", "#075985"], ground: "#65A30D", env: "sky", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top", ribbon: "HOP HIGH!", ribbonBg: "#F97316", ribbonFg: "#FFFFFF" },
-  "block-blast": { lines: ["BLOCK", "BLAST"], sky: ["#2563EB", "#7C3AED", "#1E1B4B"], ground: "#312E81", env: "dark", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top", ribbon: "BLAST!", ribbonBg: "#EF4444", ribbonFg: "#FFFFFF" },
-  "fruit-merge": { lines: ["FRUIT", "MERGE"], sky: ["#FDBA74", "#F97316", "#9A3412"], ground: "#7C2D12", env: "hills", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top", ribbon: "MERGE 'EM!", ribbonBg: "#22C55E", ribbonFg: "#FFFFFF" },
-  "sudoku-daily": { lines: ["SUDOKU", "DAILY"], sky: ["#5EEAD4", "#0D9488", "#134E4A"], ground: "#115E59", env: "paper", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top", ribbon: "BRAIN POWER!", ribbonBg: "#F59E0B", ribbonFg: "#451A03" },
-  "chess-master": { lines: ["CHESS", "MASTER"], sky: ["#475569", "#1E293B", "#020617"], ground: "#0F172A", env: "hall", titleColors: ["#FFFFFF", "#FCD34D"], titlePos: "top", ribbon: "CHECKMATE!", ribbonBg: "#F59E0B", ribbonFg: "#451A03" },
-  "ludo-kingdom": { lines: ["LUDO", "KINGDOM"], sky: ["#A855F7", "#7C3AED", "#3B0764"], ground: "#4C1D95", env: "rays", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top", ribbon: "ROLL & RACE!", ribbonBg: "#EF4444", ribbonFg: "#FFFFFF" },
-  "city-parking-3d": { lines: ["CITY PARKING", "3D"], sky: ["#38BDF8", "#0284C7", "#0C4A6E"], ground: "#334155", env: "city", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top", ribbon: "PARK PERFECT!", ribbonBg: "#22C55E", ribbonFg: "#FFFFFF" },
+  "triple-tile": { lines: ["TRIPLE", "TILE"], sky: ["#7C3AED", "#A21CAF", "#4C1D95"], ground: "#3B1178", env: "rays", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top" },
+  "parking-jam": { lines: ["PARKING", "JAM"], sky: ["#38BDF8", "#2563EB", "#1E3A8A"], ground: "#334155", env: "city", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top" },
+  "wool-connect": { lines: ["WOOL", "CONNECT"], sky: ["#F9A8D4", "#EC4899", "#86198F"], ground: "#701A75", env: "room", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top" },
+  "sweet-pop": { lines: ["SWEET", "POP"], sky: ["#F472B6", "#E11D63", "#831843"], ground: "#9D174D", env: "candy", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top" },
+  "bubble-shooter": { lines: ["BUBBLE", "SHOOTER"], sky: ["#0EA5E9", "#2563EB", "#172554"], ground: "#1E3A8A", env: "dark", titleColors: ["#FFFFFF", "#67E8F9"], titlePos: "top" },
+  "water-color-sort": { lines: ["WATER COLOR", "SORT"], sky: ["#2DD4BF", "#0891B2", "#164E63"], ground: "#155E75", env: "lab", titleColors: ["#FFFFFF", "#A5F3FC"], titlePos: "top" },
+  "neon-snake": { lines: ["NEON", "SNAKE"], sky: ["#052E16", "#065F46", "#02120A"], ground: "#022C22", env: "grid", titleColors: ["#A3E635", "#FFFFFF"], titlePos: "top" },
+  "memory-match": { lines: ["MEMORY", "MATCH"], sky: ["#8B5CF6", "#6D28D9", "#2E1065"], ground: "#14532D", env: "table", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top" },
+  "bubble-pop": { lines: ["BUBBLE", "POP"], sky: ["#7DD3FC", "#38BDF8", "#0369A1"], ground: "#0284C7", env: "sky", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top" },
+  "reaction-tap": { lines: ["REACTION", "TAP"], sky: ["#F59E0B", "#EA580C", "#7C2D12"], ground: "#9A3412", env: "rays", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top" },
+  "brick-breaker": { lines: ["BRICK", "BREAKER"], sky: ["#312E81", "#7C3AED", "#1E1B4B"], ground: "#1E1B4B", env: "arcade", titleColors: ["#FFFFFF", "#F9A8D4"], titlePos: "top" },
+  "sky-hop": { lines: ["SKY", "HOP"], sky: ["#7DD3FC", "#0EA5E9", "#075985"], ground: "#65A30D", env: "sky", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top" },
+  "block-blast": { lines: ["BLOCK", "BLAST"], sky: ["#2563EB", "#7C3AED", "#1E1B4B"], ground: "#312E81", env: "dark", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top" },
+  "fruit-merge": { lines: ["FRUIT", "MERGE"], sky: ["#FDBA74", "#F97316", "#9A3412"], ground: "#7C2D12", env: "hills", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top" },
+  "sudoku-daily": { lines: ["SUDOKU", "DAILY"], sky: ["#5EEAD4", "#0D9488", "#134E4A"], ground: "#115E59", env: "paper", titleColors: ["#FFFFFF", "#FEF08A"], titlePos: "top" },
+  "chess-master": { lines: ["CHESS", "MASTER"], sky: ["#475569", "#1E293B", "#020617"], ground: "#0F172A", env: "hall", titleColors: ["#FFFFFF", "#FCD34D"], titlePos: "top" },
+  "ludo-kingdom": { lines: ["LUDO", "KINGDOM"], sky: ["#A855F7", "#7C3AED", "#3B0764"], ground: "#4C1D95", env: "rays", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top" },
+  "city-parking-3d": { lines: ["CITY PARKING", "3D"], sky: ["#38BDF8", "#0284C7", "#0C4A6E"], ground: "#334155", env: "city", titleColors: ["#FFFFFF", "#FDE047"], titlePos: "top" },
 };
 
-/** Clay palette gradients: name -> [light, base, dark] */
+/** Cover-art palette gradients: name -> [light, base, dark] */
 const PALETTE: Record<string, [string, string, string]> = {
   red: ["#FCA5A5", "#EF4444", "#991B1B"],
   orange: ["#FDBA74", "#F97316", "#9A3412"],
@@ -85,19 +82,10 @@ function Defs({ p, cfg }: { p: string; cfg: CoverConfig }) {
           <stop offset="100%" stopColor={dark} />
         </linearGradient>
       ))}
-      <radialGradient id={`${p}-glow`} cx="50%" cy="38%" r="65%">
-        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.5" />
-        <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0.12" />
-        <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-      </radialGradient>
       <radialGradient id={`${p}-glass`} cx="35%" cy="30%" r="80%">
         <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
         <stop offset="45%" stopColor="#FFFFFF" stopOpacity="0.28" />
         <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.05" />
-      </radialGradient>
-      <radialGradient id={`${p}-vignette`} cx="50%" cy="46%" r="78%">
-        <stop offset="62%" stopColor="#000000" stopOpacity="0" />
-        <stop offset="100%" stopColor="#020617" stopOpacity="0.42" />
       </radialGradient>
     </defs>
   );
@@ -305,7 +293,6 @@ function Background({ p, cfg, W, H }: { p: string; cfg: CoverConfig; W: number; 
   return (
     <g>
       <rect x="0" y="0" width={W} height={H} fill={F(p, "sky")} />
-      <rect x="0" y="0" width={W} height={H} fill={F(p, "glow")} />
       {/* confetti dots scattered through the air */}
       {Array.from({ length: 26 }).map((_, i) => {
         const x = ((i * 97 + 23) % 320) * (W / 320);
@@ -359,31 +346,13 @@ function CoverTitle({ cfg, W, H, portrait }: { cfg: CoverConfig; W: number; H: n
   );
 }
 
-function Ribbon({ cfg, W, H, portrait }: { cfg: CoverConfig; W: number; H: number; portrait: boolean }) {
-  const w = cfg.ribbon.length * 7.6 + 22;
-  const x = portrait ? W / 2 : W - w / 2 - 10;
-  const y = portrait ? H - 24 : cfg.titlePos === "top" ? H - 20 : 22;
-  return (
-    <g transform={`translate(${x} ${y}) rotate(-7)`}>
-      <rect x={-w / 2} y={-10} width={w} height="23" rx="11.5" fill="#0B0620" opacity="0.4" transform="translate(0 3.5)" />
-      <rect x={-w / 2} y={-10} width={w} height="23" rx="11.5" fill={cfg.ribbonBg} stroke="#FFFFFF" strokeWidth="2.6" />
-      <ellipse cx={-w / 4} cy={-5} rx={w / 4.4} ry="3.4" fill="#FFFFFF" opacity="0.45" />
-      <text x="0" y="5.5" textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight="900" fontSize="12.5" letterSpacing="0.4" fill={cfg.ribbonFg}>
-        {cfg.ribbon}
-      </text>
-    </g>
-  );
-}
 
-/* ---------------- clay shape helpers (320x200 scene space) ---------------- */
+/* ---------------- shape helpers (320x200 scene space) ---------------- */
 
 function GroundShadow({ x, y, rx, ry = 10, opacity = 0.35 }: { x: number; y: number; rx: number; ry?: number; opacity?: number }) {
   return <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#05021A" opacity={opacity} />;
 }
 
-function Gloss({ x, y, rx, ry, rotate = -24, opacity = 0.75 }: { x: number; y: number; rx: number; ry: number; rotate?: number; opacity?: number }) {
-  return <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#FFFFFF" opacity={opacity} transform={`rotate(${rotate} ${x} ${y})`} />;
-}
 
 type FruitKind = "apple" | "orange" | "cherry" | "lemon" | "grape" | "strawberry" | "melon";
 
@@ -395,7 +364,6 @@ function Fruit({ p, kind, x, y, s = 1 }: { p: string; kind: FruitKind; x: number
           <path d="M0 17 C-17 17 -25 3 -21 -10 C-18 -20 -6 -21 0 -14 C6 -21 18 -20 21 -10 C25 3 17 17 0 17 Z" fill={F(p, "red")} stroke={OUTLINE} strokeWidth="1.6" />
           <path d="M0 -14 q1 -8 6 -11" fill="none" stroke="#7C4A1E" strokeWidth="3.4" strokeLinecap="round" />
           <path d="M5 -24 q12 -5 15 3 q-10 6 -15 -3 Z" fill={F(p, "green")} />
-          <Gloss x={-9} y={-7} rx={6} ry={3.4} />
         </g>
       )}
       {kind === "orange" && (
@@ -406,7 +374,6 @@ function Fruit({ p, kind, x, y, s = 1 }: { p: string; kind: FruitKind; x: number
           {[[-8, 4], [6, 9], [10, -4], [-3, 13]].map(([dx, dy], i) => (
             <circle key={i} cx={dx} cy={dy} r="1.7" fill="#9A3412" opacity="0.5" />
           ))}
-          <Gloss x={-8} y={-9} rx={6.5} ry={3.6} />
         </g>
       )}
       {kind === "cherry" && (
@@ -415,8 +382,6 @@ function Fruit({ p, kind, x, y, s = 1 }: { p: string; kind: FruitKind; x: number
           <path d="M8 -24 q14 -6 17 3 q-11 7 -17 -3 Z" fill={F(p, "green")} />
           <circle cx="-12" cy="11" r="13" fill={F(p, "red")} stroke={OUTLINE} strokeWidth="1.6" />
           <circle cx="14" cy="15" r="12" fill={F(p, "pink")} stroke={OUTLINE} strokeWidth="1.6" />
-          <Gloss x={-17} y={5} rx={4.6} ry={2.8} />
-          <Gloss x={9} y={9} rx={4.2} ry={2.6} />
         </g>
       )}
       {kind === "lemon" && (
@@ -424,7 +389,6 @@ function Fruit({ p, kind, x, y, s = 1 }: { p: string; kind: FruitKind; x: number
           <ellipse rx="21" ry="15" fill={F(p, "yellow")} stroke={OUTLINE} strokeWidth="1.6" />
           <circle cx="-20" cy="0" r="4.4" fill={F(p, "yellow")} />
           <circle cx="20" cy="0" r="4.4" fill={F(p, "yellow")} />
-          <Gloss x={-7} y={-7} rx={7} ry={3.2} />
         </g>
       )}
       {kind === "grape" && (
@@ -446,7 +410,6 @@ function Fruit({ p, kind, x, y, s = 1 }: { p: string; kind: FruitKind; x: number
           {[[-7, -2], [0, 3], [7, -2], [-4, 9], [4, 9]].map(([dx, dy], i) => (
             <ellipse key={i} cx={dx} cy={dy} rx="1.7" ry="2.6" fill="#FDE68A" />
           ))}
-          <Gloss x={-8} y={-6} rx={4.6} ry={2.8} />
         </g>
       )}
       {kind === "melon" && (
@@ -456,7 +419,6 @@ function Fruit({ p, kind, x, y, s = 1 }: { p: string; kind: FruitKind; x: number
             <ellipse key={rx} rx={rx} ry="18" fill="none" stroke="#14532D" strokeWidth="4.4" opacity="0.55" />
           ))}
           <path d="M0 -19 q3 -6 9 -7" fill="none" stroke="#3F6212" strokeWidth="3.4" strokeLinecap="round" />
-          <Gloss x={-11} y={-10} rx={7} ry={3.6} />
         </g>
       )}
     </g>
@@ -472,7 +434,6 @@ function Tile({ p, x, y, size, rotate, grad, fruit }: { p: string; x: number; y:
       <rect x={-h + 6} y={-h + 6} width={size - 12} height={size - 12} rx={size * 0.15} fill="#FFF7ED" />
       <rect x={-h + 6} y={-h + 6} width={size - 12} height={(size - 12) * 0.42} rx={size * 0.15} fill="#FFFFFF" opacity="0.75" />
       <Fruit p={p} kind={fruit} x={0} y={2} s={size / 62} />
-      <Gloss x={-h + size * 0.26} y={-h + 11} rx={size * 0.2} ry={4.4} opacity={0.85} />
     </g>
   );
 }
@@ -482,7 +443,6 @@ function Bubble({ p, x, y, r, grad, opacity = 1 }: { p: string; x: number; y: nu
     <g opacity={opacity}>
       <circle cx={x} cy={y} r={r} fill={F(p, grad)} stroke={OUTLINE} strokeWidth="1.8" />
       <circle cx={x} cy={y} r={r} fill={F(p, "glass")} />
-      <Gloss x={x - r * 0.36} y={y - r * 0.42} rx={r * 0.34} ry={r * 0.18} opacity={0.95} />
       <circle cx={x + r * 0.42} cy={y + r * 0.48} r={r * 0.13} fill="#FFFFFF" opacity="0.55" />
     </g>
   );
@@ -497,7 +457,6 @@ function WrappedCandy({ p, x, y, s, grad, accent, rotate = 0 }: { p: string; x: 
       <path d="M-20 -20 a28 28 0 0 1 40 40" fill="none" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" opacity="0.9" />
       <path d="M-27 6 a28 28 0 0 0 20 20" fill="none" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" opacity="0.65" />
       <circle r="9" fill="#FFFFFF" opacity="0.92" />
-      <Gloss x={-13} y={-17} rx={11} ry={5.4} opacity={0.9} />
     </g>
   );
 }
@@ -510,7 +469,6 @@ function Gem({ p, x, y, s, grad, rotate = 0 }: { p: string; x: number; y: number
       <polygon points="-24,-14 0,-14 -12,26" fill="#FFFFFF" opacity="0.28" />
       <polygon points="0,-14 24,-14 12,26" fill="#000000" opacity="0.16" />
       <line x1="-24" y1="-14" x2="24" y2="-14" stroke="#FFFFFF" strokeWidth="2.4" opacity="0.8" />
-      <Gloss x={-10} y={-19} rx={9} ry={3.6} opacity={0.95} />
     </g>
   );
 }
@@ -521,7 +479,6 @@ function Lollipop({ p, x, y, s, grad, rotate = 0 }: { p: string; x: number; y: n
       <rect x="-3.4" y="16" width="6.8" height="52" rx="3.4" fill="#FFFFFF" stroke={OUTLINE} strokeWidth="1.4" />
       <circle r="27" fill={F(p, grad)} stroke={OUTLINE} strokeWidth="2" />
       <path d="M0 0 m-19 0 a19 19 0 1 1 19 19 a13 13 0 1 0 -13 -13 a7 7 0 1 1 7 7" fill="none" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" opacity="0.92" />
-      <Gloss x={-12} y={-16} rx={10} ry={4.6} opacity={0.9} />
     </g>
   );
 }
@@ -564,7 +521,6 @@ function CarFront({ p, x, y, w, grad, dark = "#1E293B" }: { p: string; x: number
           <rect x={side * w * 0.42 - w * 0.075} y={h * 0.34} width={w * 0.15} height={h * 0.12} rx={w * 0.05} fill="#334155" />
         </g>
       ))}
-      <Gloss x={-w * 0.3} y={-h * 0.2} rx={w * 0.16} ry={h * 0.07} opacity={0.65} />
     </g>
   );
 }
@@ -594,7 +550,6 @@ function CarSide({ p, x, y, w, grad }: { p: string; x: number; y: number; w: num
           ))}
         </g>
       ))}
-      <Gloss x={-w * 0.26} y={-h * 0.24} rx={w * 0.15} ry={h * 0.09} opacity={0.6} />
     </g>
   );
 }
@@ -606,7 +561,6 @@ function Cone({ p, x, y, s = 1 }: { p: string; x: number; y: number; s?: number 
       <path d="M-13 22 L-5 -20 Q0 -26 5 -20 L13 22 Z" fill={F(p, "orange")} stroke={OUTLINE} strokeWidth="1.8" strokeLinejoin="round" />
       <path d="M-9.5 6 L9.5 6 L11.5 16 L-11.5 16 Z" fill="#FFFFFF" />
       <rect x="-19" y="20" width="38" height="7" rx="3" fill={F(p, "orange")} stroke={OUTLINE} strokeWidth="1.6" />
-      <Gloss x={-5} y={-12} rx={3.4} ry={7} rotate={8} opacity={0.7} />
     </g>
   );
 }
@@ -619,7 +573,6 @@ function ParkingSign({ p, x, y, s = 1 }: { p: string; x: number; y: number; s?: 
       <text x="0" y="15" textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight="900" fontSize="38" fill="#FFFFFF">
         P
       </text>
-      <Gloss x={-11} y={-18} rx={11} ry={4} opacity={0.55} />
     </g>
   );
 }
@@ -638,7 +591,6 @@ function Spool({ p, x, y, s, grad, rotate = 0 }: { p: string; x: number; y: numb
       <rect x="-22" y="-40" width="44" height="13" rx="5" fill={F(p, "wood")} stroke={OUTLINE} strokeWidth="1.8" />
       <rect x="-22" y="27" width="44" height="13" rx="5" fill={F(p, "wood")} stroke={OUTLINE} strokeWidth="1.8" />
       <ellipse cx="0" cy="-40" rx="13" ry="3.6" fill="#8A5A24" opacity="0.55" />
-      <Gloss x={-9} y={-16} rx={4.4} ry={13} rotate={6} opacity={0.55} />
     </g>
   );
 }
@@ -654,7 +606,6 @@ function YarnBall({ p, x, y, r, grad }: { p: string; x: number; y: number; r: nu
       {[-0.5, 0, 0.5].map((t, i) => (
         <path key={i} d={`M${x + r * t} ${y - r * 0.9} Q${x + r * t + r * 0.3} ${y} ${x + r * t - r * 0.1} ${y + r * 0.9}`} fill="none" stroke="#000000" strokeWidth={r * 0.09} opacity="0.16" />
       ))}
-      <Gloss x={x - r * 0.36} y={y - r * 0.44} rx={r * 0.34} ry={r * 0.17} opacity={0.7} />
     </g>
   );
 }
@@ -731,7 +682,6 @@ function PlayCard({ p, x, y, w, h, rotate, symbol, grad, back = false }: { p: st
         <g>
           <circle r={w * 0.34} fill={F(p, grad)} opacity="0.18" />
           <Symbol p={p} kind={symbol} x={0} y={0} s={w / 60} grad={grad} />
-          <Gloss x={-w * 0.24} y={-h * 0.38} rx={w * 0.22} ry={4.4} opacity={0.8} />
         </g>
       )}
     </g>
@@ -745,7 +695,6 @@ function Block({ p, x, y, size, grad, rotate = 0 }: { p: string; x: number; y: n
       <rect x={-h} y={-h + 4} width={size} height={size} rx={size * 0.18} fill="#0B0620" opacity="0.45" />
       <rect x={-h} y={-h} width={size} height={size} rx={size * 0.18} fill={F(p, grad)} stroke={OUTLINE} strokeWidth="1.8" />
       <rect x={-h + 4} y={-h + 4} width={size - 8} height={size - 8} rx={size * 0.13} fill="none" stroke="#FFFFFF" strokeWidth="2.4" opacity="0.55" />
-      <Gloss x={-h + size * 0.28} y={-h + 7} rx={size * 0.2} ry={3.6} opacity={0.85} />
     </g>
   );
 }
@@ -779,7 +728,6 @@ function ChessPiece({ p, kind, x, y, s, scheme }: { p: string; kind: "king" | "q
           <circle cy="-72" r="4.6" fill="#EC4899" stroke="#FFFFFF" strokeWidth="1.6" />
         </g>
       )}
-      <Gloss x={-11} y={-44} rx={4.6} ry={13} rotate={8} opacity={scheme === "dark" ? 0.4 : 0.75} />
     </g>
   );
 }
@@ -803,7 +751,6 @@ function Dice({ p, x, y, size, rotate, value, grad = "white", dot = "#DC2626" }:
           <circle cx={size * dx - size * 0.03} cy={size * dy - size * 0.035} r={size * 0.035} fill="#FFFFFF" opacity="0.8" />
         </g>
       ))}
-      <Gloss x={-h + size * 0.28} y={-h + 8} rx={size * 0.2} ry={4} opacity={0.85} />
     </g>
   );
 }
@@ -815,7 +762,6 @@ function Token({ p, x, y, s, grad }: { p: string; x: number; y: number; s: numbe
       <path d="M-8 -6 Q-11 6 -14 13 L14 13 Q11 6 8 -6 Q0 -2 -8 -6 Z" fill={F(p, grad)} stroke={OUTLINE} strokeWidth="1.8" strokeLinejoin="round" />
       <circle cy="-15" r="10.5" fill={F(p, grad)} stroke={OUTLINE} strokeWidth="1.8" />
       <ellipse cx="0" cy="15" rx="16" ry="4.6" fill={F(p, grad)} stroke={OUTLINE} strokeWidth="1.6" />
-      <Gloss x={-4.5} y={-19} rx={4} ry={2.6} opacity={0.9} />
     </g>
   );
 }
@@ -826,7 +772,6 @@ function CheckBadge({ p, x, y, r }: { p: string; x: number; y: number; r: number
       <circle cx={x} cy={y + 3} r={r} fill="#0B0620" opacity="0.4" />
       <circle cx={x} cy={y} r={r} fill={F(p, "green")} stroke="#FFFFFF" strokeWidth="3.4" />
       <path d={`M${x - r * 0.45} ${y + r * 0.02} l${r * 0.32} ${r * 0.34} l${r * 0.58} ${-r * 0.66}`} fill="none" stroke="#FFFFFF" strokeWidth={r * 0.24} strokeLinecap="round" strokeLinejoin="round" />
-      <Gloss x={x - r * 0.36} y={y - r * 0.48} rx={r * 0.36} ry={r * 0.17} opacity={0.8} />
     </g>
   );
 }
@@ -837,7 +782,6 @@ function Coin({ p, x, y, r }: { p: string; x: number; y: number; r: number }) {
       <circle cx={x} cy={y} r={r} fill={F(p, "gold")} stroke="#B45309" strokeWidth="2" />
       <circle cx={x} cy={y} r={r * 0.68} fill="none" stroke="#B45309" strokeWidth="1.8" opacity="0.65" />
       <polygon points="0,-1 0.24,-0.32 0.95,-0.31 0.38,0.12 0.59,0.81 0,0.4 -0.59,0.81 -0.38,0.12 -0.95,-0.31 -0.24,-0.32" fill="#FEF3C7" transform={`translate(${x} ${y}) scale(${r * 0.52})`} />
-      <Gloss x={x - r * 0.36} y={y - r * 0.46} rx={r * 0.34} ry={r * 0.16} opacity={0.9} />
     </g>
   );
 }
@@ -862,7 +806,6 @@ function sceneTripleTile(p: string): ReactElement {
         <Fruit p={p} kind="apple" x={74} y={168} s={0.42} />
         <Fruit p={p} kind="apple" x={103} y={168} s={0.42} />
         <Fruit p={p} kind="cherry" x={132} y={166} s={0.4} />
-        <Gloss x={110} y={155} rx={44} ry={4.4} opacity={0.5} />
       </g>
       <Sparkle x={118} y={44} s={11} fill="#FDE047" />
       <Sparkle x={214} y={40} s={8} />
@@ -927,7 +870,6 @@ function sceneWoolConnect(p: string): ReactElement {
         <circle cx="132" cy="114" r="11" fill="#22C55E" />
         <circle cx="154" cy="114" r="11" fill="#15803D" />
         {stitches}
-        <Gloss x={84} y={56} rx={40} ry={4.6} opacity={0.55} />
       </g>
       {/* solid yarn strands from picture bottom to spools */}
       <path d="M120 162 C 160 188, 196 150, 222 138" fill="none" stroke="#EC4899" strokeWidth="6" strokeLinecap="round" />
@@ -957,7 +899,6 @@ function sceneSweetPop(p: string): ReactElement {
           {[-10, 0, 10].map((dx) => (
             <circle key={dx} cx={x + dx} cy={178 + Math.abs(dx) * 0.5} r="2.6" fill="#FFFFFF" opacity="0.85" />
           ))}
-          <Gloss x={x - 9} y={172} rx={7} ry={3.6} opacity={0.8} />
         </g>
       ))}
       <WrappedCandy p={p} x={108} y={168} s={0.62} grad="cyan" accent="pink" rotate={14} />
@@ -993,7 +934,6 @@ function sceneBubbleShooter(p: string): ReactElement {
           <rect x="-16" y="-78" width="32" height="14" rx="7" fill={F(p, "orange")} stroke={OUTLINE} strokeWidth="2" />
         </g>
         <circle cy="-30" r="13" fill={F(p, "cyan")} stroke="#FFFFFF" strokeWidth="3" />
-        <Gloss x={-26} y={-26} rx={16} ry={4.4} opacity={0.55} />
       </g>
       <Bubble p={p} x={150} y={118} r={17} grad="red" />
       <Sparkle x={30} y={52} s={9} fill="#A5F3FC" />
@@ -1047,7 +987,6 @@ function sceneNeonSnake(p: string): ReactElement {
         <circle cx="-9" cy="-10" r="5.4" fill="#FFFFFF" />
         <circle cx="-7.4" cy="-10" r="2.7" fill="#052E16" />
         <path d="M20 6 h13 M33 6 l7 -5 M33 6 l7 5" fill="none" stroke="#EF4444" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-        <Gloss x={-10} y={-14} rx={9} ry={4.4} opacity={0.8} />
       </g>
       <Fruit p={p} kind="apple" x={268} y={138} s={1.65} />
       <Coin p={p} x={268} y={66} r={17} />
@@ -1124,7 +1063,6 @@ function sceneReactionTap(p: string): ReactElement {
       <circle cx="148" cy="118" r="53" fill={F(p, "red")} />
       <circle cx="148" cy="118" r="38" fill={F(p, "white")} />
       <circle cx="148" cy="118" r="24" fill={F(p, "red")} />
-      <Gloss x={112} y={72} rx={30} ry={11} opacity={0.55} />
       {/* lightning bolt hero */}
       <g transform="translate(148 116) rotate(6)">
         <polygon points="16,-64 -34,12 -8,12 -18,64 38,-16 10,-16" fill="#7C2D12" opacity="0.45" transform="translate(4 6)" strokeLinejoin="round" />
@@ -1141,7 +1079,6 @@ function sceneReactionTap(p: string): ReactElement {
         ))}
         <line x1="0" y1="0" x2="14" y2="-17" stroke="#EF4444" strokeWidth="4.6" strokeLinecap="round" />
         <circle r="4.6" fill="#334155" />
-        <Gloss x={-13} y={-18} rx={12} ry={5.4} opacity={0.8} />
       </g>
       {/* tap ripples */}
       {[13, 22, 31].map((r, i) => (
@@ -1186,7 +1123,6 @@ function sceneBrickBreaker(p: string): ReactElement {
         <circle key={i} cx={x} cy={y} r={r} fill="#FFFFFF" opacity={0.28 + i * 0.2} />
       ))}
       <circle cx="196" cy="158" r="13" fill={F(p, "white")} stroke={OUTLINE} strokeWidth="2" />
-      <Gloss x={191} y={152} rx={5.4} ry={3} opacity={0.95} />
       {/* paddle */}
       <g>
         <GroundShadow x={128} y={188} rx={64} ry={7} />
@@ -1245,7 +1181,6 @@ function sceneSkyHop(p: string): ReactElement {
         <circle cx="-22" cy="4" r="6" fill="#FB923C" opacity="0.75" />
         <circle cx="23" cy="3" r="6" fill="#FB923C" opacity="0.75" />
         <path d="M-8 -35 q4 -10 13 -12" fill="none" stroke="#16A34A" strokeWidth="5" strokeLinecap="round" />
-        <Gloss x={-15} y={-22} rx={13} ry={6} opacity={0.85} />
         {/* feet */}
         <ellipse cx="-15" cy="37" rx="11" ry="6" fill={F(p, "red")} stroke={OUTLINE} strokeWidth="1.6" />
         <ellipse cx="16" cy="37" rx="11" ry="6" fill={F(p, "red")} stroke={OUTLINE} strokeWidth="1.6" />
@@ -1333,7 +1268,6 @@ function sceneFruitMerge(p: string): ReactElement {
         <path d="M-13 10 Q0 21 14 9" fill="none" stroke="#052E16" strokeWidth="4.4" strokeLinecap="round" />
         <circle cx="-34" cy="7" r="7.4" fill="#4ADE80" opacity="0.8" />
         <circle cx="35" cy="6" r="7.4" fill="#4ADE80" opacity="0.8" />
-        <Gloss x={-30} y={-34} rx={20} ry={9} opacity={0.65} />
       </g>
       <Fruit p={p} kind="orange" x={74} y={140} s={1.5} />
       <Fruit p={p} kind="apple" x={250} y={142} s={1.45} />
@@ -1397,7 +1331,6 @@ function sceneSudoku(p: string): ReactElement {
             {n}
           </text>
         ))}
-        <Gloss x={bx + 34} y={by - 2} rx={42} ry={4.6} opacity={0.6} />
       </g>
       {/* giant pencil */}
       <g transform="translate(248 118) rotate(24)">
@@ -1550,7 +1483,6 @@ function sceneGeneric(p: string): ReactElement {
         <circle cx="-13" cy="-2" r="5.4" fill="#451A03" />
         <circle cx="13" cy="-2" r="5.4" fill="#451A03" />
         <path d="M-11 12 Q0 21 12 11" fill="none" stroke="#451A03" strokeWidth="4" strokeLinecap="round" />
-        <Gloss x={-20} y={-34} rx={15} ry={6.4} opacity={0.8} />
       </g>
       <Coin p={p} x={116} y={172} r={16} />
       <Coin p={p} x={208} y={172} r={16} />
@@ -1590,15 +1522,12 @@ function fallbackConfig(game: Game): CoverConfig {
     env: "rays",
     titleColors: ["#FFFFFF", "#FDE047"],
     titlePos: "top",
-    ribbon: game.buildPath ? "PLAY NOW!" : "COMING SOON!",
-    ribbonBg: "#FACC15",
-    ribbonFg: "#713F12",
   };
 }
 
 /**
  * Full cover art. Landscape viewBox 320x200; portrait recomposes into
- * 240x320 (title on top, subject centred below, ribbon at the bottom).
+ * 240x320 (title on top, subject centred below).
  */
 export default function GameCoverArt({ game, portrait = false }: { game: Game; portrait?: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -1622,11 +1551,7 @@ export default function GameCoverArt({ game, portrait = false }: { game: Game; p
       <Defs p={p} cfg={cfg} />
       <Background p={p} cfg={cfg} W={W} H={H} />
       <g transform={sceneTransform}>{scene}</g>
-      <rect x="0" y="0" width={W} height={H} fill={F(p, "vignette")} pointerEvents="none" />
-      <Sparkle x={W * 0.08} y={H * 0.42} s={7} opacity={0.85} />
-      <Sparkle x={W * 0.93} y={H * 0.36} s={6} fill="#FDE047" opacity={0.9} />
       <CoverTitle cfg={cfg} W={W} H={H} portrait={portrait} />
-      <Ribbon cfg={cfg} W={W} H={H} portrait={portrait} />
     </svg>
   );
 }

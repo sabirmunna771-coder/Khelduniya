@@ -20,7 +20,7 @@ export default function NewGamesPage() {
       title="New games"
       subtitle="Fresh arrivals on KhelDuniya, newest first. New games are added regularly, so check back for your next favourite."
       icon={<SparkleIcon className="h-7 w-7" />}
-      iconClass="from-amber-500 to-orange-600"
+      iconClass="bg-amber-500"
       path="/new"
       games={newGames()}
     />

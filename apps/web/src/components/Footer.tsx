@@ -31,7 +31,7 @@ const company = [
 function Col({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <nav aria-label={title}>
-      <h3 className="font-heading text-[13px] font-bold uppercase tracking-wider text-white">{title}</h3>
+      <h3 className="text-[13px] font-bold text-white">{title}</h3>
       <ul className="mt-2.5 space-y-1.5 text-[13px] text-white/55">
         {links.map((l) => (
           <li key={l.href + l.label}>
@@ -45,14 +45,14 @@ function Col({ title, links }: { title: string; links: { href: string; label: st
 
 export default function Footer() {
   return (
-    <footer className="relative mt-10 border-t border-white/[0.06] bg-[#101014]">
+    <footer className="relative mt-10 border-t border-white/[0.06] bg-[#111116]">
       <div className="mx-auto grid max-w-[1600px] gap-8 px-3 py-8 sm:grid-cols-2 md:px-4 lg:grid-cols-4">
         <div>
           <span className="flex items-center gap-2">
             <LogoMark size={32} />
-            <span className="font-heading text-lg font-black tracking-tight text-white">
+            <span className="text-lg font-bold tracking-tight text-white">
               {brand.nameParts[0]}
-              <span className="text-cyan-300">{brand.nameParts[1]}</span>
+              <span className="text-violet-400">{brand.nameParts[1]}</span>
             </span>
           </span>
           <p className="mt-2.5 max-w-xs text-[13px] leading-relaxed text-white/55">
