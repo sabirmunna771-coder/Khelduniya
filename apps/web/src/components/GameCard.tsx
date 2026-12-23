@@ -6,6 +6,7 @@ import type { Game } from "@/lib/games";
 import { formatPlays, getCategory } from "@/lib/games";
 import { track } from "@/lib/analytics";
 import { PlayIcon, StarIcon } from "./icons";
+import { PreviewVideo, useHoverPreview } from "./HoverPreview";
 
 /**
  * Cover art ships as static SVG files in /public/covers (generated from
@@ -100,16 +101,19 @@ export default function GameCard({ game }: { game: Game; index?: number }) {
   }, [game.slug]);
 
   const category = getCategory(game.category);
+  const preview = useHoverPreview(game);
 
   return (
     <Link
       ref={ref}
       href={`/game/${game.slug}`}
       onClick={() => track("game_card_click", { slug: game.slug })}
+      {...preview.hoverProps}
       aria-label={`${game.title}${game.buildPath ? "" : " (coming soon)"}`}
       className="group relative block overflow-hidden rounded-lg bg-[#17171d] ring-1 ring-white/5 transition duration-200 hover:z-10 hover:scale-[1.03] hover:ring-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
     >
       <GameCover game={game} />
+      <PreviewVideo game={game} videoRef={preview.videoRef} active={preview.active} />
       <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center gap-2 bg-black/75 px-2.5 py-1.5 opacity-0 transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
         <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-white">{game.title}</span>
         <span className="flex shrink-0 items-center gap-1 text-[11px] font-bold text-amber-400">

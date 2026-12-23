@@ -23,6 +23,10 @@ export interface Game {
   isNew?: boolean;
   /** Path under /public when a playable HTML5 build ships with the site. */
   buildPath?: string;
+  /** Hover preview (ad) video. Developer-uploaded MP4/WebM in production;
+   *  seeded catalogue uses base64 WebM text files under /public/previews. */
+  previewVideoUrl?: string;
+  previewVideoPortraitUrl?: string;
   /** Gradient cover art generated in code (no external images). */
   gradient: [string, string];
   /** Simple SVG motif key drawn on the cover. */
@@ -43,7 +47,7 @@ export const categories: Category[] = [
 
 export const games: Game[] = [
   {
-    slug: "triple-tile", title: "Triple Tile",
+    slug: "triple-tile", previewVideoUrl: "/previews/triple-tile.txt", title: "Triple Tile",
     shortDescription: "Tap free fruit tiles into the tray and match three to clear the pile.",
     description: "Triple Tile is a relaxing tile-matching puzzle. Fruit tiles are stacked in layered piles; tap a free tile to move it into your 7-slot tray, match three of the same fruit to clear them, and empty the board to win. With 30 handcrafted levels across 3 chapters, undo, shuffle, hint and an extra slot booster, every level is a calm little challenge. Playable right now on KhelDuniya, free in your browser.",
     instructions: "Tap or click a free (uncovered) tile to send it to the tray. Match 3 identical tiles to clear them. If the tray fills with 7 tiles, you lose. Use Undo, Shuffle and Hint when stuck.",
@@ -55,7 +59,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-14"
   },
   {
-    slug: "parking-jam", title: "Parking Jam",
+    slug: "parking-jam", previewVideoUrl: "/previews/parking-jam.txt", title: "Parking Jam",
     shortDescription: "Slide the cars, clear the path and drive out of the jam.",
     description: "Parking Jam is a sliding-block traffic puzzle. Cars are packed bumper to bumper and only your car needs to escape. Slide vehicles forward and back to open a path to the exit in as few moves as possible. 20 solver-verified levels from Easy to Expert, with undo, restart and hints. Playable right now on KhelDuniya, free in your browser.",
     instructions: "Drag or tap a car to slide it along its lane. Clear the row in front of your car and drive it out of the exit. Fewer moves means more stars.",
@@ -67,7 +71,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-14"
   },
   {
-    slug: "wool-connect", title: "Wool Connect",
+    slug: "wool-connect", previewVideoUrl: "/previews/wool-connect.txt", title: "Wool Connect",
     shortDescription: "Unravel the knitted picture colour by colour onto the spools.",
     description: "Wool Connect is a cosy unravel puzzle. A finished knitted picture sits on the top board; tap a spool below and a solid yarn strand connects to the picture, unravelling that colour step by step onto the spool. The picture empties from the bottom up until the board is blank. No counts on the spools, so you judge the wool from the picture itself. 10 solver-verified levels, playable right now on KhelDuniya.",
     instructions: "Tap a spool below the picture. Its colour unravels from the bottom of the picture onto the spool. Choose the right order so every spool finishes exactly. Blank board wins.",
@@ -79,7 +83,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-15"
   },
   {
-    slug: "sweet-pop", title: "Sweet Pop",
+    slug: "sweet-pop", previewVideoUrl: "/previews/sweet-pop.txt", title: "Sweet Pop",
     shortDescription: "Swap sweets, match three and pop your way through 10 levels.",
     description: "Sweet Pop is a cheerful match-3 puzzle. Swap neighbouring sweets to line up three or more, trigger cascades and combos, and hit each level target before your moves run out. 10 levels of sugary strategy, playable right now on KhelDuniya.",
     instructions: "Drag a sweet up, down, left or right to swap it. Match 3 or more of the same sweet to pop them. Reach the level target before moves run out.",
@@ -91,7 +95,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-10"
   },
   {
-    slug: "bubble-shooter", title: "Bubble Shooter",
+    slug: "bubble-shooter", previewVideoUrl: "/previews/bubble-shooter.txt", title: "Bubble Shooter",
     shortDescription: "Aim, shoot and pop matching bubbles before they reach the bottom.",
     description: "Bubble Shooter is the classic aim-and-pop game. Shoot coloured bubbles at the cluster above, match three or more of the same colour to pop them, and drop everything hanging below. Clear the board to win the level. 10 levels, playable right now on KhelDuniya.",
     instructions: "Move to aim, tap or click to shoot. Match 3+ bubbles of the same colour to pop them. Do not let the bubbles cross the bottom line.",
@@ -103,7 +107,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-08"
   },
   {
-    slug: "water-color-sort", title: "Water Color Sort",
+    slug: "water-color-sort", previewVideoUrl: "/previews/water-color-sort.txt", title: "Water Color Sort",
     shortDescription: "Pour coloured water between tubes until each tube holds one colour.",
     description: "Water Color Sort is a satisfying sorting puzzle. Pour water between test tubes to separate the mixed colours until every tube contains a single colour. Simple rules, tricky later levels, deeply relaxing. 16 levels, playable right now on KhelDuniya.",
     instructions: "Tap a tube to pick it up, tap another tube to pour. You can only pour onto the same colour or into an empty tube. Sort every colour to win.",
@@ -115,7 +119,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-12"
   },
   {
-    slug: "neon-snake", title: "Neon Snake",
+    slug: "neon-snake", previewVideoUrl: "/previews/neon-snake.txt", title: "Neon Snake",
     shortDescription: "The classic snake game with a neon glow. Eat, grow, survive.",
     description: "Neon Snake brings the timeless arcade classic to your browser. Guide the glowing snake to the food, grow longer with every bite, and do not crash into the walls or your own tail. Playable right now on KhelDuniya, free on phone and desktop, no download.",
     instructions: "Use arrow keys or WASD on desktop, swipe or tap the on-screen pad on mobile. Eat the gold food to grow. Avoid walls and your own tail.",
@@ -126,7 +130,7 @@ export const games: Game[] = [
     developer: "Ali Raza", developerUsername: "ali-raza", publishedAt: "2026-12-21"
   },
   {
-    slug: "memory-match", title: "Memory Match",
+    slug: "memory-match", previewVideoUrl: "/previews/memory-match.txt", title: "Memory Match",
     shortDescription: "Flip the cards and find every matching pair in the fewest moves.",
     description: "Memory Match is a clean, friendly card-matching game. Flip two cards at a time and remember where each symbol hides. Clear the board in as few moves as you can to earn three stars. Playable right now, free in your browser.",
     instructions: "Tap a card to flip it, then tap a second card. Matching pairs stay open. Clear all pairs to win; fewer moves means a better score.",
@@ -137,7 +141,7 @@ export const games: Game[] = [
     developer: "Ali Raza", developerUsername: "ali-raza", publishedAt: "2026-12-21"
   },
   {
-    slug: "bubble-pop", title: "Bubble Pop",
+    slug: "bubble-pop", previewVideoUrl: "/previews/bubble-pop.txt", title: "Bubble Pop",
     shortDescription: "Pop the rising bubbles before they float away. How many can you catch?",
     description: "Bubble Pop is a 60-second reflex game. Colourful bubbles float up the screen; tap them to pop for points, chain quick pops for combo bonuses, and do not let too many escape. Playable right now on KhelDuniya.",
     instructions: "Tap or click bubbles to pop them before they leave the top of the screen. Golden bubbles are worth bonus points. You have 60 seconds.",
@@ -148,7 +152,7 @@ export const games: Game[] = [
     developer: "Sara Khan", developerUsername: "sara-khan", publishedAt: "2026-12-21"
   },
   {
-    slug: "reaction-tap", title: "Reaction Tap",
+    slug: "reaction-tap", previewVideoUrl: "/previews/reaction-tap.txt", title: "Reaction Tap",
     shortDescription: "Wait for green, then tap as fast as you can. Beat your best time.",
     description: "Reaction Tap tests your reflexes. The screen turns red, then green at a random moment. Tap the instant it changes and see your reaction time in milliseconds. Too early and you must restart. Playable right now, free in your browser.",
     instructions: "Tap to start, wait for the screen to turn green, then tap as fast as possible. Your best time is saved on this device.",
@@ -159,7 +163,7 @@ export const games: Game[] = [
     developer: "Sara Khan", developerUsername: "sara-khan", publishedAt: "2026-12-21"
   },
   {
-    slug: "brick-breaker", title: "Brick Breaker",
+    slug: "brick-breaker", previewVideoUrl: "/previews/brick-breaker.txt", title: "Brick Breaker",
     shortDescription: "Bounce the ball off your paddle and smash every brick in the wall.",
     description: "Brick Breaker is the classic paddle-and-ball arcade game, rebuilt for the browser. Slide your paddle to keep the ball in play, angle your rebounds to reach tricky bricks, and clear the whole wall to win. Simple to learn, hard to put down. Playable right now on KhelDuniya, free on phone and desktop, no download.",
     instructions: "Move the paddle with your mouse, finger or the arrow keys. Bounce the ball into the bricks to break them all. Do not let the ball slip past your paddle.",
@@ -170,7 +174,7 @@ export const games: Game[] = [
     developer: "Hamza Malik", developerUsername: "hamza-malik", publishedAt: "2026-12-21"
   },
   {
-    slug: "sky-hop", title: "Sky Hop",
+    slug: "sky-hop", previewVideoUrl: "/previews/sky-hop.txt", title: "Sky Hop",
     shortDescription: "Hop from platform to platform and climb as high into the sky as you can.",
     description: "Sky Hop is a cheerful climbing game. Hop between floating platforms, time each jump carefully, and climb higher and higher without falling. One mistimed hop ends the run, so every platform counts. Playable right now on KhelDuniya, free in your browser on phone and desktop.",
     instructions: "Tap, click or use the keyboard to hop from platform to platform. Time each jump, keep climbing, and do not fall. How high can you get?",
@@ -181,7 +185,7 @@ export const games: Game[] = [
     developer: "Hamza Malik", developerUsername: "hamza-malik", publishedAt: "2026-12-21"
   },
   {
-    slug: "block-blast", title: "Block Blast",
+    slug: "block-blast", previewVideoUrl: "/previews/block-blast.txt", title: "Block Blast",
     shortDescription: "Drag blocks onto the grid and clear full rows and columns.",
     description: "Block Blast is a block-placement puzzle. Drag the three given shapes onto the 8x8 grid, fill complete rows or columns to blast them away, and keep the board clear as long as you can. The web build is coming to KhelDuniya soon.",
     instructions: "Drag each block shape onto the grid. Complete a full row or column to clear it. The game ends when no shape fits.",
@@ -192,7 +196,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-16"
   },
   {
-    slug: "fruit-merge", title: "Fruit Merge",
+    slug: "fruit-merge", previewVideoUrl: "/previews/fruit-merge.txt", title: "Fruit Merge",
     shortDescription: "Drop fruits, merge matching pairs and grow the giant watermelon.",
     description: "Fruit Merge is a drop-and-merge physics puzzle. Drop fruits into the box; two of the same kind merge into the next bigger fruit. Keep merging up to the watermelon without overflowing the box. The web build is coming to KhelDuniya soon.",
     instructions: "Move to aim, tap to drop the fruit. Matching fruits merge into a bigger one. If the pile crosses the top line, the game ends.",
@@ -203,7 +207,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-17"
   },
   {
-    slug: "sudoku-daily", title: "Sudoku Daily",
+    slug: "sudoku-daily", previewVideoUrl: "/previews/sudoku-daily.txt", title: "Sudoku Daily",
     shortDescription: "A fresh Sudoku puzzle every day, from gentle to expert.",
     description: "Sudoku Daily gives you a new number puzzle every day. Fill the 9x9 grid so every row, column and 3x3 box contains the digits 1 to 9. Notes, hints and mistake checking included. The web build is coming to KhelDuniya soon.",
     instructions: "Tap a cell, then tap a number. Each row, column and box must contain 1-9 exactly once. Use notes and hints when stuck.",
@@ -214,7 +218,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-18"
   },
   {
-    slug: "chess-master", title: "Chess Master",
+    slug: "chess-master", previewVideoUrl: "/previews/chess-master.txt", title: "Chess Master",
     shortDescription: "Play chess against a smart computer opponent at your level.",
     description: "Chess Master lets you play the royal game free in your browser against a computer opponent with adjustable strength. Legal-move hints, undo and game history make it friendly for beginners and serious for improvers. The web build is coming to KhelDuniya soon.",
     instructions: "Tap a piece to see its legal moves, tap a highlighted square to move. Checkmate the computer king to win.",
@@ -225,7 +229,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-11"
   },
   {
-    slug: "ludo-kingdom", title: "Ludo Kingdom",
+    slug: "ludo-kingdom", previewVideoUrl: "/previews/ludo-kingdom.txt", title: "Ludo Kingdom",
     shortDescription: "The family favourite board game. Roll, race and send rivals home.",
     description: "Ludo Kingdom brings the beloved family board game to your browser. Roll the dice, race your four tokens around the board, capture rivals to send them back, and get all your tokens home first. Play against the computer now, friends mode later. The web build is coming to KhelDuniya soon.",
     instructions: "Tap the dice to roll, then tap a token to move it. Land on a rival to capture it. First to bring all four tokens home wins.",
@@ -236,7 +240,7 @@ export const games: Game[] = [
     developer: "KhelDuniya Studio", publishedAt: "2026-12-13"
   },
   {
-    slug: "city-parking-3d", title: "City Parking 3D",
+    slug: "city-parking-3d", previewVideoUrl: "/previews/city-parking-3d.txt", title: "City Parking 3D",
     shortDescription: "Park the car in tight city spots without a single scratch.",
     description: "City Parking 3D is a precision driving game. Steer through city streets and park perfectly inside the marked bay, avoiding cones, barriers and other cars. Short levels, satisfying parking. The web build is coming to KhelDuniya soon.",
     instructions: "Use the steering and pedals on mobile, or arrow keys on desktop. Park fully inside the marked bay to finish the level.",

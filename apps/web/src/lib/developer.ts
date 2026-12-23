@@ -68,6 +68,10 @@ export interface GameSubmission {
   supportsDesktop: boolean;
   coverGradient: [string, string];
   coverName?: string;
+  /** Hover preview (ad) video uploaded by the developer. */
+  previewVideoName?: string;
+  previewVideoSizeBytes?: number;
+  previewVideoDurationSec?: number;
   zipName?: string;
   zipSizeBytes?: number;
   zipFileCount?: number;
@@ -180,6 +184,7 @@ export function qaTemplate(state: QaState = "pending"): QaItem[] {
     ["desktop", "Plays well on desktop (mouse / keyboard)"],
     ["size", "Size within limits (50 MB max, 20 MB mobile target)"],
     ["covers", "Cover art provided and readable at small size"],
+    ["preview-video", "Preview (ad) video 5-20s, landscape, shows real gameplay"],
     ["no-external", "No external ads, links or trackers inside the game"],
     ["age", "Content fits PEGI 12 or below"],
     ["controls", "How-to-play instructions match the actual controls"],
@@ -347,6 +352,8 @@ export const seededPublishedSubmissions: GameSubmission[] = testDevelopers.flatM
       supportsDesktop: game.supportsDesktop,
       coverGradient: game.gradient,
       coverName: `${game.slug}-cover.png`,
+      previewVideoName: `${game.slug}-preview.webm`,
+      previewVideoDurationSec: 4,
       zipName: `${game.slug}.zip`,
       zipSizeBytes: 4_200_000,
       zipFileCount: 24,
@@ -451,6 +458,10 @@ export interface SubmissionInput {
   supportsDesktop: boolean;
   coverGradient: [string, string];
   coverName?: string;
+  /** Hover preview (ad) video uploaded by the developer. */
+  previewVideoName?: string;
+  previewVideoSizeBytes?: number;
+  previewVideoDurationSec?: number;
   zipName?: string;
   zipSizeBytes?: number;
   zipFileCount?: number;
@@ -552,6 +563,10 @@ export interface SubmitFormDraft {
   supportsDesktop: boolean;
   coverGradient: [string, string];
   coverName?: string;
+  /** Hover preview (ad) video uploaded by the developer. */
+  previewVideoName?: string;
+  previewVideoSizeBytes?: number;
+  previewVideoDurationSec?: number;
   zipName?: string;
   zipSizeBytes?: number;
   zipFileCount?: number;

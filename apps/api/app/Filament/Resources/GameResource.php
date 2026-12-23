@@ -55,6 +55,8 @@ class GameResource extends Resource
                 Forms\Components\Textarea::make('instructions')->label('How to play')->rows(3),
                 Forms\Components\TextInput::make('build_path')->label('Build path / CDN URL'),
                 Forms\Components\TextInput::make('cover_path')->label('Cover path'),
+                Forms\Components\TextInput::make('preview_video_path')->label('Preview (ad) video path / CDN URL'),
+                Forms\Components\TextInput::make('preview_video_portrait_path')->label('Preview video portrait path'),
                 Forms\Components\TextInput::make('version')->maxLength(20),
                 Forms\Components\Toggle::make('featured'),
                 Forms\Components\Toggle::make('supports_mobile')->default(true),

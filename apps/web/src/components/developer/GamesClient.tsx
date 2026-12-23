@@ -159,7 +159,7 @@ export default function GamesClient() {
                     </div>
                     <p className="mt-0.5 truncate text-[13px] text-muted">
                       {categories.find((c) => c.slug === s.category)?.name ?? s.category} - v{s.version} -{" "}
-                      {s.zipName ? `${s.zipName} (${formatBytes(s.zipSizeBytes)})` : "No ZIP yet"}
+                      {s.zipName ? `${s.zipName} (${formatBytes(s.zipSizeBytes)})` : "No ZIP yet"}{s.previewVideoName ? ` - preview video ${s.previewVideoDurationSec ?? "?"}s` : ""}
                     </p>
                     <div className="mt-2.5 flex flex-wrap items-center gap-2">
                       <StatusChip status={s.status} />

@@ -7,6 +7,7 @@ import { games as allGames } from "@/lib/games";
 import { getRecent } from "@/lib/storage";
 import { track } from "@/lib/analytics";
 import { GameCover } from "./GameCard";
+import { PreviewVideo, useHoverPreview } from "./HoverPreview";
 import { ChevronIcon, PlayIcon, StarIcon } from "./icons";
 
 /**
@@ -23,16 +24,19 @@ export function GameTile({
   className?: string;
   portrait?: boolean;
 }) {
+  const preview = useHoverPreview(game);
   return (
     <Link
       href={`/game/${game.slug}`}
       onClick={() => track("game_card_click", { slug: game.slug, source: "home_rail" })}
+      {...preview.hoverProps}
       aria-label={`${game.title}${game.buildPath ? "" : " (coming soon)"}`}
       className={`group relative block shrink-0 snap-start overflow-hidden rounded-lg bg-[#17171d] ring-1 ring-white/5 transition duration-200 hover:z-10 hover:scale-[1.03] hover:ring-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 motion-reduce:transition-none motion-reduce:hover:scale-100 ${className}`}
     >
       <span className="absolute inset-0 [&>div]:h-full">
         <GameCover game={game} portrait={portrait} />
       </span>
+      <PreviewVideo game={game} videoRef={preview.videoRef} active={preview.active} />
       <span
         className="pointer-events-none absolute inset-0 flex bg-transparent opacity-0 transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
         aria-hidden="true"

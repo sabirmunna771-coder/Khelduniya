@@ -33,8 +33,8 @@ const steps = [
   },
   {
     icon: ImageIcon,
-    title: "3. Game details and cover",
-    text: "Add the title, category, tags, description, how-to-play instructions and orientation, plus cover art that stays readable at small thumbnail size.",
+    title: "3. Game details, cover and preview video",
+    text: "Add the title, category, tags, description, how-to-play instructions and orientation, plus cover art readable at thumbnail size and a 5-20 second preview (ad) video of real gameplay. The video plays muted when a player hovers your game tile, so they instantly see how the game plays.",
     color: "bg-violet-600"
   },
   {
@@ -65,6 +65,7 @@ const steps = [
 
 const requirements = [
   { icon: ArchiveIcon, text: "ZIP archive with index.html at the root (or inside one top folder)" },
+  { icon: PlayIcon, text: "Preview (ad) video: MP4/WebM, 5-20 seconds, landscape 16:9, max 20 MB - plays on tile hover" },
   { icon: LayersIcon, text: "50 MB maximum size, 20 MB target for fast mobile loading" },
   { icon: ImageIcon, text: "Cover art that stays readable at small thumbnail size" },
   { icon: ShieldIcon, text: "No external ads, links or trackers inside the game" },

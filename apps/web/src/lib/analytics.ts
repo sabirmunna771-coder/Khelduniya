@@ -10,7 +10,8 @@ export type AnalyticsEvent =
   | "rating"
   | "search"
   | "share"
-  | "report";
+  | "report"
+  | "preview_video_play";
 
 /**
  * First-party analytics helper.

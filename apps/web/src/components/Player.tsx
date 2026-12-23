@@ -11,6 +11,7 @@ import {
   toggleFavorite
 } from "@/lib/storage";
 import { GameCover } from "./GameCard";
+import { PreviewVideo, useHoverPreview } from "./HoverPreview";
 import {
   ExpandIcon,
   FlagIcon,
@@ -31,6 +32,7 @@ export default function Player({ game }: { game: Game }) {
   const [shared, setShared] = useState(false);
   const frameWrapRef = useRef<HTMLDivElement>(null);
   const startedAtRef = useRef<number | null>(null);
+  const preview = useHoverPreview(game);
 
   useEffect(() => {
     setFavorite(isFavorite(game.slug));
@@ -49,7 +51,13 @@ export default function Player({ game }: { game: Game }) {
     };
   }, [game.slug]);
 
+  useEffect(() => {
+    if (!started) preview.hoverProps.onMouseEnter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, game.slug]);
+
   function start() {
+    preview.hoverProps.onMouseLeave();
     if (!game.buildPath) return;
     setStarted(true);
     startedAtRef.current = Date.now();
@@ -126,6 +134,7 @@ export default function Player({ game }: { game: Game }) {
                 <div className="absolute inset-0">
                   <GameCover game={game} large hideBadges />
                 </div>
+                <PreviewVideo game={game} videoRef={preview.videoRef} active={preview.active} />
                 <div className="absolute inset-0 bg-black/55" />
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
                   {game.buildPath ? (

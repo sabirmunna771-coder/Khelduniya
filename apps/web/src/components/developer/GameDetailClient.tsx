@@ -210,6 +210,7 @@ export default function GameDetailClient({ id }: { id: string }) {
                     .join(" + ") || "None"
                 ],
                 ["Cover", submission.coverName ?? "Gradient fallback"],
+                ["Preview video", submission.previewVideoName ? `${submission.previewVideoName} (${submission.previewVideoDurationSec ?? "?"}s, plays on tile hover)` : "None uploaded"],
                 ["ZIP build", submission.zipName ?? "Not uploaded"],
                 ["Build size", formatBytes(submission.zipSizeBytes)],
                 ["Files in ZIP", submission.zipFileCount ? String(submission.zipFileCount) : "-"],

@@ -49,6 +49,9 @@ interface FormState {
   supportsDesktop: boolean;
   coverGradient: [string, string];
   coverName?: string;
+  previewVideoName?: string;
+  previewVideoSizeBytes?: number;
+  previewVideoDurationSec?: number;
   zipName?: string;
   zipSizeBytes?: number;
   zipFileCount?: number;
@@ -82,6 +85,7 @@ export default function SubmitClient() {
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
   const [zipResult, setZipResult] = useState<ZipInspection | null>(null);
   const [zipBusy, setZipBusy] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -108,6 +112,9 @@ export default function SubmitClient() {
           supportsDesktop: existing.supportsDesktop,
           coverGradient: existing.coverGradient,
           coverName: existing.coverName,
+          previewVideoName: existing.previewVideoName,
+          previewVideoSizeBytes: existing.previewVideoSizeBytes,
+          previewVideoDurationSec: existing.previewVideoDurationSec,
           zipName: existing.zipName,
           zipSizeBytes: existing.zipSizeBytes,
           zipFileCount: existing.zipFileCount,
@@ -221,6 +228,9 @@ export default function SubmitClient() {
       supportsDesktop: form.supportsDesktop,
       coverGradient: form.coverGradient,
       coverName: form.coverName,
+      previewVideoName: form.previewVideoName,
+      previewVideoSizeBytes: form.previewVideoSizeBytes,
+      previewVideoDurationSec: form.previewVideoDurationSec,
       zipName: form.zipName,
       zipSizeBytes: form.zipSizeBytes,
       zipFileCount: form.zipFileCount,
@@ -300,11 +310,54 @@ export default function SubmitClient() {
     patch({ coverName: file.name });
   }
 
+  function onPreviewVideoChosen(file: File | undefined) {
+    if (!file) return;
+    const fail = (msg: string) => setErrors((e) => ({ ...e, previewVideo: msg }));
+    if (!["video/mp4", "video/webm"].includes(file.type)) {
+      fail("Preview video must be MP4 or WebM.");
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      fail(`Preview video is ${formatBytes(file.size)} - maximum is 20 MB.`);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const probe = document.createElement("video");
+    probe.preload = "metadata";
+    probe.onloadedmetadata = () => {
+      const duration = probe.duration;
+      const ratio = probe.videoWidth / Math.max(1, probe.videoHeight);
+      if (!Number.isFinite(duration) || duration < 5 || duration > 20) {
+        URL.revokeObjectURL(url);
+        fail(`Preview video must be 5-20 seconds (yours is ${Math.round(duration || 0)}s).`);
+        return;
+      }
+      if (ratio < 1.4) {
+        URL.revokeObjectURL(url);
+        fail("Preview video should be landscape 16:9 so it fills the game tile.");
+        return;
+      }
+      setErrors((e) => ({ ...e, previewVideo: "" }));
+      if (videoPreview) URL.revokeObjectURL(videoPreview);
+      setVideoPreview(url);
+      patch({
+        previewVideoName: file.name,
+        previewVideoSizeBytes: file.size,
+        previewVideoDurationSec: Math.round(duration)
+      });
+    };
+    probe.onerror = () => {
+      URL.revokeObjectURL(url);
+      fail("That video could not be read. Try an MP4 (H.264) or WebM file.");
+    };
+    probe.src = url;
+  }
+
   return (
     <div className="py-4">
       <PageHeader
         title={editingId ? "Edit submission" : "Submit your game"}
-        subtitle="Four steps: details, cover art, your HTML5 ZIP build, then review. Drafts autosave on this device."
+        subtitle="Four steps: details, cover art + preview video, your HTML5 ZIP build, then review. Drafts autosave on this device."
         icon={<SendIcon className="h-6 w-6" />}
         crumbs={[
           { href: "/developer", label: "Developer" },
@@ -566,9 +619,30 @@ export default function SubmitClient() {
                 </div>
               </div>
             </div>
+            <div className="sm:col-span-2">
+              <span className={labelClass}>Preview (ad) video - plays when a player hovers your game tile</span>
+              <p className="mb-2 text-xs leading-relaxed text-muted">
+                Make a 5-20 second gameplay video (MP4 or WebM, landscape 16:9, max 20 MB).
+                It plays muted on hover so players instantly see how your game plays.
+                Record real gameplay, start with the most exciting moment, no logos or text overlays.
+              </p>
+              {videoPreview ? (
+                <video src={videoPreview} muted loop autoPlay playsInline controls className="aspect-video w-full max-w-md rounded-lg bg-black ring-1 ring-white/10" />
+              ) : null}
+              <label className="mt-2 flex max-w-md cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-white/20 bg-[#17171d] px-6 py-6 text-center transition hover:bg-[#1c1c22]">
+                <PlayIcon className="h-8 w-8 text-violet-300" />
+                <span className="text-sm font-bold text-white">{form.previewVideoName ? "Choose a different preview video" : "Upload preview video"}</span>
+                <span className="text-xs text-muted">
+                  {form.previewVideoName
+                    ? `${form.previewVideoName} (${formatBytes(form.previewVideoSizeBytes)}, ${form.previewVideoDurationSec ?? "?"}s). File uploads with the API launch; details are saved with your draft.`
+                    : "MP4/WebM, 5-20 seconds, 16:9, up to 20 MB."}
+                </span>
+                <input type="file" accept="video/mp4,video/webm" className="sr-only" onChange={(e) => onPreviewVideoChosen(e.target.files?.[0])} />
+              </label>
+              {errors.previewVideo && <p className={fieldErrorClass}><AlertIcon className="h-3.5 w-3.5" /> {errors.previewVideo}</p>}
+            </div>
           </div>
         )}
-
         {step === 2 && (
           <div>
             <label className="flex cursor-pointer flex-col items-center gap-2.5 rounded-lg border border-dashed border-white/20 bg-[#17171d] px-6 py-8 text-center transition hover:bg-[#1c1c22]">
@@ -687,6 +761,7 @@ export default function SubmitClient() {
                     .join(" + ") || "None"
                 ],
                 ["Cover", form.coverName ?? "Gradient fallback"],
+                ["Preview video", form.previewVideoName ? `${form.previewVideoName} (${form.previewVideoDurationSec ?? "?"}s)` : "None - hover will show cover only"],
                 [
                   "Build",
                   form.zipName

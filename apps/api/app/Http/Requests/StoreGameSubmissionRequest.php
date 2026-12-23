@@ -35,6 +35,9 @@ class StoreGameSubmissionRequest extends FormRequest
             'tags' => ['nullable', 'array', 'max:8'],
             'tags.*' => ['string', 'max:40'],
             'cover' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
+            // Hover preview (ad) video: 5-20s gameplay clip, max 20 MB.
+            'preview_video' => ['nullable', 'file', 'mimes:mp4,webm', 'max:20480'],
+            'preview_video_duration_sec' => ['nullable', 'integer', 'min:5', 'max:20'],
         ];
     }
 
