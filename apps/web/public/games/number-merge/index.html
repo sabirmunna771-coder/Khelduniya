@@ -62,7 +62,7 @@ background:linear-gradient(180deg,#fff7cc,#f59e0b);box-shadow:inset 0 4px 0 #fff
 </div>
 <p class="hint">Swipe, arrow keys or WASD to slide. Undo takes back your last move.</p>
 </main>
-<script>
+<script>(function(){try{var k="__kd_test__";localStorage.setItem(k,"1");localStorage.removeItem(k);}catch(e){var m={};var s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null}};Object.defineProperty(s,"length",{get:function(){return Object.keys(m).length}});try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();</script><script>
 "use strict";
 const $=id=>document.getElementById(id), N=4;
 let board,score,best=+(localStorage.getItem("kd-number-merge-best")||0),history=[],won=false,keep=false,over=false,muted=false,spawnIdx=-1,mergedSet=new Set();

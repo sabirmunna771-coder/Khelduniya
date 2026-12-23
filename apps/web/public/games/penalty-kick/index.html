@@ -14,7 +14,7 @@
 <div id="hint"></div>
 <div class="overlay" id="start"><h1>PENALTY<br>KICK</h1><p class="sub">Drag to aim at the goal, release, then tap to lock the power meter. Green is perfect — too much power flies over. Score 3+ of 5 to win; exactly 3 goes to sudden death. The keeper gets smarter every kick.</p><button class="btn" id="playBtn">PLAY</button></div>
 <div class="overlay hide" id="over"><h1 id="overTitle">FULL TIME</h1><div class="newbest" id="newBest"></div><div class="big" id="final"></div><p class="sub" id="finalBest"></p><button class="btn" id="againBtn">PLAY AGAIN</button></div>
-</div><script>
+</div><script>(function(){try{var k="__kd_test__";localStorage.setItem(k,"1");localStorage.removeItem(k);}catch(e){var m={};var s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null}};Object.defineProperty(s,"length",{get:function(){return Object.keys(m).length}});try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();</script><script>
 "use strict";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
@@ -105,7 +105,7 @@ let dragging=false;
 function pt(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 cv.addEventListener('pointerdown',e=>{
  const p=pt(e);
- if(state==='aim'){dragging=true;aim=p;banner='';cv.setPointerCapture(e.pointerId)}
+ if(state==='aim'){dragging=true;aim=p;banner='';(function(){try{cv.setPointerCapture(e.pointerId)}catch(_){}})()}
  else if(state==='power'){shoot()}
 });
 cv.addEventListener('pointermove',e=>{if(dragging&&state==='aim')aim=pt(e)});

@@ -62,7 +62,7 @@ h1{font-size:42px;font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.35)}
 <div class="final-score" id="finalScore">0</div><p id="overBest"></p>
 <button class="big-btn" id="restartBtn2">Play Again</button></div></div>
 
-<script>
+<script>(function(){try{var k="__kd_test__";localStorage.setItem(k,"1");localStorage.removeItem(k);}catch(e){var m={};var s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null}};Object.defineProperty(s,"length",{get:function(){return Object.keys(m).length}});try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();</script><script>
 "use strict";
 /* ---------- core data + physics helpers (node-tested) ---------- */
 var W=400,H=560,WALL=18,FLOOR=H-18,LINE_Y=118,DROP_Y=64;
@@ -379,7 +379,7 @@ function pointerX(e){
  return (e.clientX-rect.left)/rect.width*W;
 }
 var aiming=false;
-canvas.addEventListener("pointerdown",function(e){e.preventDefault();aiming=true;aimX=pointerX(e);canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener("pointerdown",function(e){e.preventDefault();aiming=true;aimX=pointerX(e);(function(){try{canvas.setPointerCapture(e.pointerId)}catch(_){}})()});
 canvas.addEventListener("pointermove",function(e){aimX=pointerX(e)});
 canvas.addEventListener("pointerup",function(e){aimX=pointerX(e);if(aiming)drop();aiming=false});
 canvas.addEventListener("pointercancel",function(){aiming=false});

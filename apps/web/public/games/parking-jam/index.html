@@ -788,7 +788,7 @@
   </div>
 </div>
 
-<script>
+<script>(function(){try{var k="__kd_test__";localStorage.setItem(k,"1");localStorage.removeItem(k);}catch(e){var m={};var s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null}};Object.defineProperty(s,"length",{get:function(){return Object.keys(m).length}});try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();</script><script>
 'use strict';
 /* ============================================================
    Parking Jam - standalone game. No external dependencies.
@@ -912,7 +912,7 @@ var boardEl, statusEl;
 var levelIdx = 0;          // 0-based
 var vehicles = [];         // {x,y,l,d,color,el}
 var moves = 0;
-var history = [];          // {veh, from, to} axis positions; to=6 is hero exit
+var undoStack = [];          // {veh, from, to} axis positions; to=6 is hero exit
 var selected = -1;
 var hintMove = null;       // {veh, to}
 var animating = false;
@@ -1132,7 +1132,7 @@ function updateHUD(){
   $('hudPar').textContent = LEVELS[levelIdx].par;
   var best = progress.best[levelIdx + 1];
   $('hudBest').textContent = best ? best : '-';
-  $('undoBtn').disabled = history.length === 0 || animating || won;
+  $('undoBtn').disabled = undoStack.length === 0 || animating || won;
   try { $('lot').classList.toggle('gate-open', vehicles.length > 0 && !won && rangeFor(0).canExit); } catch (err) {}
 }
 
@@ -1142,7 +1142,7 @@ function startLevel(idx){
   levelIdx = idx;
   progress.level = idx + 1;
   saveProgress();
-  moves = 0; history = []; selected = -1; hintMove = null;
+  moves = 0; undoStack = []; selected = -1; hintMove = null;
   boardEl.querySelectorAll('.car').forEach(function(n){ n.remove(); });
   clearOverlays();
   var cars = LEVELS[idx].cars;
@@ -1203,7 +1203,7 @@ function doMove(i, to){
   if (to === from) return;
   hintMove = null;
   moves++;
-  history.push({ veh:i, from:from, to:to });
+  undoStack.push({ veh:i, from:from, to:to });
   SFX.slide();
   animateSlide(i, to, function(){
     if (to === 6) { onWin(); return; }
@@ -1215,8 +1215,8 @@ function doMove(i, to){
 }
 
 function undo(){
-  if (animating || won || history.length === 0) return;
-  var last = history.pop();
+  if (animating || won || undoStack.length === 0) return;
+  var last = undoStack.pop();
   moves = Math.max(0, moves - 1);
   hintMove = null;
   selected = last.veh;

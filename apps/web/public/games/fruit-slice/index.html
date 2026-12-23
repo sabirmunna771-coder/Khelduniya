@@ -13,7 +13,7 @@
 <div class="hud"><div><div class="score" id="score">0</div><div class="best" id="best">BEST 0</div></div><div class="lives" id="lives"></div><button id="mute" aria-label="Mute">&#9834;</button></div>
 <div class="overlay" id="start"><h1>FRUIT<br>SLICE</h1><p class="sub">Swipe to slice the fruit. Chain slices in one swipe for combo bonuses. Miss a fruit or hit a bomb and you lose a life.</p><button class="btn" id="playBtn">PLAY</button></div>
 <div class="overlay hide" id="over"><h1>GAME OVER</h1><div class="newbest" id="newBest"></div><div class="big" id="final">0</div><p class="sub" id="finalBest"></p><button class="btn" id="againBtn">PLAY AGAIN</button></div>
-</div><script>
+</div><script>(function(){try{var k="__kd_test__";localStorage.setItem(k,"1");localStorage.removeItem(k);}catch(e){var m={};var s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null}};Object.defineProperty(s,"length",{get:function(){return Object.keys(m).length}});try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();</script><script>
 "use strict";
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
@@ -71,7 +71,7 @@ function bladeMove(x,y){
  lastPt={x,y};blade.push({x,y,t:0});if(blade.length>18)blade.shift();
 }
 function pt(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-cv.addEventListener('pointerdown',e=>{pointerDown=true;swipeCount=0;const p=pt(e);lastPt=p;blade=[{...p,t:0}];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{pointerDown=true;swipeCount=0;const p=pt(e);lastPt=p;blade=[{...p,t:0}];(function(){try{cv.setPointerCapture(e.pointerId)}catch(_){}})()});
 cv.addEventListener('pointermove',e=>{if(pointerDown)bladeMove(pt(e).x,pt(e).y)});
 function endPointer(){if(pointerDown&&swipeCount>=3&&state==='play'){}pointerDown=false;lastPt=null;swipeCount=0}
 cv.addEventListener('pointerup',endPointer);cv.addEventListener('pointercancel',endPointer);

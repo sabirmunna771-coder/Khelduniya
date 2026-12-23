@@ -123,7 +123,7 @@ h1{font-size:40px;font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.35)}
 <div class="overlay hidden" id="winOverlay"><div class="panel"><h1>Puzzle Solved</h1><p id="winStats"></p>
 <button class="big-btn" id="winNewBtn">New Puzzle</button><br><button class="ghost-btn" id="winDailyBtn">Today's Daily</button></div></div>
 
-<script>
+<script>(function(){try{var k="__kd_test__";localStorage.setItem(k,"1");localStorage.removeItem(k);}catch(e){var m={};var s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null}};Object.defineProperty(s,"length",{get:function(){return Object.keys(m).length}});try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();</script><script>
 "use strict";
 /* ---------- core logic (node-tested) ---------- */
 function mulberry32(seed){

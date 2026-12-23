@@ -83,7 +83,7 @@ h1{font-size:42px;font-weight:900;letter-spacing:.5px;text-shadow:0 4px 0 rgba(0
 <div class="final-score" id="finalScore">0</div><p id="overBest"></p>
 <button class="big-btn" id="restartBtn2">Play Again</button></div></div>
 
-<script>
+<script>(function(){try{var k="__kd_test__";localStorage.setItem(k,"1");localStorage.removeItem(k);}catch(e){var m={};var s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null}};Object.defineProperty(s,"length",{get:function(){return Object.keys(m).length}});try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(_){}}})();</script><script>
 "use strict";
 /* ---------- core logic (also exercised by node tests) ---------- */
 var N=8;
@@ -298,7 +298,7 @@ slotEls.forEach(function(slot,i){
   if(!started||paused||over||lock||tray[i].used)return;
   e.preventDefault();
   drag={i:i,startX:e.clientX,startY:e.clientY,moved:false,row:null,col:null};
-  slot.setPointerCapture(e.pointerId);
+  try{slot.setPointerCapture(e.pointerId);}catch(_){}
  });
  slot.addEventListener("pointermove",function(e){
   if(!drag||drag.i!==i)return;
