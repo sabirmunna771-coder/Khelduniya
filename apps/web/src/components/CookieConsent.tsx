@@ -20,8 +20,8 @@ export default function CookieConsent() {
   }
 
   return (
-    <div className="panel fixed inset-x-3 bottom-24 z-50 mx-auto max-w-2xl rounded-lg p-4 sm:inset-x-5 lg:bottom-5" role="dialog" aria-label="Cookie consent">
-      <p className="text-sm leading-relaxed text-white">
+    <div className="panel fixed inset-x-3 bottom-20 z-50 mx-auto max-w-2xl rounded-lg p-3 sm:inset-x-5 lg:bottom-5" role="dialog" aria-label="Cookie consent">
+      <p className="text-xs leading-relaxed text-white">
         We use cookies to remember your favorites, recently played games and to measure which games
         players love. Read our{" "}
         <Link href="/cookies" className="font-semibold text-violet-300 underline hover:text-violet-200">cookie policy</Link> and{" "}

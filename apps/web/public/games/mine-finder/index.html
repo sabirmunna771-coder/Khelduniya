@@ -177,4 +177,6 @@ bd.addEventListener("keydown",e=>{const t=e.target.closest(".tile");if(!t)return
  if(e.key==="Enter"||e.key===" "){e.preventDefault();flagMode?toggleFlag(i):dig(i);bd.children[i]&&bd.children[i].focus();}
  if(e.key==="f"||e.key==="F"){toggleFlag(i);bd.children[i]&&bd.children[i].focus();}});
 $("startBadge").innerHTML=MINE;muteIcon();newGame();
+</script><script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
+(function(){function fit(){try{document.documentElement.style.zoom='';var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var ih=window.innerHeight;if(h>ih+4){document.documentElement.style.zoom=Math.max(.55,ih/h*.92);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('load',function(){setTimeout(fit,60);setTimeout(fit,600);});setTimeout(fit,60);})();
 </script></body></html>

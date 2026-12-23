@@ -119,7 +119,13 @@ export default function Player({ game }: { game: Game }) {
         ref={frameWrapRef}
         className="relative overflow-hidden rounded-lg bg-black ring-1 ring-white/10"
       >
-          <div className="relative aspect-[16/10] w-full sm:aspect-[16/9]">
+          <div
+            className={
+              game.orientation === "landscape"
+                ? "relative aspect-[16/9] w-full"
+                : "relative mx-auto h-[min(86dvh,780px)] w-full max-w-[520px]"
+            }
+          >
             {started && game.buildPath ? (
               <iframe
                 src={game.buildPath}
@@ -136,7 +142,7 @@ export default function Player({ game }: { game: Game }) {
                 </div>
                 <PreviewVideo game={game} videoRef={preview.videoRef} active={preview.active} />
                 <div className="absolute inset-0 bg-black/55" />
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                <div className="absolute inset-0 flex flex-col items-center justify-start p-6 pt-[16%] text-center">
                   {game.buildPath ? (
                     <>
                       <p className="text-sm font-semibold text-white/80">{game.title}</p>

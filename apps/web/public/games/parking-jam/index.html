@@ -140,7 +140,8 @@
     outline:none;
   }
   .car .body { position:relative; width:100%; height:100%; filter:drop-shadow(0 7px 7px rgba(0,0,0,.5)); }
-  .car svg { display:block; width:100%; height:100%; }
+  .car svg { display:block; width:100%; height:100%; pointer-events:none; }
+  .hint-arrow svg, .marker, .ghost { pointer-events:none; }
   .car.dragging { cursor:grabbing; z-index:8; transition:none; }
   .car.dragging .body { filter:drop-shadow(0 14px 14px rgba(0,0,0,.6)) brightness(1.07); }
   .car.selected { z-index:7; }
@@ -1628,5 +1629,7 @@ document.addEventListener('DOMContentLoaded', function(){
 })();
 
 </script>
-</body>
+<script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
+(function(){function fit(){try{document.documentElement.style.zoom='';var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var ih=window.innerHeight;if(h>ih+4){document.documentElement.style.zoom=Math.max(.55,ih/h*.92);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('load',function(){setTimeout(fit,60);setTimeout(fit,600);});setTimeout(fit,60);})();
+</script></body>
 </html>
