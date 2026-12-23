@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sudoku Daily - KhelDuniya</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}body{font-family:Nunito,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff;overflow:hidden;
+background:radial-gradient(120% 70% at 50% -10%,#0ea5e9 0,transparent 52%),radial-gradient(90% 60% at 92% 110%,#7c3aed 0,transparent 55%),radial-gradient(70% 50% at 4% 92%,#059669 0,transparent 58%),linear-gradient(180deg,#082f49,#0c1a3a 55%,#070b24)}
+.orb{position:fixed;border-radius:50%;filter:blur(48px);opacity:.45;pointer-events:none}
+#app{position:relative;z-index:1;margin:0 auto;width:100%;max-width:480px;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:12px 14px calc(10px + env(safe-area-inset-bottom));gap:9px}
+#hud{width:100%;display:flex;gap:8px;align-items:stretch}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.06) 55%,rgba(14,165,233,.16));border:1px solid rgba(255,255,255,.36);box-shadow:0 6px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.42);border-radius:18px;backdrop-filter:blur(8px)}
+#infoBox{flex:1;padding:6px 14px;display:flex;align-items:center;gap:12px;min-width:0}
+#modeLab{font-size:16px;font-weight:900;white-space:nowrap}
+#subLab{font-size:11.5px;font-weight:800;opacity:.78;white-space:nowrap}
+#timer{margin-left:auto;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;color:#bae6fd}
+#mistakes{font-size:12px;font-weight:900;color:#fca5a5;white-space:nowrap}
+.icon-btn{width:48px;flex:0 0 48px;border:1px solid rgba(255,255,255,.36);cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center}
+.icon-btn:active{transform:scale(.92)}.icon-btn svg{width:22px;height:22px}
+#diffRow{width:100%;display:flex;gap:8px}
+.diff-btn{flex:1;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.09);color:#fff;font-family:inherit;font-weight:900;font-size:14px;padding:9px 0;border-radius:99px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.diff-btn.active{background:linear-gradient(180deg,#7dd3fc,#0284c7);box-shadow:0 4px 0 #075985,inset 0 2px 3px rgba(255,255,255,.7);color:#fff}
+#boardWrap{width:100%;display:flex;justify-content:center;flex:1;min-height:0;align-items:center}
+#board{position:relative;width:min(100%,calc(100dvh - 395px));min-width:288px;max-width:452px;aspect-ratio:1;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);padding:8px;border-radius:22px;
+background:linear-gradient(165deg,rgba(12,74,110,.82),rgba(12,26,58,.9));border:1.5px solid rgba(255,255,255,.4);box-shadow:0 20px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+#board.hidden-board .cell{visibility:hidden}
+.cell{position:relative;border:0.5px solid rgba(255,255,255,.22);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;font-size:clamp(17px,5.4vw,26px);color:#e0f2fe;user-select:none}
+.cell.br{border-right:2.5px solid rgba(186,230,253,.85)}
+.cell.bb{border-bottom:2.5px solid rgba(186,230,253,.85)}
+.cell.tl{border-radius:14px 0 0 0}.cell.tr{border-radius:0 14px 0 0}.cell.bl{border-radius:0 0 0 14px}.cell.brc{border-radius:0 0 14px 0}
+.cell.peer{background:rgba(125,211,252,.20)}
+.cell.same{background:rgba(253,224,71,.38);color:#fff}
+.cell.selected{background:linear-gradient(160deg,#38bdf8,#0369a1);color:#fff;box-shadow:inset 0 2px 4px rgba(255,255,255,.65),inset 0 -4px 7px rgba(0,0,0,.3),0 0 0 2px #bae6fd;z-index:1}
+.cell.given{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.cell.user{color:#7dd3fc}
+.cell.wrong{color:#fca5a5;background:rgba(220,38,38,.32)}
+.cell.conflict{color:#fecaca;background:rgba(220,38,38,.45)}
+.cell.hinted{color:#86efac}
+.cell.pop{animation:pop .22s cubic-bezier(.3,1.7,.4,1)}
+@keyframes pop{from{transform:scale(.55)}to{transform:scale(1)}}
+.notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);pointer-events:none}
+.notes i{font-style:normal;font-size:clamp(8px,2.4vw,11px);font-weight:800;color:#bae6fd;display:flex;align-items:center;justify-content:center;line-height:1}
+#tools{width:100%;max-width:452px;display:flex;gap:8px}
+.tool{flex:1;border:1.5px solid rgba(255,255,255,.34);background:linear-gradient(165deg,rgba(255,255,255,.18),rgba(255,255,255,.06));color:#fff;font-family:inherit;font-weight:900;font-size:12.5px;padding:8px 2px;border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 5px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.tool svg{width:20px;height:20px}.tool:active{transform:scale(.93)}
+.tool.active{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#451a03;box-shadow:0 4px 0 #92400e}
+.tool:disabled{opacity:.42;cursor:default}
+#pad{width:100%;max-width:452px;display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.pad-btn{position:relative;aspect-ratio:.82;border:none;cursor:pointer;font-family:inherit;font-size:clamp(19px,5.6vw,27px);font-weight:900;color:#082f49;border-radius:15px;
+background:linear-gradient(165deg,#ffffff,#bae6fd 58%,#7dd3fc);box-shadow:0 5px 0 #0369a1,0 9px 16px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.95);transition:transform .1s}
+.pad-btn::after{content:"";position:absolute;inset:5% 12% 62% 12%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.85),transparent);pointer-events:none}
+.pad-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0369a1}
+.pad-btn small{position:absolute;bottom:2px;left:0;right:0;font-size:9.5px;font-weight:900;color:#0369a1;opacity:.75}
+.pad-btn.done{opacity:.32;pointer-events:none}
+#newRow{width:100%;max-width:452px;display:flex;gap:8px}
+.new-btn{flex:1;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:900;font-size:14px;padding:10px 0;border-radius:99px;cursor:pointer}
+.new-btn:active{transform:scale(.96)}
+.overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(4,20,40,.66);backdrop-filter:blur(6px);padding:16px;transition:opacity .25s}
+.overlay.hidden{opacity:0;pointer-events:none}
+.panel{width:100%;max-width:420px;border-radius:28px;padding:28px 24px;text-align:center;background:linear-gradient(170deg,rgba(2,132,199,.94),rgba(12,44,92,.96) 60%,rgba(8,20,52,.98));border:1.5px solid rgba(255,255,255,.42);box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.mini-grid{display:grid;grid-template-columns:repeat(3,34px);gap:4px;justify-content:center;margin-bottom:14px}
+.mini-grid i{height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:17px;background:linear-gradient(160deg,#fff,#bae6fd);color:#0369a1;box-shadow:0 3px 0 #075985,inset 0 2px 3px rgba(255,255,255,.9)}
+.mini-grid i.hl{background:linear-gradient(160deg,#fde68a,#f59e0b);color:#451a03;box-shadow:0 3px 0 #92400e}
+h1{font-size:40px;font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.panel p{margin:10px 0 16px;font-weight:700;opacity:.94;line-height:1.45}
+.big-btn{border:none;cursor:pointer;font-family:inherit;font-size:19px;font-weight:900;color:#451a03;padding:14px 36px;border-radius:99px;background:linear-gradient(180deg,#fde68a,#f59e0b);box-shadow:0 6px 0 #92400e,0 14px 26px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.85);transition:transform .12s;margin:4px}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #92400e}
+.ghost-btn{margin:6px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:900;font-size:15px;padding:11px 26px;border-radius:99px;cursor:pointer}
+.start-diffs{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.confetti{position:fixed;top:-14px;z-index:11000;width:10px;height:16px;border-radius:3px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108dvh) rotate(720deg);opacity:.85}}
+@media(max-height:700px){#board{width:min(100%,calc(100dvh - 360px))}.pad-btn{aspect-ratio:1.05}}
+</style></head><body>
+<div class="orb" style="width:220px;height:220px;background:#0284c7;top:-70px;left:-60px"></div>
+<div class="orb" style="width:190px;height:190px;background:#7c3aed;bottom:-60px;right:-50px"></div>
+<div id="app">
+ <div id="hud">
+  <div id="infoBox" class="glass">
+   <div><div id="modeLab">Daily Puzzle</div><div id="subLab">Medium</div></div>
+   <div id="mistakes">Mistakes 0/3</div>
+   <div id="timer">00:00</div>
+  </div>
+  <button class="icon-btn glass" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+  <button class="icon-btn glass" id="muteBtn" aria-label="Sound"></button>
+ </div>
+ <div id="diffRow">
+  <button class="diff-btn" data-diff="easy">Easy</button>
+  <button class="diff-btn active" data-diff="medium">Medium</button>
+  <button class="diff-btn" data-diff="hard">Hard</button>
+ </div>
+ <div id="boardWrap"><div id="board"></div></div>
+ <div id="tools">
+  <button class="tool" id="undoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
+  <button class="tool" id="eraseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3a2 2 0 0 1 0-2.8L12 4.6a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L13 20.4"/><path d="M7 21h13"/></svg>Erase</button>
+  <button class="tool" id="notesBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5Z"/></svg><span id="notesLab">Notes Off</span></button>
+  <button class="tool" id="hintBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg><span id="hintLab">Hint</span></button>
+ </div>
+ <div id="pad"></div>
+ <div id="newRow">
+  <button class="new-btn" id="dailyBtn">Today's Daily</button>
+  <button class="new-btn" id="newBtn">New Random Game</button>
+ </div>
+</div>
+
+<div class="overlay" id="startOverlay"><div class="panel">
+ <div class="mini-grid"><i>5</i><i>3</i><i class="hl">9</i><i>6</i><i class="hl">7</i><i>2</i><i>1</i><i>9</i><i>8</i></div>
+ <h1>Sudoku Daily</h1><p>Fill every row, column and 3 x 3 box with the numbers 1 to 9. A fresh seeded puzzle every day.</p>
+ <div class="start-diffs">
+  <button class="diff-btn start-diff" data-diff="easy">Easy</button>
+  <button class="diff-btn start-diff active" data-diff="medium">Medium</button>
+  <button class="diff-btn start-diff" data-diff="hard">Hard</button>
+ </div>
+ <button class="big-btn" id="playDailyBtn">Play Daily</button><br>
+ <button class="ghost-btn" id="playRandomBtn">Random Puzzle</button>
+</div></div>
+
+<div class="overlay hidden" id="pauseOverlay"><div class="panel"><h1>Paused</h1><p>The board is hidden while the timer rests.</p>
+<button class="big-btn" id="resumeBtn">Resume</button><br><button class="ghost-btn" id="restartBtn1">Restart Puzzle</button></div></div>
+
+<div class="overlay hidden" id="failOverlay"><div class="panel"><h1>Three Mistakes</h1><p>That is three wrong numbers. Keep going for practice, or start this puzzle again.</p>
+<button class="big-btn" id="keepBtn">Keep Playing</button><br><button class="ghost-btn" id="restartBtn2">Restart Puzzle</button></div></div>
+
+<div class="overlay hidden" id="winOverlay"><div class="panel"><h1>Puzzle Solved</h1><p id="winStats"></p>
+<button class="big-btn" id="winNewBtn">New Puzzle</button><br><button class="ghost-btn" id="winDailyBtn">Today's Daily</button></div></div>
+
+<script>
+"use strict";
+/* ---------- core logic (node-tested) ---------- */
+function mulberry32(seed){
+ var a=seed>>>0;
+ return function(){
+  a|=0;a=a+0x6D2B79F5|0;
+  var t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;
+  return((t^t>>>14)>>>0)/4294967296;
+ };
+}
+function hashSeed(str){
+ var h=2166136261;
+ for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+ return h>>>0;
+}
+function shuffled(arr,rng){
+ var a=arr.slice();
+ for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}
+ return a;
+}
+function peersOf(idx){
+ var r=Math.floor(idx/9),c=idx%9,set={},out=[],i;
+ for(i=0;i<9;i++){set[r*9+i]=1;set[i*9+c]=1}
+ var br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+ for(var dr=0;dr<3;dr++)for(var dc=0;dc<3;dc++)set[(br+dr)*9+bc+dc]=1;
+ delete set[idx];
+ Object.keys(set).forEach(function(k){out.push(+k)});
+ return out;
+}
+var PEERS=[];for(var pi=0;pi<81;pi++)PEERS.push(peersOf(pi));
+function candidates(grid,idx){
+ var used={},out=[];
+ PEERS[idx].forEach(function(p){if(grid[p])used[grid[p]]=1});
+ for(var n=1;n<=9;n++)if(!used[n])out.push(n);
+ return out;
+}
+function generateSolution(rng){
+ var grid=new Array(81).fill(0);
+ function fill(pos){
+  if(pos===81)return true;
+  /* pick empty cell with fewest candidates (MRV) for speed */
+  var best=-1,bestCands=null;
+  for(var i=0;i<81;i++)if(!grid[i]){
+   var cs=candidates(grid,i);
+   if(cs.length===0)return false;
+   if(!bestCands||cs.length<bestCands.length){best=i;bestCands=cs;if(cs.length===1)break}
+  }
+  if(best===-1)return true;
+  var order=shuffled(bestCands,rng);
+  for(var k=0;k<order.length;k++){
+   grid[best]=order[k];
+   if(fill(pos+1))return true;
+   grid[best]=0;
+  }
+  return false;
+ }
+ fill(0);
+ return grid;
+}
+function countSolutions(grid,limit){
+ var g=grid.slice(),count=0;
+ function solve(){
+  if(count>=limit)return;
+  var best=-1,bestCands=null;
+  for(var i=0;i<81;i++)if(!g[i]){
+   var cs=candidates(g,i);
+   if(cs.length===0)return;
+   if(!bestCands||cs.length<bestCands.length){best=i;bestCands=cs;if(cs.length===1)break}
+  }
+  if(best===-1){count++;return}
+  for(var k=0;k<bestCands.length;k++){
+   g[best]=bestCands[k];solve();g[best]=0;
+   if(count>=limit)return;
+  }
+ }
+ solve();
+ return count;
+}
+var CLUES={easy:42,medium:33,hard:27};
+function generatePuzzle(seed,difficulty){
+ var rng=mulberry32(seed);
+ var solution=generateSolution(rng);
+ var puzzle=solution.slice();
+ var order=shuffled(Array.from({length:81},function(_,i){return i}),rng);
+ var target=CLUES[difficulty]||33,clues=81;
+ for(var k=0;k<order.length&&clues>target;k++){
+  var idx=order[k],saved=puzzle[idx];
+  puzzle[idx]=0;
+  if(countSolutions(puzzle,2)!==1){puzzle[idx]=saved}
+  else clues--;
+ }
+ return{puzzle:puzzle,solution:solution,clues:clues};
+}
+function isSolved(board,solution){
+ for(var i=0;i<81;i++)if(board[i]!==solution[i])return false;
+ return true;
+}
+function conflicts(board){
+ var bad={};
+ for(var i=0;i<81;i++){
+  if(!board[i])continue;
+  PEERS[i].forEach(function(p){if(board[p]===board[i]){bad[i]=1;bad[p]=1}});
+ }
+ return bad;
+}
+/* ---------- game ---------- */
+var $=function(id){return document.getElementById(id)};
+var boardEl=$("board"),padEl=$("pad");
+var difficulty="medium",mode="daily";
+var puzzle,solution,board,given,hinted,notes,selected=-1,notesMode=false;
+var mistakes=0,hintsUsed=0,seconds=0,timerId=null,started=false,paused=false,won=false,failedSoft=false;
+var history=[];
+var muted=localStorage.getItem("kd_muted")==="1";
+var cellEls=[];
+for(var i0=0;i0<81;i0++){
+ var r0=Math.floor(i0/9),c0=i0%9;
+ var d=document.createElement("div");
+ d.className="cell"+(c0%3===2&&c0<8?" br":"")+(r0%3===2&&r0<8?" bb":"")
+  +(i0===0?" tl":"")+(i0===8?" tr":"")+(i0===72?" bl":"")+(i0===80?" brc":"");
+ d.dataset.i=i0;boardEl.appendChild(d);cellEls.push(d);
+}
+var padBtns=[];
+for(var n0=1;n0<=9;n0++){
+ (function(n){
+  var b=document.createElement("button");b.className="pad-btn";
+  b.innerHTML=n+"<small></small>";
+  b.onclick=function(){inputNumber(n)};
+  padEl.appendChild(b);padBtns.push(b);
+ })(n0);
+}
+var AC=null;
+function beep(f,dur,type,vol,when){
+ if(muted)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  var t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(vol||0.14,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.02);
+ }catch(e){}
+}
+function updateMute(){
+ $("muteBtn").innerHTML=muted
+  ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>'
+  :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
+}
+$("muteBtn").onclick=function(){muted=!muted;localStorage.setItem("kd_muted",muted?"1":"0");updateMute();if(!muted)beep(660,.1)};
+updateMute();
+function fmt(s){var m=Math.floor(s/60),ss=s%60;return(m<10?"0":"")+m+":"+(ss<10?"0":"")+ss}
+function todayKey(){
+ var d=new Date();
+ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function bestKey(){return "kd_sudoku_best_"+difficulty}
+function startGame(newMode){
+ mode=newMode;
+ var seed=(mode==="daily")
+  ?hashSeed("khelduniya-sudoku-"+todayKey()+"-"+difficulty)
+  :Math.floor(Math.random()*2147483647);
+ var gen=generatePuzzle(seed,difficulty);
+ puzzle=gen.puzzle;solution=gen.solution;
+ board=puzzle.slice();
+ given=puzzle.map(function(v){return v!==0});
+ hinted=new Array(81).fill(false);
+ notes=Array.from({length:81},function(){return new Set()});
+ selected=board.indexOf(0);
+ mistakes=0;hintsUsed=0;seconds=0;won=false;failedSoft=false;paused=false;history=[];notesMode=false;
+ $("modeLab").textContent=(mode==="daily"?"Daily Puzzle":"Random Puzzle");
+ var best=localStorage.getItem(bestKey());
+ $("subLab").textContent=difficulty[0].toUpperCase()+difficulty.slice(1)
+  +(mode==="daily"?"  -  "+todayKey():"")
+  +(best?"  -  Best "+fmt(+best):"");
+ document.querySelectorAll(".diff-btn").forEach(function(b){
+  b.classList.toggle("active",b.dataset.diff===difficulty);
+ });
+ boardEl.classList.remove("hidden-board");
+ updateNotesBtn();render();startTimer();
+}
+function startTimer(){
+ clearInterval(timerId);
+ timerId=setInterval(function(){
+  if(started&&!paused&&!won){seconds++;$("timer").textContent=fmt(seconds)}
+ },1000);
+ $("timer").textContent=fmt(seconds);
+}
+function snapshot(){
+ history.push({
+  board:board.slice(),hinted:hinted.slice(),mistakes:mistakes,
+  notes:notes.map(function(s){return new Set(s)})
+ });
+ if(history.length>200)history.shift();
+}
+function render(popIdx){
+ var bad=conflicts(board);
+ var selVal=selected>=0?board[selected]:0;
+ var peerSet={};
+ if(selected>=0)PEERS[selected].forEach(function(p){peerSet[p]=1});
+ for(var i=0;i<81;i++){
+  var el=cellEls[i];
+  var base=el.className.split(" ").filter(function(c){
+   return["cell","br","bb","tl","tr","bl","brc"].indexOf(c)>=0;
+  }).join(" ");
+  var cls=base;
+  if(peerSet[i])cls+=" peer";
+  if(selVal&&board[i]===selVal&&i!==selected)cls+=" same";
+  if(i===selected)cls+=" selected";
+  if(given[i])cls+=" given";else if(board[i])cls+=" user";
+  if(hinted[i])cls+=" hinted";
+  if(board[i]&&!given[i]&&board[i]!==solution[i])cls+=" wrong";
+  else if(bad[i])cls+=" conflict";
+  if(i===popIdx)cls+=" pop";
+  el.className=cls;
+  if(board[i]){el.textContent=board[i]}
+  else if(notes[i].size){
+   var html='<div class="notes">';
+   for(var n=1;n<=9;n++)html+="<i>"+(notes[i].has(n)?n:"")+"</i>";
+   el.innerHTML=html+"</div>";
+  }else el.textContent="";
+ }
+ for(var n2=1;n2<=9;n2++){
+  var placed=0;
+  for(var j=0;j<81;j++)if(board[j]===n2&&board[j]===solution[j])placed++;
+  var btn=padBtns[n2-1];
+  btn.querySelector("small").textContent=(9-placed)+" left";
+  btn.classList.toggle("done",placed>=9);
+ }
+ $("mistakes").textContent="Mistakes "+mistakes+"/3";
+ $("undoBtn").disabled=!history.length;
+ $("hintLab").textContent="Hint"+(hintsUsed?" ("+hintsUsed+")":"");
+}
+function checkWin(){
+ if(!isSolved(board,solution))return false;
+ won=true;clearInterval(timerId);
+ [523,659,784,1046,1318].forEach(function(f,i){beep(f,.3,"triangle",.17,i*.11)});
+ var prevBest=localStorage.getItem(bestKey());
+ var isBest=!prevBest||seconds<+prevBest;
+ if(isBest)localStorage.setItem(bestKey(),seconds);
+ /* score record for portal consistency */
+ var prevScore=+(localStorage.getItem("kd_sudoku_best_score")||0);
+ var sc=Math.max(100,3000-seconds*2-mistakes*150-hintsUsed*100);
+ if(sc>prevScore)localStorage.setItem("kd_sudoku_best_score",sc);
+ $("winStats").innerHTML="Time <b>"+fmt(seconds)+"</b> &nbsp; Mistakes <b>"+mistakes+"</b> &nbsp; Hints <b>"+hintsUsed+"</b>"
+  +"<br>"+difficulty[0].toUpperCase()+difficulty.slice(1)+" "+(mode==="daily"?"daily":"random")
+  +(isBest?" - new best time!":" - best "+fmt(+prevBest));
+ celebrate();
+ setTimeout(function(){$("winOverlay").classList.remove("hidden")},650);
+ return true;
+}
+function celebrate(){
+ var colors=["#38bdf8","#f59e0b","#34d399","#f472b6","#a78bfa","#fde68a"];
+ for(var i=0;i<70;i++){
+  var c=document.createElement("div");c.className="confetti";
+  c.style.left=Math.random()*100+"vw";
+  c.style.background=colors[i%colors.length];
+  c.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+  c.style.animationDelay=(Math.random()*0.5)+"s";
+  document.body.appendChild(c);
+  (function(el){setTimeout(function(){el.remove()},3800)})(c);
+ }
+}
+function inputNumber(n){
+ if(!started||paused||won||selected<0||given[selected])return;
+ if(notesMode){
+  if(board[selected])return;
+  snapshot();
+  if(notes[selected].has(n))notes[selected].delete(n);else notes[selected].add(n);
+  beep(500,.06,"triangle",.08);render();return;
+ }
+ if(board[selected]===n)return;
+ snapshot();
+ board[selected]=n;notes[selected].clear();hinted[selected]=false;
+ if(n===solution[selected]){
+  beep(620,.1,"triangle",.14);beep(930,.12,"sine",.11,.05);
+  PEERS[selected].forEach(function(p){notes[p].delete(n)});
+  render(selected);checkWin();
+ }else{
+  mistakes++;beep(170,.2,"square",.09);
+  render(selected);
+  if(mistakes>=3&&!failedSoft){
+   failedSoft=true;
+   setTimeout(function(){$("failOverlay").classList.remove("hidden")},350);
+  }
+ }
+}
+function erase(){
+ if(!started||paused||won||selected<0||given[selected])return;
+ if(!board[selected]&&!notes[selected].size)return;
+ snapshot();board[selected]=0;notes[selected].clear();hinted[selected]=false;
+ beep(340,.08,"triangle",.1);render();
+}
+function undo(){
+ if(!history.length||paused||won)return;
+ var s=history.pop();
+ board=s.board;hinted=s.hinted;mistakes=s.mistakes;notes=s.notes;
+ beep(440,.08,"triangle",.1);render();
+}
+function hint(){
+ if(!started||paused||won)return;
+ var target=-1;
+ if(selected>=0&&!given[selected]&&board[selected]!==solution[selected])target=selected;
+ else{
+  var empties=[];
+  for(var i=0;i<81;i++)if(board[i]!==solution[i])empties.push(i);
+  if(!empties.length)return;
+  target=empties[Math.floor(Math.random()*empties.length)];
+ }
+ snapshot();
+ board[target]=solution[target];notes[target].clear();hinted[target]=true;
+ hintsUsed++;selected=target;
+ PEERS[target].forEach(function(p){notes[p].delete(solution[target])});
+ beep(880,.14,"triangle",.14);beep(1174,.16,"sine",.11,.07);
+ render(target);checkWin();
+}
+function updateNotesBtn(){
+ $("notesBtn").classList.toggle("active",notesMode);
+ $("notesLab").textContent=notesMode?"Notes On":"Notes Off";
+}
+cellEls.forEach(function(el,i){
+ el.addEventListener("pointerdown",function(e){
+  e.preventDefault();if(!started||paused)return;
+  selected=i;beep(520,.05,"triangle",.06);render();
+ });
+});
+$("notesBtn").onclick=function(){notesMode=!notesMode;updateNotesBtn();beep(560,.07,"triangle",.1)};
+$("eraseBtn").onclick=erase;
+$("undoBtn").onclick=undo;
+$("hintBtn").onclick=hint;
+document.addEventListener("keydown",function(e){
+ if(!started||paused)return;
+ if(e.key>="1"&&e.key<="9")inputNumber(+e.key);
+ else if(e.key==="Backspace"||e.key==="Delete"||e.key==="0"){e.preventDefault();erase()}
+ else if(e.key==="n"||e.key==="N"){notesMode=!notesMode;updateNotesBtn()}
+ else if(e.key==="h"||e.key==="H")hint();
+ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo()}
+ else if(e.key.indexOf("Arrow")===0){
+  e.preventDefault();
+  if(selected<0)selected=0;
+  var r=Math.floor(selected/9),c=selected%9;
+  if(e.key==="ArrowUp")r=Math.max(0,r-1);
+  if(e.key==="ArrowDown")r=Math.min(8,r+1);
+  if(e.key==="ArrowLeft")c=Math.max(0,c-1);
+  if(e.key==="ArrowRight")c=Math.min(8,c+1);
+  selected=r*9+c;render();
+ }
+});
+document.querySelectorAll(".diff-btn").forEach(function(b){
+ b.onclick=function(){
+  difficulty=b.dataset.diff;
+  document.querySelectorAll(".diff-btn").forEach(function(x){
+   x.classList.toggle("active",x.dataset.diff===difficulty);
+  });
+  beep(600,.07,"triangle",.1);
+  if(started&&$("startOverlay").classList.contains("hidden"))startGame(mode);
+ };
+});
+$("dailyBtn").onclick=function(){started=true;startGame("daily")};
+$("newBtn").onclick=function(){started=true;startGame("random")};
+$("playDailyBtn").onclick=function(){started=true;$("startOverlay").classList.add("hidden");startGame("daily");beep(660,.12,"triangle",.15)};
+$("playRandomBtn").onclick=function(){started=true;$("startOverlay").classList.add("hidden");startGame("random");beep(660,.12,"triangle",.15)};
+$("pauseBtn").onclick=function(){
+ if(!started||won)return;paused=true;boardEl.classList.add("hidden-board");
+ $("pauseOverlay").classList.remove("hidden");
+};
+$("resumeBtn").onclick=function(){paused=false;boardEl.classList.remove("hidden-board");$("pauseOverlay").classList.add("hidden")};
+$("restartBtn1").onclick=function(){$("pauseOverlay").classList.add("hidden");startGame(mode)};
+$("restartBtn2").onclick=function(){$("failOverlay").classList.add("hidden");startGame(mode)};
+$("keepBtn").onclick=function(){$("failOverlay").classList.add("hidden")};
+$("winNewBtn").onclick=function(){$("winOverlay").classList.add("hidden");startGame("random")};
+$("winDailyBtn").onclick=function(){$("winOverlay").classList.add("hidden");startGame("daily")};
+/* preview puzzle behind start overlay */
+startGame("daily");
+</script></body></html>

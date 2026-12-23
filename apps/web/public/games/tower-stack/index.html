@@ -1,0 +1,161 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Tower Stack — KhelDuniya</title><style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#0b2a5b,#071633);color:#fff;display:flex;justify-content:center;min-height:100dvh;overflow:hidden}
+#wrap{position:relative;width:min(480px,100vw);height:100dvh;max-height:900px}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;pointer-events:none;z-index:3;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.score{font-size:44px;font-weight:950;line-height:1}.best{font-size:13px;font-weight:700;opacity:.9;margin-top:3px}
+#mute{pointer-events:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;width:42px;height:42px;border-radius:14px;font-size:18px;cursor:pointer}
+.overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:28px;background:radial-gradient(90% 70% at 50% 35%,rgba(14,80,160,.45),rgba(3,10,30,.8));backdrop-filter:blur(3px)}
+.overlay.hide{display:none}h1{font-size:52px;font-weight:950;letter-spacing:-1px;line-height:.95;background:linear-gradient(180deg,#fff,#7dd3fc 55%,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.sub{font-size:16px;font-weight:600;opacity:.94;max-width:330px;line-height:1.45}.btn{background:linear-gradient(180deg,#7CFC9A,#16a34a);color:#062b14;border:0;font-size:21px;font-weight:900;padding:16px 44px;border-radius:999px;cursor:pointer;box-shadow:0 6px 0 #0b5d2a,0 14px 28px rgba(0,0,0,.45)}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #0b5d2a}
+.big{font-size:68px;font-weight:950}.newbest{color:#ffe45e;font-weight:900;letter-spacing:2px;font-size:14px}
+</style></head><body><div id="wrap"><canvas id="c"></canvas>
+<div class="hud"><div><div class="score" id="score">0</div><div class="best" id="best">BEST 0</div></div><button id="mute" aria-label="Mute">&#9834;</button></div>
+<div class="overlay" id="start"><h1>TOWER<br>STACK</h1><p class="sub">Tap or press Space to drop the sliding block. Overhang gets trimmed off. Land it perfectly to grow the block back a little.</p><button class="btn" id="playBtn">PLAY</button></div>
+<div class="overlay hide" id="over"><h1>TOWER<br>DOWN</h1><div class="newbest" id="newBest"></div><div class="big" id="final">0</div><p class="sub" id="finalBest"></p><button class="btn" id="againBtn">PLAY AGAIN</button></div>
+</div><script>
+"use strict";
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){const r=cv.parentElement.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+let AC=null,muted=false;
+function audio(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type='sine',v=.16,slide=0){if(muted)return;try{const a=audio(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+document.getElementById('mute').onclick=e=>{e.stopPropagation();muted=!muted;e.target.innerHTML=muted?'&#8212;':'&#9834;'};
+const $=id=>document.getElementById(id);
+const BH=34,DEPTH=13; /* block height, 3D depth offset */
+let state='menu',blocks=[],falling=[],parts=[],texts=[],moving=null,dir=1,speed=0,camY=0,camTarget=0,perfectStreak=0,shake=0;
+let best=+(localStorage.getItem('kd-tower-stack-best')||0);
+function hueFor(i){return (i*17+205)%360}
+function baseWidth(){return Math.min(W*.62,290)}
+function hud(){$('score').textContent=Math.max(0,blocks.length-1);$('best').textContent='BEST '+best}
+function spawnMoving(){
+ const top=blocks[blocks.length-1];
+ dir=Math.random()<.5?-1:1;
+ speed=Math.min(430,175+blocks.length*13);
+ moving={x:dir>0?-top.w-10:W+10,w:top.w,level:blocks.length,hue:hueFor(blocks.length)};
+}
+function start(){
+ blocks=[{x:(W-baseWidth())/2,w:baseWidth(),level:0,hue:hueFor(0)}];
+ falling=[];parts=[];texts=[];perfectStreak=0;camY=0;camTarget=0;state='play';
+ $('start').classList.add('hide');$('over').classList.add('hide');spawnMoving();hud();audio();
+}
+function gameOver(){
+ state='over';const h=blocks.length-1,nb=h>best;
+ if(nb){best=h;localStorage.setItem('kd-tower-stack-best',best)}
+ $('final').textContent=h;$('newBest').textContent=nb?'NEW BEST HEIGHT!':'';$('finalBest').textContent='Best height: '+best+' blocks';
+ tone(220,.5,'triangle',.2,-140);setTimeout(()=>$('over').classList.remove('hide'),650);hud();
+}
+function sparkle(x,y,hue,n=18){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*190;parts.push({x:x+(Math.random()-.5)*70,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-70,r:2+Math.random()*3.5,t:0,life:.6+Math.random()*.4,hue})}}
+function drop(){
+ if(state!=='play'||!moving)return;
+ const top=blocks[blocks.length-1];
+ const left=Math.max(moving.x,top.x),right=Math.min(moving.x+moving.w,top.x+top.w);
+ const overlap=right-left,offset=moving.x-top.x;
+ if(overlap<=0){ /* total miss */
+  falling.push({x:moving.x,w:moving.w,level:moving.level,hue:moving.hue,vy:40,vx:dir*60,rot:0,vr:dir*2.2});
+  moving=null;shake=10;gameOver();return;
+ }
+ const yTop=levelY(moving.level);
+ if(Math.abs(offset)<=7){ /* perfect */
+  perfectStreak++;
+  const grow=Math.min(baseWidth(),top.w+7); /* slight regrow, capped */
+  const nx=Math.max(6,Math.min(W-grow-6,top.x-(grow-top.w)/2));
+  blocks.push({x:nx,w:grow,level:moving.level,hue:moving.hue,perfect:true});
+  sparkle(nx+grow/2,yTop,moving.hue,26);
+  texts.push({x:W/2,y:yTop-26,str:perfectStreak>1?'PERFECT x'+perfectStreak:'PERFECT!',t:0,color:'#ffe45e'});
+  tone(660+perfectStreak*60,.18,'triangle',.18,330);setTimeout(()=>tone(990+perfectStreak*60,.22,'triangle',.14,220),70);
+ }else{
+  perfectStreak=0;
+  blocks.push({x:left,w:overlap,level:moving.level,hue:moving.hue});
+  const trimW=moving.w-overlap;
+  const trimX=offset>0?right:moving.x;
+  falling.push({x:trimX,w:trimW,level:moving.level,hue:moving.hue,vy:30,vx:(offset>0?1:-1)*55,rot:0,vr:(offset>0?1:-1)*2.6});
+  tone(300,.14,'triangle',.16,-90);
+ }
+ moving=null;hud();
+ camTarget=Math.max(0,(blocks.length-4)*BH);
+ spawnMoving();
+}
+function levelY(level){return H-96-level*BH+camY}
+cv.addEventListener('pointerdown',e=>{if(state==='play'){e.preventDefault();drop()}});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(state==='play')drop();else start()}});
+$('playBtn').onclick=start;$('againBtn').onclick=start;
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawBlock(x,y,w,hue,alpha=1,rot=0){
+ ctx.save();ctx.globalAlpha=alpha;ctx.translate(x+w/2,y+BH/2);ctx.rotate(rot);ctx.translate(-w/2,-BH/2);
+ /* right side face */
+ ctx.fillStyle='hsl('+hue+',72%,30%)';ctx.beginPath();ctx.moveTo(w,4);ctx.lineTo(w+DEPTH,4-DEPTH*.62);ctx.lineTo(w+DEPTH,BH-DEPTH*.62);ctx.lineTo(w,BH);ctx.closePath();ctx.fill();
+ /* top face */
+ const tg=ctx.createLinearGradient(0,-DEPTH,0,6);tg.addColorStop(0,'hsl('+hue+',92%,82%)');tg.addColorStop(1,'hsl('+hue+',88%,64%)');
+ ctx.fillStyle=tg;ctx.beginPath();ctx.moveTo(4,4);ctx.lineTo(4+DEPTH,4-DEPTH*.62);ctx.lineTo(w+DEPTH,4-DEPTH*.62);ctx.lineTo(w,4);ctx.closePath();ctx.fill();
+ /* front face, clay gloss */
+ const g=ctx.createLinearGradient(0,0,0,BH);g.addColorStop(0,'hsl('+hue+',88%,66%)');g.addColorStop(.45,'hsl('+hue+',82%,52%)');g.addColorStop(1,'hsl('+hue+',78%,38%)');
+ ctx.fillStyle=g;rr(0,2,w,BH-2,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.5)';rr(5,5,Math.max(0,w-10),9,5);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.16)';rr(5,BH-11,Math.max(0,w-10),5,3);ctx.fill();
+ /* windows on wide blocks */
+ if(w>74){ctx.fillStyle='rgba(255,246,190,.9)';const n=Math.floor(w/34);for(let i=0;i<n;i++){const wx=14+i*34;if(wx+13<w-6){rr(wx,17,13,10,2);ctx.fill()}}}
+ ctx.restore();
+}
+function drawBG(t){
+ const alt=Math.min(1,camY/2600);
+ const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'hsl('+(215-alt*55)+',85%,'+(30-alt*16)+'%)');
+ g.addColorStop(.6,'hsl('+(205-alt*40)+',80%,'+(48-alt*22)+'%)');
+ g.addColorStop(1,'hsl(28,90%,'+(68-alt*30)+'%)');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ /* sun / moon glow */
+ const sx=W*.8,sy=H*.16-(camY*.04%(H*.5));
+ const rg=ctx.createRadialGradient(sx,sy,4,sx,sy,120);rg.addColorStop(0,'rgba(255,240,190,.95)');rg.addColorStop(.25,'rgba(255,205,110,.5)');rg.addColorStop(1,'rgba(255,205,110,0)');ctx.fillStyle=rg;ctx.fillRect(sx-130,sy-130,260,260);
+ ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(sx,sy,26,0,6.29);ctx.fill();
+ /* stars appear with altitude */
+ if(alt>.08){ctx.fillStyle='#fff';for(let i=0;i<50;i++){const x=(i*89.7)%W,y=((i*57.3)+camY*.25)%H;ctx.globalAlpha=alt*(.3+.6*Math.abs(Math.sin(t+i)));ctx.beginPath();ctx.arc(x,y,1.4,0,6.29);ctx.fill()}ctx.globalAlpha=1}
+ /* parallax clouds */
+ for(let i=0;i<7;i++){
+  const cx=((i*173+t*(6+i*2))%(W+220))-110;
+  const cy=((i*131+camY*(.35+i*.05))%(H+140))-70;
+  ctx.fillStyle='rgba(255,255,255,'+(.5-alt*.25)+')';
+  for(const[o,r]of[[0,26],[26,20],[-26,18],[8,16]]){ctx.beginPath();ctx.ellipse(cx+o,cy,r*1.35,r*.72,0,0,6.29);ctx.fill()}
+ }
+ /* distant skyline at ground level */
+ const gy=H-62+camY;
+ if(gy<H+160){ctx.fillStyle='rgba(10,25,60,.55)';
+  for(let i=0;i<9;i++){const bw=44+(i*37)%36,bh=70+(i*53)%110;ctx.fillRect(i*(W/8)-8,gy-bh,bw,bh+70)}
+  ctx.fillStyle='#123a2a';ctx.fillRect(0,gy+8,W,H-gy);
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(0,gy+8,W,4);
+ }
+}
+let last=performance.now();
+function frame(now){
+ requestAnimationFrame(frame);
+ const dt=Math.min((now-last)/1000,.033);last=now;const t=now/1000;
+ camY+=(camTarget-camY)*Math.min(1,dt*5);
+ ctx.save();
+ if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=Math.pow(.001,dt);if(shake<.3)shake=0}
+ drawBG(t);
+ if(state==='menu'&&!blocks.length){ /* idle demo tower behind overlay */
+  const bw=baseWidth();for(let i=0;i<6;i++)drawBlock((W-bw)/2+(i%2?8:-8),H-96-i*BH,bw-i*14,hueFor(i));
+ }
+ for(const b of blocks){const y=levelY(b.level);if(y>-70&&y<H+70)drawBlock(b.x,y,b.w,b.hue)}
+ if(moving&&state==='play'){
+  moving.x+=dir*speed*dt;
+  if(moving.x+moving.w>W-4){moving.x=W-4-moving.w;dir=-1}
+  if(moving.x<4){moving.x=4;dir=1}
+  const y=levelY(moving.level);
+  /* drop guide */
+  const top=blocks[blocks.length-1];
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.setLineDash([5,7]);ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(moving.x,y+BH);ctx.lineTo(moving.x,levelY(top.level));ctx.moveTo(moving.x+moving.w,y+BH);ctx.lineTo(moving.x+moving.w,levelY(top.level));ctx.stroke();ctx.setLineDash([]);
+  drawBlock(moving.x,y,moving.w,moving.hue);
+ }
+ for(const f of falling){f.vy+=1900*dt;f.x+=f.vx*dt;f.rot+=f.vr*dt;f.yOff=(f.yOff||0)+f.vy*dt;drawBlock(f.x,levelY(f.level)+f.yOff,f.w,f.hue,Math.max(0,1-f.yOff/520),f.rot)}
+ falling=falling.filter(f=>(f.yOff||0)<560);
+ for(const p of parts){p.t+=dt;p.vy+=520*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle='hsl('+p.hue+',95%,72%)';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.29);ctx.fill()}
+ ctx.globalAlpha=1;parts=parts.filter(p=>p.t<p.life);
+ for(const tx of texts){tx.t+=dt;tx.y-=42*dt;ctx.globalAlpha=1-tx.t/1.15;ctx.font='950 30px system-ui';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.4)';ctx.strokeText(tx.str,tx.x,tx.y);ctx.fillStyle=tx.color;ctx.fillText(tx.str,tx.x,tx.y)}
+ ctx.globalAlpha=1;texts=texts.filter(x=>x.t<1.15);
+ ctx.restore();
+}
+hud();requestAnimationFrame(frame);
+</script></body></html>

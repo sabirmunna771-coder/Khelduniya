@@ -30,7 +30,7 @@ export interface Game {
   /** Gradient cover art generated in code (no external images). */
   gradient: [string, string];
   /** Simple SVG motif key drawn on the cover. */
-  motif: "tiles" | "car" | "spool" | "candy" | "bubble" | "tube" | "snake" | "cards" | "target" | "bolt" | "blocks" | "fruit" | "grid" | "chess" | "dice" | "car2" | "brick" | "hop";
+  motif: "tiles" | "car" | "spool" | "candy" | "bubble" | "tube" | "snake" | "cards" | "target" | "bolt" | "blocks" | "fruit" | "grid" | "chess" | "dice" | "car2" | "brick" | "hop" | "merge" | "mine" | "word" | "slice" | "tower" | "ball";
   developer: string;
   /** Public profile slug (/developer/[username]) when the developer has one. */
   developerUsername?: string;
@@ -187,69 +187,136 @@ export const games: Game[] = [
   {
     slug: "block-blast", previewVideoUrl: "/previews/block-blast.txt", title: "Block Blast",
     shortDescription: "Drag blocks onto the grid and clear full rows and columns.",
-    description: "Block Blast is a block-placement puzzle. Drag the three given shapes onto the 8x8 grid, fill complete rows or columns to blast them away, and keep the board clear as long as you can. The web build is coming to KhelDuniya soon.",
+    description: "Block Blast is a block-placement puzzle. Drag the three given shapes onto the 8x8 grid, fill complete rows or columns to blast them away, and keep the board clear as long as you can. Playable right now on KhelDuniya, free in your browser.",
     instructions: "Drag each block shape onto the grid. Complete a full row or column to clear it. The game ends when no shape fits.",
     category: "puzzle", tags: ["blocks", "grid", "brain", "classic"],
     rating: 4.6, ratingCount: 520, plays: 40100, orientation: "portrait",
     supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
-    gradient: ["#2563EB", "#7C3AED"], motif: "blocks",
+    buildPath: "/games/block-blast/index.html", gradient: ["#2563EB", "#7C3AED"], motif: "blocks",
     developer: "KhelDuniya Studio", publishedAt: "2026-12-16"
   },
   {
     slug: "fruit-merge", previewVideoUrl: "/previews/fruit-merge.txt", title: "Fruit Merge",
     shortDescription: "Drop fruits, merge matching pairs and grow the giant watermelon.",
-    description: "Fruit Merge is a drop-and-merge physics puzzle. Drop fruits into the box; two of the same kind merge into the next bigger fruit. Keep merging up to the watermelon without overflowing the box. The web build is coming to KhelDuniya soon.",
+    description: "Fruit Merge is a drop-and-merge physics puzzle. Drop fruits into the box; two of the same kind merge into the next bigger fruit. Keep merging up to the watermelon without overflowing the box. Playable right now on KhelDuniya, free in your browser.",
     instructions: "Move to aim, tap to drop the fruit. Matching fruits merge into a bigger one. If the pile crosses the top line, the game ends.",
     category: "casual", tags: ["fruit", "merge", "physics", "relaxing"],
     rating: 4.7, ratingCount: 470, plays: 36800, orientation: "portrait",
     supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
-    gradient: ["#DC2626", "#F97316"], motif: "fruit",
+    buildPath: "/games/fruit-merge/index.html", gradient: ["#DC2626", "#F97316"], motif: "fruit",
     developer: "KhelDuniya Studio", publishedAt: "2026-12-17"
   },
   {
     slug: "sudoku-daily", previewVideoUrl: "/previews/sudoku-daily.txt", title: "Sudoku Daily",
     shortDescription: "A fresh Sudoku puzzle every day, from gentle to expert.",
-    description: "Sudoku Daily gives you a new number puzzle every day. Fill the 9x9 grid so every row, column and 3x3 box contains the digits 1 to 9. Notes, hints and mistake checking included. The web build is coming to KhelDuniya soon.",
+    description: "Sudoku Daily gives you a new number puzzle every day. Fill the 9x9 grid so every row, column and 3x3 box contains the digits 1 to 9. Notes, hints and mistake checking included. Playable right now on KhelDuniya, free in your browser.",
     instructions: "Tap a cell, then tap a number. Each row, column and box must contain 1-9 exactly once. Use notes and hints when stuck.",
     category: "board", tags: ["sudoku", "numbers", "brain", "daily"],
     rating: 4.5, ratingCount: 340, plays: 24300, orientation: "portrait",
     supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
-    gradient: ["#0F766E", "#22C3EE"], motif: "grid",
+    buildPath: "/games/sudoku-daily/index.html", gradient: ["#0F766E", "#22C3EE"], motif: "grid",
     developer: "KhelDuniya Studio", publishedAt: "2026-12-18"
   },
   {
     slug: "chess-master", previewVideoUrl: "/previews/chess-master.txt", title: "Chess Master",
     shortDescription: "Play chess against a smart computer opponent at your level.",
-    description: "Chess Master lets you play the royal game free in your browser against a computer opponent with adjustable strength. Legal-move hints, undo and game history make it friendly for beginners and serious for improvers. The web build is coming to KhelDuniya soon.",
+    description: "Chess Master lets you play the royal game free in your browser against a computer opponent with adjustable strength. Legal-move hints, undo and game history make it friendly for beginners and serious for improvers. Playable right now on KhelDuniya, free in your browser.",
     instructions: "Tap a piece to see its legal moves, tap a highlighted square to move. Checkmate the computer king to win.",
     category: "board", tags: ["chess", "strategy", "classic", "brain"],
     rating: 4.8, ratingCount: 690, plays: 47500, orientation: "both",
     supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
-    gradient: ["#334155", "#0F172A"], motif: "chess",
+    buildPath: "/games/chess-master/index.html", gradient: ["#334155", "#0F172A"], motif: "chess",
     developer: "KhelDuniya Studio", publishedAt: "2026-12-11"
   },
   {
     slug: "ludo-kingdom", previewVideoUrl: "/previews/ludo-kingdom.txt", title: "Ludo Kingdom",
     shortDescription: "The family favourite board game. Roll, race and send rivals home.",
-    description: "Ludo Kingdom brings the beloved family board game to your browser. Roll the dice, race your four tokens around the board, capture rivals to send them back, and get all your tokens home first. Play against the computer now, friends mode later. The web build is coming to KhelDuniya soon.",
+    description: "Ludo Kingdom brings the beloved family board game to your browser. Roll the dice, race your four tokens around the board, capture rivals to send them back, and get all your tokens home first. Play against three computer rivals. Playable right now on KhelDuniya, free in your browser.",
     instructions: "Tap the dice to roll, then tap a token to move it. Land on a rival to capture it. First to bring all four tokens home wins.",
     category: "board", tags: ["ludo", "dice", "family", "classic"],
     rating: 4.6, ratingCount: 810, plays: 58900, orientation: "portrait",
     supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
-    gradient: ["#B91C1C", "#7C3AED"], motif: "dice",
+    buildPath: "/games/ludo-kingdom/index.html", gradient: ["#B91C1C", "#7C3AED"], motif: "dice",
     developer: "KhelDuniya Studio", publishedAt: "2026-12-13"
   },
   {
     slug: "city-parking-3d", previewVideoUrl: "/previews/city-parking-3d.txt", title: "City Parking 3D",
     shortDescription: "Park the car in tight city spots without a single scratch.",
-    description: "City Parking 3D is a precision driving game. Steer through city streets and park perfectly inside the marked bay, avoiding cones, barriers and other cars. Short levels, satisfying parking. The web build is coming to KhelDuniya soon.",
+    description: "City Parking 3D is a precision driving game. Steer through city streets and park perfectly inside the marked bay, avoiding cones, barriers and other cars. Short levels, satisfying parking. Playable right now on KhelDuniya, free in your browser.",
     instructions: "Use the steering and pedals on mobile, or arrow keys on desktop. Park fully inside the marked bay to finish the level.",
     category: "racing", tags: ["parking", "driving", "3d", "cars"],
     rating: 4.4, ratingCount: 410, plays: 31200, orientation: "landscape",
     supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
-    isNew: true, gradient: ["#0369A1", "#0F766E"], motif: "car2",
+    isNew: true, buildPath: "/games/city-parking-3d/index.html", gradient: ["#0369A1", "#0F766E"], motif: "car2",
     developer: "KhelDuniya Studio", publishedAt: "2026-12-19"
+  },
+  {
+    slug: "number-merge", previewVideoUrl: "/previews/number-merge.txt", title: "Number Merge",
+    shortDescription: "Slide tiles, merge matching numbers and chase the 2048 tile.",
+    description: "Number Merge is the addictive sliding-tile puzzle. Swipe to slide every tile, merge two matching numbers into one bigger tile, and build your way up to 2048 without filling the board. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Swipe or use arrow keys to slide all tiles. Matching numbers merge into double. Reach 2048 to win, keep going for a bigger score.",
+    category: "puzzle", tags: ["numbers", "merge", "brain", "classic"],
+    rating: 4.7, ratingCount: 380, plays: 29400, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/number-merge/index.html", gradient: ["#F97316", "#7C3AED"], motif: "merge",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "mine-finder", previewVideoUrl: "/previews/mine-finder.txt", title: "Mine Finder",
+    shortDescription: "Use number clues to flag every hidden mine without exploding.",
+    description: "Mine Finder is the classic deduction puzzle. Reveal tiles, read the number clues, and flag every hidden mine. Three difficulties from gentle to expert. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Tap to reveal a tile. Numbers tell how many mines touch that tile. Long-press or flag mode to plant a flag. Clear every safe tile to win.",
+    category: "puzzle", tags: ["mines", "logic", "brain", "classic"],
+    rating: 4.5, ratingCount: 260, plays: 18700, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/mine-finder/index.html", gradient: ["#0F766E", "#65A30D"], motif: "mine",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "fruit-slice", previewVideoUrl: "/previews/fruit-slice.txt", title: "Fruit Slice",
+    shortDescription: "Swipe your blade through flying fruit, dodge the bombs.",
+    description: "Fruit Slice is fast arcade slicing action. Fruit flies across the screen; swipe to slice it into juicy halves, chain combos, and never touch a bomb. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Drag or swipe across fruit to slice it. Slice several in one swipe for combo bonus. Bombs and missed fruit cost lives.",
+    category: "arcade", tags: ["fruit", "slice", "reflex", "action"],
+    rating: 4.8, ratingCount: 540, plays: 41200, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, featured: true, buildPath: "/games/fruit-slice/index.html", gradient: ["#1E3A8A", "#DC2626"], motif: "slice",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "tower-stack", previewVideoUrl: "/previews/tower-stack.txt", title: "Tower Stack",
+    shortDescription: "Drop each sliding block perfectly and build to the sky.",
+    description: "Tower Stack is a one-tap timing game. Blocks slide back and forth; tap to drop each one on the tower. Overhang gets trimmed, perfect drops earn bonuses. How high can you build? Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Tap, click or press space to drop the moving block. Line it up perfectly for bonus. Miss completely and the tower falls.",
+    category: "casual", tags: ["stack", "timing", "blocks", "relaxing"],
+    rating: 4.6, ratingCount: 310, plays: 22800, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/tower-stack/index.html", gradient: ["#F59E0B", "#EC4899"], motif: "tower",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "word-search", previewVideoUrl: "/previews/word-search.txt", title: "Word Search",
+    shortDescription: "Hunt hidden words in the letter grid against the clock.",
+    description: "Word Search hides eight themed words in a grid of letters. Drag across letters in any direction to find them all, from animals to space. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Drag across letters horizontally, vertically or diagonally to select a word. Find all eight words to win. Use a hint when stuck.",
+    category: "board", tags: ["words", "letters", "brain", "daily"],
+    rating: 4.4, ratingCount: 190, plays: 13900, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/word-search/index.html", gradient: ["#7C3AED", "#2563EB"], motif: "word",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "penalty-kick", previewVideoUrl: "/previews/penalty-kick.txt", title: "Penalty Kick",
+    shortDescription: "Beat the keeper from the spot in a five-kick shootout.",
+    description: "Penalty Kick puts you on the spot under stadium lights. Aim your shot, pick your corner, and beat the diving goalkeeper across five kicks plus sudden death. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Drag to aim, release to shoot. Corners are harder for the keeper but risk missing. Score more than the keeper saves to win the shootout.",
+    category: "arcade", tags: ["football", "soccer", "sports", "aim"],
+    rating: 4.7, ratingCount: 460, plays: 35600, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, featured: true, buildPath: "/games/penalty-kick/index.html", gradient: ["#065F46", "#0EA5E9"], motif: "ball",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
   }
+
 ];
 
 export function getGame(slug: string): Game | undefined {

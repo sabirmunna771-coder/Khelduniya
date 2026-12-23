@@ -62,7 +62,7 @@ export default function HomePage() {
       href: "/games/puzzle",
       tint: "bg-teal-950/50",
       icon: chip(<BrainIcon className="h-4 w-4" />, "bg-teal-600"),
-      games: fill(pick(["triple-tile", "water-color-sort", "memory-match", "sudoku-daily", "block-blast", "parking-jam", "chess-master"]), 10, 2)
+      games: fill(pick(["sudoku-daily", "chess-master", "number-merge", "mine-finder", "word-search", "block-blast", "water-color-sort", "memory-match", "triple-tile", "parking-jam"]), 10, 2)
     },
     {
       title: "Adrenaline rush",
@@ -70,7 +70,7 @@ export default function HomePage() {
       href: "/trending",
       tint: "bg-rose-950/50",
       icon: chip(<BoltIcon className="h-4 w-4" />, "bg-rose-600"),
-      games: fill(pick(["neon-snake", "sky-hop", "brick-breaker", "reaction-tap", "bubble-shooter", "city-parking-3d"]), 10, 5)
+      games: fill(pick(["fruit-slice", "penalty-kick", "neon-snake", "sky-hop", "brick-breaker", "reaction-tap", "bubble-shooter", "city-parking-3d", "tower-stack", "sweet-pop"]), 10, 5)
     },
     {
       title: "With friends",
@@ -78,7 +78,7 @@ export default function HomePage() {
       href: "/games/board",
       tint: "bg-sky-950/50",
       icon: chip(<UsersIcon className="h-4 w-4" />, "bg-sky-600"),
-      games: fill(pick(["ludo-kingdom", "memory-match", "chess-master", "bubble-pop", "sweet-pop", "fruit-merge"]), 10, 8)
+      games: fill(pick(["ludo-kingdom", "chess-master", "memory-match", "penalty-kick", "word-search", "bubble-pop", "sweet-pop", "fruit-merge", "sudoku-daily", "tower-stack"]), 10, 8)
     },
     {
       title: "5-minute fun",
@@ -86,7 +86,7 @@ export default function HomePage() {
       href: "/playable",
       tint: "bg-amber-950/50",
       icon: chip(<ClockIcon className="h-4 w-4" />, "bg-amber-500"),
-      games: fill(pick(["bubble-pop", "reaction-tap", "sky-hop", "sweet-pop", "neon-snake", "brick-breaker"]), 10, 3)
+      games: fill(pick(["tower-stack", "reaction-tap", "bubble-pop", "penalty-kick", "fruit-slice", "sky-hop", "number-merge", "block-blast", "mine-finder", "sweet-pop"]), 10, 3)
     },
     {
       title: "Silly fun",
@@ -94,7 +94,7 @@ export default function HomePage() {
       href: "/games/casual",
       tint: "bg-fuchsia-950/50",
       icon: chip(<SmileIcon className="h-4 w-4" />, "bg-fuchsia-600"),
-      games: fill(pick(["fruit-merge", "bubble-pop", "wool-connect", "sweet-pop", "sky-hop", "water-color-sort"]), 10, 11)
+      games: fill(pick(["fruit-merge", "fruit-slice", "bubble-pop", "wool-connect", "sky-hop", "tower-stack", "sweet-pop", "water-color-sort", "reaction-tap", "penalty-kick"]), 10, 11)
     },
     {
       title: "Timeless classics",
@@ -102,7 +102,7 @@ export default function HomePage() {
       href: "/games/board",
       tint: "bg-violet-950/50",
       icon: chip(<CrownIcon className="h-4 w-4" />, "bg-violet-600"),
-      games: fill(pick(["chess-master", "ludo-kingdom", "sudoku-daily", "memory-match", "brick-breaker", "neon-snake", "bubble-shooter"]), 10, 6)
+      games: fill(pick(["chess-master", "ludo-kingdom", "sudoku-daily", "mine-finder", "number-merge", "brick-breaker", "neon-snake", "memory-match", "word-search", "block-blast"]), 10, 6)
     },
     {
       title: "Just relax",
@@ -110,7 +110,7 @@ export default function HomePage() {
       href: "/games/casual",
       tint: "bg-emerald-950/50",
       icon: chip(<LeafIcon className="h-4 w-4" />, "bg-emerald-600"),
-      games: fill(pick(["wool-connect", "water-color-sort", "fruit-merge", "sweet-pop", "triple-tile", "bubble-pop"]), 10, 1)
+      games: fill(pick(["wool-connect", "water-color-sort", "fruit-merge", "word-search", "tower-stack", "sweet-pop", "triple-tile", "bubble-pop", "sudoku-daily", "number-merge"]), 10, 1)
     },
     {
       title: "Deep progress",
@@ -118,7 +118,7 @@ export default function HomePage() {
       href: "/popular",
       tint: "bg-indigo-950/50",
       icon: chip(<ChartIcon className="h-4 w-4" />, "bg-indigo-600"),
-      games: fill(pick(["chess-master", "sudoku-daily", "block-blast", "triple-tile", "parking-jam", "ludo-kingdom"]), 10, 9)
+      games: fill(pick(["chess-master", "sudoku-daily", "block-blast", "triple-tile", "parking-jam", "ludo-kingdom", "city-parking-3d", "mine-finder", "number-merge", "water-color-sort"]), 10, 9)
     }
   ];
 

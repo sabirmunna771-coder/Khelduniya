@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Word Search — KhelDuniya</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;
+background:radial-gradient(900px 600px at 12% -10%,#06b6d488,transparent 60%),radial-gradient(800px 600px at 112% 12%,#8b5cf688,transparent 55%),linear-gradient(165deg,#0c1445,#1e3a8a 48%,#581c87)}
+.wrap{max-width:480px;margin:0 auto;padding:14px 14px 24px}
+h1{margin:4px 0 2px;font-size:34px;text-shadow:0 3px 0 #0006,0 8px 22px #0008}
+.sub{opacity:.92;margin:0 0 12px;font-size:14px}
+.top{display:flex;gap:10px;margin-bottom:10px}
+.stat{flex:1;background:linear-gradient(180deg,#ffffff33,#ffffff14);border:1px solid #ffffff44;border-radius:18px;padding:8px 6px;text-align:center;box-shadow:inset 0 2px 0 #fff6,0 10px 20px #0006}
+.stat b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;opacity:.85}
+button{font:inherit;font-weight:800;color:#fff;border:0;cursor:pointer;border-radius:16px;padding:11px 12px;
+background:linear-gradient(180deg,#38bdf8,#2563eb);box-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #0003,0 8px 18px #0007}
+button:active{transform:translateY(2px)}
+.iconbtn{width:48px;padding:0;display:grid;place-items:center;background:linear-gradient(180deg,#a78bfa,#7c3aed)}
+.iconbtn svg{width:24px;height:24px;fill:#fff;filter:drop-shadow(0 2px 2px #0007)}
+.controls{display:flex;gap:10px;margin-bottom:12px}.controls button{flex:1}
+#hintBtn{background:linear-gradient(180deg,#fbbf24,#f97316)}
+.stage{position:relative}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:10px;border-radius:24px;touch-action:none;user-select:none;-webkit-user-select:none;
+background:linear-gradient(180deg,#ffffff2e,#ffffff10);border:1px solid #ffffff44;box-shadow:inset 0 2px 0 #fff7,inset 0 -8px 18px #0005,0 22px 40px #0009}
+.tile{aspect-ratio:1;border-radius:24%;display:grid;place-items:center;font-weight:900;font-size:clamp(15px,4.6vw,21px);cursor:pointer;position:relative;overflow:hidden;
+background:linear-gradient(180deg,#e0f2fe,#7dd3fc 55%,#0284c7);color:#082f49;
+box-shadow:inset 0 3px 0 #ffffffd9,inset 0 -5px 0 #0000002e,0 5px 10px #0007;transition:transform .08s}
+.tile::after{content:"";position:absolute;left:10%;right:10%;top:6%;height:36%;border-radius:999px;background:linear-gradient(180deg,#ffffffb8,#ffffff00);pointer-events:none}
+.tile.sel{background:linear-gradient(180deg,#fde047,#f59e0b);color:#451a03;transform:scale(1.1);z-index:1}
+.tile.found{color:#fff;text-shadow:0 2px 0 #0006}
+@keyframes hintPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+.tile.hint{background:linear-gradient(180deg,#f9a8d4,#db2777);color:#fff;animation:hintPulse .45s ease-in-out 3;z-index:2}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.pop{animation:pop .25s ease-out}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.word{padding:7px 13px;border-radius:999px;font-weight:800;letter-spacing:1px;font-size:14px;
+background:linear-gradient(180deg,#ffffff30,#ffffff12);border:1px solid #ffffff44;box-shadow:inset 0 2px 0 #fff6,0 6px 12px #0006}
+.word.done{opacity:.55;text-decoration:line-through;text-decoration-thickness:3px}
+.overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:#0a1038b8;backdrop-filter:blur(4px);border-radius:24px;text-align:center}
+.overlay[hidden]{display:none}
+.card{background:linear-gradient(180deg,#ffffff2b,#ffffff12);border:1px solid #ffffff55;border-radius:26px;padding:26px 22px;box-shadow:inset 0 2px 0 #fff8,0 24px 44px #000a;max-width:360px;width:100%}
+.card h2{margin:8px 0;font-size:32px}.card p{line-height:1.5}.card button{width:100%;margin-top:10px;font-size:17px}
+.badge{width:76px;height:76px;margin:0 auto;border-radius:22px;display:grid;place-items:center;font-size:34px;font-weight:900;color:#082f49;
+background:linear-gradient(180deg,#e0f2fe,#38bdf8);box-shadow:inset 0 4px 0 #fff,inset 0 -7px 0 #0003,0 14px 24px #0008;transform:rotate(-5deg)}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:24px}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(640deg);opacity:.15}}
+.hintline{text-align:center;opacity:.88;font-size:13px;margin-top:12px;line-height:1.55}
+</style></head><body><main class="wrap">
+<h1>Word Search</h1><p class="sub">Drag across the letters to find all 8 hidden words.</p>
+<div class="top">
+ <div class="stat"><span>Theme</span><b id="theme" style="font-size:18px;padding-top:3px">—</b></div>
+ <div class="stat"><span>Found</span><b id="found">0/8</b></div>
+ <div class="stat"><span>Time</span><b id="time">0:00</b></div>
+ <div class="stat"><span>Best</span><b id="best">—</b></div>
+ <button class="iconbtn" id="mute" aria-label="Toggle sound"></button>
+</div>
+<div class="controls"><button id="hintBtn">Hint</button><button id="newBtn">New Puzzle</button></div>
+<div class="stage">
+ <div class="board" id="board" aria-label="Word Search board"></div>
+ <div class="confetti" id="confetti"></div>
+ <div class="overlay" id="startOv"><div class="card"><div class="badge">Aa</div>
+  <h2>Word Search</h2><p>Eight themed words hide in the grid — across, down, diagonal, even backwards. Drag across the letters to select a word. Stuck? Tap Hint.</p>
+  <button id="play">Play</button></div></div>
+ <div class="overlay" id="endOv" hidden><div class="card"><div class="badge">W</div>
+  <h2>All Words Found!</h2><p id="endText"></p><button id="again">New Puzzle</button></div></div>
+</div>
+<div class="words" id="words"></div>
+<p class="hintline">Drag in any of 8 directions. Keyboard: arrows move, Enter starts / ends a selection.</p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), N=10, WORD_COUNT=8;
+const THEMES={
+ Animals:["TIGER","ELEPHANT","GIRAFFE","PENGUIN","DOLPHIN","RABBIT","MONKEY","ZEBRA","PANDA","KOALA","CAMEL","HORSE","SNAKE","EAGLE","OTTER"],
+ Fruits:["MANGO","APPLE","BANANA","ORANGE","GRAPE","PEACH","LEMON","MELON","CHERRY","PAPAYA","GUAVA","PLUM","KIWI","PEAR","FIG"],
+ Sports:["CRICKET","FOOTBALL","TENNIS","HOCKEY","BOXING","GOLF","RUGBY","KARATE","ARCHERY","CYCLING","ROWING","SKIING","SURFING","JUDO","POLO"],
+ Space:["ROCKET","PLANET","GALAXY","COMET","ORBIT","ASTRONAUT","NEBULA","METEOR","SATURN","VENUS","MARS","LUNAR","SOLAR","STAR","MOON"],
+ Ocean:["WHALE","SHARK","CORAL","WAVE","SHELL","OCTOPUS","TURTLE","ANCHOR","ISLAND","PEARL","SEAGULL","TIDE","REEF","SAND","BOAT"],
+ Music:["GUITAR","PIANO","VIOLIN","DRUMS","FLUTE","TRUMPET","MELODY","RHYTHM","CHORUS","BANJO","CELLO","HARP","OPERA","TUNE","BEAT"],
+ Nature:["FOREST","RIVER","MOUNTAIN","VALLEY","DESERT","WATERFALL","GLACIER","MEADOW","CANYON","ISLAND","BREEZE","SUNSET","RAINBOW","LEAF","STONE"],
+ School:["PENCIL","BOOK","TEACHER","LESSON","RULER","ERASER","NOTEBOOK","SCIENCE","HISTORY","MATHS","READING","DESK","CLASS","EXAM","ART"]
+};
+const COLORS=["#db2777","#059669","#ea580c","#7c3aed","#0284c7","#dc2626","#0d9488","#ca8a04"];
+const DIRS=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+let grid,placed,foundSet,seconds,timer=null,playing=false,muted=false,selStart=null,selCells=[],kbStart=null;
+let AC=null;
+function sound(f,d=.09,type="sine",g=.12){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);
+ v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+const sndSel=()=>sound(620,.05,"triangle",.06),
+sndFound=()=>[659,880].forEach((f,i)=>setTimeout(()=>sound(f,.16,"triangle",.13),i*80)),
+sndMiss=()=>sound(220,.14,"triangle",.09),
+sndWin=()=>[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>sound(f,.24,"triangle",.14),i*115));
+function muteIcon(){$("mute").innerHTML=muted
+ ?'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm14.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>'
+ :'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';}
+$("mute").onclick=()=>{muted=!muted;muteIcon();if(!muted)sound(660,.08)};
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const idx=(r,c)=>r*N+c, rc=i=>[Math.floor(i/N),i%N];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+/* Place words on an empty grid. Returns {grid, placed:[{word,cells}]} or null if a word cannot fit. */
+function buildPuzzle(words){
+ for(let attempt=0;attempt<60;attempt++){
+  const g=Array(N*N).fill(""),done=[];let ok=true;
+  for(const word of shuffle(words).slice().sort((a,b)=>b.length-a.length)){
+   let spot=null;
+   for(let t=0;t<300&&!spot;t++){
+    const[dr,dc]=DIRS[Math.floor(Math.random()*8)];
+    const r=Math.floor(Math.random()*N),c=Math.floor(Math.random()*N);
+    const er=r+dr*(word.length-1),ec=c+dc*(word.length-1);
+    if(er<0||er>=N||ec<0||ec>=N)continue;
+    const cells=[];let fits=true;
+    for(let k=0;k<word.length;k++){const i=idx(r+dr*k,c+dc*k);
+     if(g[i]&&g[i]!==word[k]){fits=false;break;}cells.push(i);}
+    if(fits)spot=cells;}
+   if(!spot){ok=false;break;}
+   spot.forEach((i,k)=>g[i]=word[k]);done.push({word,cells:spot});}
+  if(ok){const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+   for(let i=0;i<g.length;i++)if(!g[i])g[i]=ABC[Math.floor(Math.random()*26)];
+   return{grid:g,placed:done};}}
+ return null;}
+function newPuzzle(){
+ const names=Object.keys(THEMES),theme=names[Math.floor(Math.random()*names.length)];
+ let puzzle=null;
+ while(!puzzle)puzzle=buildPuzzle(shuffle(THEMES[theme]).slice(0,WORD_COUNT));
+ grid=puzzle.grid;placed=puzzle.placed.map((p,i)=>({...p,color:COLORS[i%COLORS.length]}));
+ foundSet=new Set();seconds=0;playing=true;selStart=null;selCells=[];kbStart=null;
+ clearInterval(timer);$("time").textContent="0:00";
+ timer=setInterval(()=>{if(playing&&$("startOv").hidden){seconds++;$("time").textContent=fmt(seconds);}},1000);
+ $("theme").textContent=theme;$("endOv").hidden=true;$("confetti").innerHTML="";
+ const best=localStorage.getItem("kd-word-search-best");
+ $("best").textContent=best?fmt(+best):"—";
+ renderWords();render();}
+function renderWords(){$("words").innerHTML="";
+ placed.slice().sort((a,b)=>a.word.localeCompare(b.word)).forEach(p=>{
+  const s=document.createElement("span");s.className="word"+(foundSet.has(p.word)?" done":"");
+  s.textContent=p.word;if(foundSet.has(p.word))s.style.background=p.color;
+  $("words").appendChild(s);});
+ $("found").textContent=foundSet.size+"/"+placed.length;}
+function render(popSet){const b=$("board");b.innerHTML="";
+ const foundColor={};placed.forEach(p=>{if(foundSet.has(p.word))p.cells.forEach(i=>foundColor[i]=p.color);});
+ grid.forEach((ch,i)=>{const d=document.createElement("div");
+  d.className="tile"+(selCells.includes(i)?" sel":"")+((popSet&&popSet.has(i))?" pop":"");
+  if(foundColor[i]&&!selCells.includes(i)){d.classList.add("found");
+   d.style.background="linear-gradient(180deg,"+foundColor[i]+"cc,"+foundColor[i]+")";}
+  d.textContent=ch;d.dataset.i=i;d.tabIndex=0;d.setAttribute("role","button");
+  b.appendChild(d);});}
+/* Cells on the straight 8-direction line from a to b (snapped), or null. */
+function lineCells(a,b){const[r1,c1]=rc(a),[r2,c2]=rc(b);
+ let dr=Math.sign(r2-r1),dc=Math.sign(c2-c1);
+ if(!dr&&!dc)return[a];
+ const len=Math.max(Math.abs(r2-r1),Math.abs(c2-c1)),cells=[];
+ /* Snap to nearest of 8 directions: use dominant axis unless near-diagonal. */
+ const adr=Math.abs(r2-r1),adc=Math.abs(c2-c1);
+ if(adr>adc*2)dc=0;else if(adc>adr*2)dr=0;
+ const steps=dr&&dc?Math.min(adr,adc):Math.max(adr,adc);
+ for(let k=0;k<=steps;k++)cells.push(idx(r1+dr*k,c1+dc*k));
+ return cells;}
+function submitSelection(){if(selCells.length<2){selCells=[];render();return;}
+ const text=selCells.map(i=>grid[i]).join(""),rev=[...text].reverse().join("");
+ const hit=placed.find(p=>!foundSet.has(p.word)&&(p.word===text||p.word===rev));
+ if(hit){foundSet.add(hit.word);sndFound();renderWords();
+  const pop=new Set(hit.cells);selCells=[];render(pop);
+  if(foundSet.size===placed.length)win();}
+ else{sndMiss();selCells=[];render();}}
+function win(){playing=false;clearInterval(timer);sndWin();
+ const prev=+(localStorage.getItem("kd-word-search-best")||0);
+ if(!prev||seconds<prev)localStorage.setItem("kd-word-search-best",seconds);
+ $("best").textContent=fmt(+localStorage.getItem("kd-word-search-best"));
+ $("endText").textContent="Puzzle solved in "+fmt(seconds)+". Best time: "+$("best").textContent+".";
+ confetti();setTimeout(()=>$("endOv").hidden=false,650);}
+function confetti(){const box=$("confetti");box.innerHTML="";
+ for(let i=0;i<70;i++){const p=document.createElement("i");
+  p.style.left=Math.random()*100+"%";p.style.background=COLORS[i%COLORS.length];
+  p.style.animationDuration=(1.4+Math.random()*1.4)+"s";
+  p.style.animationDelay=(Math.random()*.5)+"s";box.appendChild(p);}}
+$("hintBtn").onclick=()=>{const left=placed.filter(p=>!foundSet.has(p.word));
+ if(!left.length||!playing||!$("startOv").hidden)return;
+ const p=left[Math.floor(Math.random()*left.length)],i=p.cells[0];
+ sound(990,.12);const tile=$("board").children[i];
+ if(tile){tile.classList.add("hint");setTimeout(()=>tile.classList.remove("hint"),1400);}};
+$("newBtn").onclick=()=>{newPuzzle();sound(520,.09)};
+$("again").onclick=()=>{newPuzzle();sound(520,.09)};
+$("play").onclick=()=>{$("startOv").hidden=true;sound(660,.1)};
+const bd=$("board");let dragging=false;
+function tileAt(x,y){const el=document.elementFromPoint(x,y);
+ const t=el&&el.closest?el.closest(".tile"):null;
+ return t&&bd.contains(t)?+t.dataset.i:null;}
+bd.addEventListener("pointerdown",e=>{const i=tileAt(e.clientX,e.clientY);
+ if(i===null||!playing)return;dragging=true;selStart=i;selCells=[i];sndSel();render();
+ bd.setPointerCapture&&e.pointerId!==undefined&&bd.setPointerCapture(e.pointerId);});
+bd.addEventListener("pointermove",e=>{if(!dragging)return;
+ const i=tileAt(e.clientX,e.clientY);if(i===null)return;
+ const cells=lineCells(selStart,i);
+ if(cells.join()!==selCells.join()){selCells=cells;sndSel();render();}});
+function endDrag(){if(!dragging)return;dragging=false;submitSelection();}
+bd.addEventListener("pointerup",endDrag);
+bd.addEventListener("pointercancel",()=>{dragging=false;selCells=[];render();});
+bd.addEventListener("keydown",e=>{const t=e.target.closest(".tile");if(!t)return;
+ const i=+t.dataset.i,[r,c]=rc(i);let j=null;
+ if(e.key==="ArrowLeft"&&c>0)j=i-1;else if(e.key==="ArrowRight"&&c<N-1)j=i+1;
+ else if(e.key==="ArrowUp"&&r>0)j=i-N;else if(e.key==="ArrowDown"&&r<N-1)j=i+N;
+ if(j!==null){e.preventDefault();bd.children[j].focus();
+  if(kbStart!==null){selCells=lineCells(kbStart,j);render();}return;}
+ if(e.key==="Enter"||e.key===" "){e.preventDefault();
+  if(kbStart===null){kbStart=i;selStart=i;selCells=[i];sndSel();render();bd.children[i].focus();}
+  else{selCells=lineCells(kbStart,i);kbStart=null;submitSelection();bd.children[i]&&bd.children[i].focus();}}});
+muteIcon();newPuzzle();
+</script></body></html>
