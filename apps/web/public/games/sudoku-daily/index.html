@@ -236,7 +236,7 @@ var boardEl=$("board"),padEl=$("pad");
 var difficulty="medium",mode="daily";
 var puzzle,solution,board,given,hinted,notes,selected=-1,notesMode=false;
 var mistakes=0,hintsUsed=0,seconds=0,timerId=null,started=false,paused=false,won=false,failedSoft=false;
-var history=[];
+var undoStack=[];
 var muted=localStorage.getItem("kd_muted")==="1";
 var cellEls=[];
 for(var i0=0;i0<81;i0++){
@@ -291,7 +291,7 @@ function startGame(newMode){
  hinted=new Array(81).fill(false);
  notes=Array.from({length:81},function(){return new Set()});
  selected=board.indexOf(0);
- mistakes=0;hintsUsed=0;seconds=0;won=false;failedSoft=false;paused=false;history=[];notesMode=false;
+ mistakes=0;hintsUsed=0;seconds=0;won=false;failedSoft=false;paused=false;undoStack=[];notesMode=false;
  $("modeLab").textContent=(mode==="daily"?"Daily Puzzle":"Random Puzzle");
  var best=localStorage.getItem(bestKey());
  $("subLab").textContent=difficulty[0].toUpperCase()+difficulty.slice(1)
@@ -311,11 +311,11 @@ function startTimer(){
  $("timer").textContent=fmt(seconds);
 }
 function snapshot(){
- history.push({
+ undoStack.push({
   board:board.slice(),hinted:hinted.slice(),mistakes:mistakes,
   notes:notes.map(function(s){return new Set(s)})
  });
- if(history.length>200)history.shift();
+ if(undoStack.length>200)undoStack.shift();
 }
 function render(popIdx){
  var bad=conflicts(board);
@@ -352,7 +352,7 @@ function render(popIdx){
   btn.classList.toggle("done",placed>=9);
  }
  $("mistakes").textContent="Mistakes "+mistakes+"/3";
- $("undoBtn").disabled=!history.length;
+ $("undoBtn").disabled=!undoStack.length;
  $("hintLab").textContent="Hint"+(hintsUsed?" ("+hintsUsed+")":"");
 }
 function checkWin(){
@@ -416,8 +416,8 @@ function erase(){
  beep(340,.08,"triangle",.1);render();
 }
 function undo(){
- if(!history.length||paused||won)return;
- var s=history.pop();
+ if(!undoStack.length||paused||won)return;
+ var s=undoStack.pop();
  board=s.board;hinted=s.hinted;mistakes=s.mistakes;notes=s.notes;
  beep(440,.08,"triangle",.1);render();
 }
