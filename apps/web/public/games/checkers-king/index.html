@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Checkers King</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(700px 420px at 15% -5%,rgba(255,209,102,.55),transparent 60%),
+      radial-gradient(700px 500px at 95% 10%,rgba(76,201,240,.45),transparent 60%),
+      linear-gradient(160deg,#2b1055 0%,#4a1d8f 45%,#7b2d8b 100%);
+    color:#fff;min-height:100vh;display:flex;justify-content:center;padding:14px 10px 28px;
+  }
+  .wrap{width:100%;max-width:520px}
+  h1{margin:2px 0 2px;font-size:34px;letter-spacing:.5px;text-align:center;
+     text-shadow:0 3px 0 rgba(0,0,0,.25),0 8px 22px rgba(0,0,0,.35)}
+  h1 .gold{color:#ffd166}
+  .sub{text-align:center;opacity:.92;font-size:14px;margin:0 0 12px;font-weight:600}
+  .hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+  .pill{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.10));
+    border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 13px;
+    font-weight:800;font-size:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 14px rgba(0,0,0,.25)}
+  .pill b{color:#ffd166}
+  .msg{text-align:center;min-height:24px;font-weight:800;font-size:16px;margin:2px 0 10px;
+    text-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .frame{position:relative;border-radius:26px;padding:12px;
+    background:linear-gradient(145deg,#8a4b2a,#5d2f16 55%,#7a3f20);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 14px rgba(0,0,0,.45),0 22px 44px rgba(0,0,0,.45)}
+  .board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+    aspect-ratio:1/1;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
+  .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;padding:0}
+  .sq.light{background:linear-gradient(145deg,#ffe8c2,#f6cf92)}
+  .sq.dark{background:linear-gradient(145deg,#b06a3b,#8a4b24)}
+  .sq.sel{box-shadow:inset 0 0 0 4px #ffd166,inset 0 0 22px rgba(255,209,102,.85)}
+  .sq.hintSq::after{content:"";width:34%;height:34%;border-radius:50%;position:absolute;
+    background:radial-gradient(circle at 35% 30%,#d9ffd0,#3ddc84 60%,#1d9e57);
+    box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.8);z-index:3}
+  .sq.capHint::after{content:"";width:82%;height:82%;border-radius:50%;position:absolute;
+    border:5px solid #3ddc84;box-shadow:0 0 16px rgba(61,220,132,.9);z-index:3}
+  .sq.lastFrom{box-shadow:inset 0 0 0 4px rgba(76,201,240,.85)}
+  .sq.lastTo{box-shadow:inset 0 0 0 4px rgba(76,201,240,.85),inset 0 0 20px rgba(76,201,240,.55)}
+  .piece{width:82%;height:82%;border-radius:50%;position:relative;z-index:2;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .15s ease}
+  .piece::before{content:"";position:absolute;inset:9%;border-radius:50%;
+    border:3px solid rgba(255,255,255,.28);box-shadow:inset 0 3px 6px rgba(255,255,255,.35),inset 0 -5px 8px rgba(0,0,0,.30)}
+  .piece::after{content:"";position:absolute;left:16%;top:9%;width:42%;height:26%;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);transform:rotate(-18deg)}
+  .piece.red{background:radial-gradient(circle at 34% 28%,#ffb3ab,#ff5a4e 45%,#d81f26 78%,#9d0f18);
+    box-shadow:0 6px 0 #7d0a12,0 12px 18px rgba(0,0,0,.45),inset 0 -8px 14px rgba(0,0,0,.35)}
+  .piece.black{background:radial-gradient(circle at 34% 28%,#8d99c9,#3a4470 45%,#1d2342 78%,#0d1024);
+    box-shadow:0 6px 0 #07091a,0 12px 18px rgba(0,0,0,.5),inset 0 -8px 14px rgba(0,0,0,.4)}
+  .piece.movable{animation:bob 1.1s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
+  .piece svg{width:52%;height:52%;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+  .controls{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:14px;align-items:center}
+  button.btn,select.btn{font:inherit;font-weight:900;border:0;cursor:pointer;color:#fff;border-radius:16px;
+    padding:12px 18px;font-size:15px;
+    background:linear-gradient(180deg,#ff9e4f,#f76707);
+    box-shadow:0 6px 0 #b34700,0 14px 24px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55)}
+  button.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b34700,0 8px 16px rgba(0,0,0,.35)}
+  button.btn.alt{background:linear-gradient(180deg,#4cc9f0,#1971c2);box-shadow:0 6px 0 #0f4c81,0 14px 24px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55)}
+  button.btn.alt:active{box-shadow:0 2px 0 #0f4c81}
+  select.btn{appearance:none;-webkit-appearance:none;padding-right:34px;
+    background:linear-gradient(180deg,#9775fa,#6741d9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+    box-shadow:0 6px 0 #4527a0,0 14px 24px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55)}
+  select.btn option{color:#222;font-weight:700}
+  .rules{text-align:center;font-size:13px;opacity:.88;margin:14px 6px 0;line-height:1.55;font-weight:600}
+  .overlay{position:fixed;inset:0;background:rgba(18,6,38,.68);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .overlay[hidden]{display:none}
+  .card{width:100%;max-width:420px;text-align:center;border-radius:28px;padding:28px 24px 26px;color:#2b1055;
+    background:linear-gradient(180deg,#fff7e6,#ffe3b3);
+    box-shadow:0 26px 60px rgba(0,0,0,.5),inset 0 2px 0 #fff}
+  .card h2{margin:4px 0 8px;font-size:32px}
+  .card p{margin:6px 0 14px;font-weight:650;line-height:1.55;color:#4a3566}
+  .card .big{font-size:52px;line-height:1}
+  .card select{font:inherit;font-weight:900;border-radius:14px;border:3px solid #9775fa;padding:10px 14px;
+    margin:4px 0 16px;background:#fff;color:#2b1055;cursor:pointer}
+  .card .btn{font-size:18px;padding:14px 34px;border-radius:18px}
+  .crownRow{display:flex;justify-content:center;gap:10px;margin-bottom:4px}
+  .mini{width:46px;height:46px;border-radius:50%;position:relative;
+    box-shadow:0 5px 0 rgba(0,0,0,.25),0 10px 16px rgba(0,0,0,.3),inset 0 -6px 10px rgba(0,0,0,.3)}
+  .mini.r{background:radial-gradient(circle at 34% 28%,#ffb3ab,#ff5a4e 50%,#c1141d)}
+  .mini.b{background:radial-gradient(circle at 34% 28%,#8d99c9,#3a4470 50%,#141a36)}
+  @media (max-width:380px){h1{font-size:28px}.pill{font-size:12.5px;padding:6px 10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Checkers <span class="gold">King</span></h1>
+  <p class="sub">You are red. Capture every dark piece — or block them all!</p>
+  <div class="hud">
+    <span class="pill">Score <b id="hudScore">0</b></span>
+    <span class="pill">Best <b id="hudBest">0</b></span>
+    <span class="pill">Captured <b id="hudCap">0</b></span>
+    <span class="pill">Lost <b id="hudLost">0</b></span>
+    <span class="pill">Turn <b id="hudTurn">You</b></span>
+  </div>
+  <div class="msg" id="hudMsg" aria-live="polite">Tap a red piece to move.</div>
+  <div class="frame"><div class="board" id="boardEl" role="grid" aria-label="Checkers board"></div></div>
+  <div class="controls">
+    <button class="btn" id="btnRestart" type="button">Restart</button>
+    <select class="btn" id="selDiff" aria-label="Difficulty">
+      <option value="3e">Easy</option>
+      <option value="3" selected>Medium</option>
+      <option value="4">Hard</option>
+    </select>
+    <button class="btn alt" id="btnSound" type="button">Sound: On</button>
+  </div>
+  <p class="rules">Captures are forced. Chain multi-jumps when you can. Reach the far row to be crowned King — kings move and capture both ways. Keys: R restart, M mute.</p>
+</div>
+
+<div class="overlay" id="startOverlay">
+  <div class="card">
+    <div class="crownRow"><div class="mini r"></div><div class="mini b"></div><div class="mini r"></div></div>
+    <h2>Checkers King</h2>
+    <p>Outsmart the AI on the clay board. Forced captures, multi-jumps and royal kings — first to capture or block everything wins.</p>
+    <label for="selDiffStart" style="font-weight:900">Difficulty&nbsp;</label>
+    <select id="selDiffStart">
+      <option value="3e">Easy</option>
+      <option value="3" selected>Medium</option>
+      <option value="4">Hard</option>
+    </select>
+    <br>
+    <button class="btn" id="btnPlay" type="button">Play</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay" hidden>
+  <div class="card">
+    <div class="big" id="endIcon">&#9819;</div>
+    <h2 id="endTitle">You Win!</h2>
+    <p id="endText"></p>
+    <button class="btn" id="btnAgain" type="button">Play Again</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var boardEl=document.getElementById("boardEl");
+  var hudScore=document.getElementById("hudScore"),hudBest=document.getElementById("hudBest");
+  var hudCap=document.getElementById("hudCap"),hudLost=document.getElementById("hudLost");
+  var hudTurn=document.getElementById("hudTurn"),hudMsg=document.getElementById("hudMsg");
+  var selDiff=document.getElementById("selDiff"),selDiffStart=document.getElementById("selDiffStart");
+  var startOverlay=document.getElementById("startOverlay"),endOverlay=document.getElementById("endOverlay");
+
+  var crownSVG='<svg viewBox="0 0 100 80" aria-hidden="true"><path d="M8 68 L16 24 L38 46 L50 14 L62 46 L84 24 L92 68 Z" fill="#ffd166" stroke="#b8860b" stroke-width="5" stroke-linejoin="round"/><rect x="10" y="66" width="80" height="9" rx="4" fill="#f4a261"/></svg>';
+
+  /* pieces: 1 = player man, 2 = player king, -1 = AI man, -2 = AI king, 0 = empty */
+  var grid=[],selected=null,legal=[],turnSide=1,chainFrom=null,gameOver=false,started=false;
+  var lastFrom=null,lastTo=null,score=0,capturedByYou=0,capturedByAI=0,aiTimer=null;
+  var soundOn=true,audioCtx=null;
+  var best=0;
+  try{best=parseInt(localStorage.getItem("checkersKingBest")||"0",10)||0;}catch(e){best=0;}
+  try{soundOn=localStorage.getItem("checkersKingSound")!=="off";}catch(e){}
+
+  function beep(freq,dur,type,delay){
+    if(!soundOn)return;
+    try{
+      if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended")audioCtx.resume();
+      var t=audioCtx.currentTime+(delay||0);
+      var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=type||"sine";osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0.0001,t);
+      gain.gain.exponentialRampToValueAtTime(0.18,t+0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.12));
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(t);osc.stop(t+(dur||0.12)+0.03);
+    }catch(e){}
+  }
+  function sndMove(){beep(420,0.09,"sine");}
+  function sndCapture(){beep(660,0.1,"triangle");beep(990,0.14,"triangle",0.08);}
+  function sndKing(){[523,659,784,1047].forEach(function(f,i){beep(f,0.16,"triangle",i*0.09);});}
+  function sndBad(){beep(180,0.14,"square");}
+  function sndWin(){[523,659,784,1047,1319].forEach(function(f,i){beep(f,0.22,"triangle",i*0.12);});}
+  function sndLose(){[440,349,262,196].forEach(function(f,i){beep(f,0.24,"sine",i*0.15);});}
+
+  function inside(r,c){return r>=0&&r<8&&c>=0&&c<8;}
+  function sideOf(p){return p>0?1:(p<0?-1:0);}
+  function dirsFor(p){
+    if(Math.abs(p)===2)return [[-1,-1],[-1,1],[1,-1],[1,1]];
+    return p>0?[[-1,-1],[-1,1]]:[[1,-1],[1,1]];
+  }
+  function capturesFor(b,r,c){
+    var p=b[r][c],out=[];
+    if(!p)return out;
+    var ds=dirsFor(p);
+    for(var i=0;i<ds.length;i++){
+      var mr=r+ds[i][0],mc=c+ds[i][1],tr=r+ds[i][0]*2,tc=c+ds[i][1]*2;
+      if(inside(tr,tc)&&b[mr][mc]!==0&&sideOf(b[mr][mc])!==sideOf(p)&&b[tr][tc]===0){
+        out.push({fr:r,fc:c,tr:tr,tc:tc,cr:mr,cc:mc,capture:true});
+      }
+    }
+    return out;
+  }
+  function stepsFor(b,r,c){
+    var p=b[r][c],out=[];
+    if(!p)return out;
+    var ds=dirsFor(p);
+    for(var i=0;i<ds.length;i++){
+      var tr=r+ds[i][0],tc=c+ds[i][1];
+      if(inside(tr,tc)&&b[tr][tc]===0)out.push({fr:r,fc:c,tr:tr,tc:tc,capture:false});
+    }
+    return out;
+  }
+  /* All legal moves for a side. forced = {r,c} during a multi-jump chain. */
+  function genMoves(b,side,forced){
+    var caps=[],steps=[],r,c;
+    if(forced)return capturesFor(b,forced.r,forced.c);
+    for(r=0;r<8;r++)for(c=0;c<8;c++){
+      if(sideOf(b[r][c])===side){
+        caps=caps.concat(capturesFor(b,r,c));
+        steps=steps.concat(stepsFor(b,r,c));
+      }
+    }
+    return caps.length?caps:steps; /* forced capture rule */
+  }
+  function cloneBoard(b){return b.map(function(row){return row.slice();});}
+  /* Apply a move; returns {board, nextSide, chain} where chain continues a multi-jump. */
+  function applyMove(b,mv){
+    var nb=cloneBoard(b),p=nb[mv.fr][mv.fc];
+    nb[mv.fr][mv.fc]=0;
+    if(mv.capture)nb[mv.cr][mv.cc]=0;
+    var crowned=false;
+    if(p===1&&mv.tr===0){p=2;crowned=true;}
+    if(p===-1&&mv.tr===7){p=-2;crowned=true;}
+    nb[mv.tr][mv.tc]=p;
+    var chain=null;
+    if(mv.capture&&!crowned&&capturesFor(nb,mv.tr,mv.tc).length){
+      chain={r:mv.tr,c:mv.tc};
+    }
+    return {board:nb,nextSide:chain?sideOf(p):-sideOf(p),chain:chain,crowned:crowned};
+  }
+  function evaluate(b){
+    var s=0,r,c,p;
+    for(r=0;r<8;r++)for(c=0;c<8;c++){
+      p=b[r][c];if(!p)continue;
+      var v=Math.abs(p)===2?300:100;
+      if(p===1)v+=(7-r)*6;          /* advancement */
+      if(p===-1)v+=r*6;
+      if(c===0||c===7)v+=4;          /* edge safety */
+      if(r===3||r===4)v+=3;          /* centre */
+      s+=p>0?v:-v;
+    }
+    return s;
+  }
+  function minimax(b,side,forced,depth,alpha,beta){
+    var moves=genMoves(b,side,forced);
+    if(depth===0||moves.length===0){
+      if(moves.length===0)return side===1?-100000-depth:100000+depth;
+      return evaluate(b);
+    }
+    var i,res,val;
+    if(side===-1){ /* AI maximises its own (negative) score -> minimise */
+      var bestVal=Infinity;
+      for(i=0;i<moves.length;i++){
+        res=applyMove(b,moves[i]);
+        val=minimax(res.board,res.nextSide,res.chain,depth-1,alpha,beta);
+        if(val<bestVal)bestVal=val;
+        if(bestVal<beta)beta=bestVal;
+        if(beta<=alpha)break;
+      }
+      return bestVal;
+    }
+    var bestVal2=-Infinity;
+    for(i=0;i<moves.length;i++){
+      res=applyMove(b,moves[i]);
+      val=minimax(res.board,res.nextSide,res.chain,depth-1,alpha,beta);
+      if(val>bestVal2)bestVal2=val;
+      if(bestVal2>alpha)alpha=bestVal2;
+      if(beta<=alpha)break;
+    }
+    return bestVal2;
+  }
+  function chooseAIMove(){
+    var depth=parseInt(selDiff.value,10)||3;
+    var moves=genMoves(grid,-1,chainFrom);
+    if(!moves.length)return null;
+    if(selDiff.value==="3e"&&Math.random()<0.35){
+      return moves[Math.floor(Math.random()*moves.length)]; /* easy: occasional blunder */
+    }
+    /* shuffle so equal moves vary */
+    moves.sort(function(){return Math.random()-0.5;});
+    var bestMv=moves[0],bestVal=Infinity;
+    for(var i=0;i<moves.length;i++){
+      var res=applyMove(grid,moves[i]);
+      var val=minimax(res.board,res.nextSide,res.chain,depth-1,-Infinity,Infinity);
+      if(val<bestVal){bestVal=val;bestMv=moves[i];}
+    }
+    return bestMv;
+  }
+
+  function newGame(){
+    grid=[];
+    for(var r=0;r<8;r++){
+      var row=[];
+      for(var c=0;c<8;c++){
+        var dark=(r+c)%2===1,p=0;
+        if(dark&&r<3)p=-1;
+        if(dark&&r>4)p=1;
+        row.push(p);
+      }
+      grid.push(row);
+    }
+    selected=null;turnSide=1;chainFrom=null;gameOver=false;
+    lastFrom=null;lastTo=null;score=0;capturedByYou=0;capturedByAI=0;
+    if(aiTimer){clearTimeout(aiTimer);aiTimer=null;}
+    refreshLegal();
+    setMsg("Your move — tap a red piece.");
+    render();
+  }
+  function refreshLegal(){
+    legal=gameOver?[]:genMoves(grid,turnSide,chainFrom);
+  }
+  function setMsg(t){hudMsg.textContent=t;}
+
+  function render(){
+    boardEl.innerHTML="";
+    var movable={};
+    if(turnSide===1&&started&&!gameOver){
+      legal.forEach(function(mv){movable[mv.fr+","+mv.fc]=true;});
+    }
+    var dests={};
+    if(selected){
+      legal.forEach(function(mv){
+        if(mv.fr===selected.r&&mv.fc===selected.c)dests[mv.tr+","+mv.tc]=mv;
+      });
+    }
+    for(var r=0;r<8;r++)for(var c=0;c<8;c++){
+      (function(rr,cc){
+        var sq=document.createElement("button");
+        sq.type="button";
+        sq.className="sq "+(((rr+cc)%2===1)?"dark":"light");
+        sq.setAttribute("aria-label","Row "+(rr+1)+" column "+(cc+1));
+        if(selected&&selected.r===rr&&selected.c===cc)sq.classList.add("sel");
+        if(lastFrom&&lastFrom.r===rr&&lastFrom.c===cc)sq.classList.add("lastFrom");
+        if(lastTo&&lastTo.r===rr&&lastTo.c===cc)sq.classList.add("lastTo");
+        var dest=dests[rr+","+cc];
+        if(dest)sq.classList.add(dest.capture?"capHint":"hintSq");
+        var p=grid[rr][cc];
+        if(p!==0){
+          var pc=document.createElement("div");
+          pc.className="piece "+(p>0?"red":"black")+(movable[rr+","+cc]?" movable":"");
+          if(Math.abs(p)===2)pc.innerHTML=crownSVG;
+          sq.appendChild(pc);
+        }
+        sq.addEventListener("click",function(){onSquare(rr,cc);});
+        boardEl.appendChild(sq);
+      })(r,c);
+    }
+    hudScore.textContent=score;
+    hudBest.textContent=best;
+    hudCap.textContent=capturedByYou;
+    hudLost.textContent=capturedByAI;
+    hudTurn.textContent=gameOver?"—":(turnSide===1?"You":"AI");
+    document.getElementById("btnSound").textContent="Sound: "+(soundOn?"On":"Off");
+  }
+
+  function saveBest(){
+    if(score>best){
+      best=score;
+      try{localStorage.setItem("checkersKingBest",String(best));}catch(e){}
+    }
+  }
+  function endGame(playerWon,reason){
+    gameOver=true;selected=null;refreshLegal();
+    if(playerWon){score+=500;sndWin();}else{sndLose();}
+    saveBest();
+    document.getElementById("endIcon").innerHTML=playerWon?"&#9819;":"&#9818;";
+    document.getElementById("endTitle").textContent=playerWon?"You Win, King!":"AI Wins";
+    document.getElementById("endText").textContent=reason+" Final score: "+score+" (best "+best+"). You captured "+capturedByYou+", lost "+capturedByAI+".";
+    setMsg(playerWon?"Victory!":"Defeat — rematch?");
+    render();
+    setTimeout(function(){endOverlay.hidden=false;},650);
+  }
+  function checkEnd(){
+    var you=0,ai=0,r,c;
+    for(r=0;r<8;r++)for(c=0;c<8;c++){
+      if(grid[r][c]>0)you++;else if(grid[r][c]<0)ai++;
+    }
+    if(ai===0){endGame(true,"You captured every AI piece.");return true;}
+    if(you===0){endGame(false,"The AI captured every red piece.");return true;}
+    if(genMoves(grid,turnSide,chainFrom).length===0){
+      if(turnSide===1)endGame(false,"You have no legal moves left — blocked!");
+      else endGame(true,"The AI has no legal moves left — blocked!");
+      return true;
+    }
+    return false;
+  }
+
+  function doMove(mv,byPlayer){
+    var res=applyMove(grid,mv);
+    grid=res.board;
+    lastFrom={r:mv.fr,c:mv.fc};lastTo={r:mv.tr,c:mv.tc};
+    if(mv.capture){
+      if(byPlayer){capturedByYou++;score+=100;}else{capturedByAI++;score=Math.max(0,score-40);}
+      sndCapture();
+    }else sndMove();
+    if(res.crowned){
+      if(byPlayer)score+=150;
+      sndKing();
+      setMsg(byPlayer?"Crowned King! Kings move both ways.":"The AI crowned a King!");
+    }
+    chainFrom=res.chain;
+    turnSide=res.nextSide;
+    selected=chainFrom?{r:chainFrom.r,c:chainFrom.c}:null;
+    refreshLegal();
+    saveBest();
+    if(checkEnd()){render();return;}
+    if(chainFrom){
+      setMsg(byPlayer?"Multi-jump! Capture again with the same piece.":"AI is chaining a multi-jump...");
+    }else if(turnSide===1){
+      var mustCap=legal.length&&legal[0].capture;
+      setMsg(mustCap?"Capture is forced — take the jump!":"Your move — tap a red piece.");
+    }else{
+      setMsg("AI is thinking...");
+    }
+    render();
+    if(turnSide===-1&&!gameOver){
+      aiTimer=setTimeout(aiTurn,chainFrom?480:620);
+    }
+  }
+  function aiTurn(){
+    if(gameOver||turnSide!==-1)return;
+    var mv=chooseAIMove();
+    if(!mv){checkEnd();return;}
+    doMove(mv,false);
+  }
+
+  function onSquare(r,c){
+    if(!started||gameOver||turnSide!==1)return;
+    /* tap a highlighted destination */
+    if(selected){
+      for(var i=0;i<legal.length;i++){
+        var mv=legal[i];
+        if(mv.fr===selected.r&&mv.fc===selected.c&&mv.tr===r&&mv.tc===c){
+          doMove(mv,true);
+          return;
+        }
+      }
+    }
+    /* tap one of your movable pieces */
+    var canSelect=legal.some(function(m){return m.fr===r&&m.fc===c;});
+    if(canSelect){
+      if(selected&&selected.r===r&&selected.c===c&&!chainFrom)selected=null;
+      else selected={r:r,c:c};
+      beep(520,0.06,"sine");
+      render();
+      return;
+    }
+    if(grid[r][c]>0){
+      sndBad();
+      setMsg(legal.length&&legal[0].capture?"A capture is forced — only jumping pieces can move.":"That piece has no legal move.");
+    }
+  }
+
+  document.getElementById("btnPlay").addEventListener("click",function(){
+    selDiff.value=selDiffStart.value;
+    startOverlay.hidden=true;started=true;
+    beep(660,0.1,"triangle");beep(880,0.14,"triangle",0.09);
+    newGame();
+  });
+  document.getElementById("btnAgain").addEventListener("click",function(){
+    endOverlay.hidden=true;started=true;newGame();
+  });
+  document.getElementById("btnRestart").addEventListener("click",function(){
+    endOverlay.hidden=true;startOverlay.hidden=true;started=true;newGame();
+  });
+  selDiff.addEventListener("change",function(){selDiffStart.value=selDiff.value;});
+  selDiffStart.addEventListener("change",function(){selDiff.value=selDiffStart.value;});
+  function toggleSound(){
+    soundOn=!soundOn;
+    try{localStorage.setItem("checkersKingSound",soundOn?"on":"off");}catch(e){}
+    render();
+    if(soundOn)beep(740,0.1,"triangle");
+  }
+  document.getElementById("btnSound").addEventListener("click",toggleSound);
+  document.addEventListener("keydown",function(ev){
+    var k=(ev.key||"").toLowerCase();
+    if(k==="r"&&started){endOverlay.hidden=true;newGame();}
+    if(k==="m")toggleSound();
+    if(k==="enter"&&!startOverlay.hidden)document.getElementById("btnPlay").click();
+  });
+
+  newGame(); /* board visible behind the start overlay */
+  started=false;
+  render();
+})();
+</script>
+</body>
+</html>

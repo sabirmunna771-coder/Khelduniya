@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gem Cascade</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(120% 100% at 50% 0%,#581c87 0%,#2e1065 55%,#170a36 100%);color:#fff;min-height:100vh;display:flex;justify-content:center;padding:14px 10px 28px}
+.wrap{width:100%;max-width:520px}
+h1{margin:2px 0 4px;font-size:30px;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.sub{text-align:center;opacity:.88;font-size:13px;margin-bottom:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pill{flex:1;min-width:70px;text-align:center;background:linear-gradient(180deg,#ffffff2e,#ffffff12);border:1px solid #ffffff33;border-radius:16px;padding:8px 4px;box-shadow:inset 0 2px 0 #ffffff55,0 6px 14px #0006}
+.pill b{display:block;font-size:18px;line-height:1.15}.pill span{font-size:10px;letter-spacing:1.3px;opacity:.82;text-transform:uppercase}
+.pill.warn b{color:#fda4af}
+.progress{height:14px;border-radius:999px;background:#0007;border:1px solid #ffffff33;overflow:hidden;margin-bottom:10px;box-shadow:inset 0 2px 5px #000a}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f472b6,#fbbf24,#a3e635);transition:width .35s}
+.stage{position:relative;border-radius:24px;padding:12px;background:linear-gradient(180deg,#ffffff26,#ffffff0d);border:1px solid #ffffff33;box-shadow:0 18px 40px #0009,inset 0 2px 0 #ffffff44}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;touch-action:none}
+.cell{position:relative;aspect-ratio:1;border:0;padding:0;cursor:pointer;border-radius:22%;background:linear-gradient(180deg,#2b1758,#1d0f42);box-shadow:inset 0 2px 0 #ffffff26,inset 0 -3px 6px #0009}
+.cell.cursor{outline:3px solid #fde68a;outline-offset:-3px}
+.cell.selected{outline:3px solid #fff;outline-offset:-3px;z-index:2}
+.cell.hint{animation:hintPulse .55s ease-in-out infinite alternate}
+@keyframes hintPulse{from{box-shadow:inset 0 0 0 2px #67e8f9}to{box-shadow:inset 0 0 0 4px #67e8f9,0 0 16px #22d3ee}}
+.gem{position:absolute;inset:7%;display:block;transition:transform .16s;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.cell.selected .gem{transform:scale(1.16) rotate(-4deg)}
+.cell.pop .gem{animation:pop .3s ease-in forwards}
+@keyframes pop{40%{transform:scale(1.3) rotate(8deg)}100%{transform:scale(0) rotate(40deg);opacity:0}}
+.cell.drop .gem{animation:drop .3s ease-out}
+@keyframes drop{from{transform:translateY(-46%) scale(.8);opacity:.4}to{transform:none;opacity:1}}
+.gem svg{width:100%;height:100%;display:block}
+.special-ring{position:absolute;inset:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 10px #fff,inset 0 0 8px #fff9;pointer-events:none;animation:spinGlow 1.6s linear infinite}
+@keyframes spinGlow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;border-radius:24px;background:radial-gradient(90% 90% at 50% 35%,#6d28d9d9,#1e0a4aec);z-index:5}
+.overlay[hidden]{display:none}
+.overlay h2{margin:0;font-size:34px;text-shadow:0 4px 0 #0007}
+.overlay p{margin:0;opacity:.94;line-height:1.55;font-size:15px;max-width:390px}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;color:#3b0764;background:linear-gradient(180deg,#fbcfe8,#f472b6);padding:14px 32px;border-radius:999px;font-size:18px;box-shadow:inset 0 3px 0 #ffffffcc,inset 0 -4px 0 #be185d,0 10px 20px #0008;transition:transform .08s}
+.btn:active{transform:translateY(3px) scale(.98)}
+.btn.alt{background:linear-gradient(180deg,#a5f3fc,#22d3ee);color:#06303a;box-shadow:inset 0 3px 0 #ffffffcc,inset 0 -4px 0 #0891b2,0 10px 20px #0008}
+.controls{display:flex;gap:8px;margin-top:12px}.controls .btn{flex:1;padding:12px 4px;font-size:14px}
+.help{text-align:center;font-size:13px;opacity:.82;line-height:1.6;margin-top:12px}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#ffffff22;border:1px solid #ffffff33;font-size:12px;font-weight:700}
+.toast{min-height:22px;text-align:center;font-weight:800;font-size:15px;color:#fde68a;text-shadow:0 2px 0 #0008;margin-top:8px}
+@media(max-width:420px){.board{gap:4px}.pill b{font-size:16px}}
+</style></head><body>
+<main class="wrap">
+<h1>Gem Cascade</h1><div class="sub">Match 3 or more, chain cascades, forge line-clear gems</div>
+<div class="hud">
+<div class="pill"><span>Score</span><b id="score">0</b></div>
+<div class="pill"><span>Best</span><b id="best">0</b></div>
+<div class="pill"><span>Level</span><b id="level">1/10</b></div>
+<div class="pill" id="movesPill"><span>Moves</span><b id="moves">20</b></div>
+<div class="pill"><span>Target</span><b id="target">0/1200</b></div>
+</div>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<div class="stage">
+<div class="board" id="board" role="grid" aria-label="Gem Cascade 8 by 8 board"></div>
+<div class="overlay" id="overlay">
+<div class="badge" id="ovBadge">CLAY ARCADE</div>
+<h2 id="ovTitle">Gem Cascade</h2>
+<p id="ovText">Swap neighbouring gems to match 3+. Match 4 to forge a line-clear gem and 5 for a bomb gem. Reach the target score before your moves run out — 10 levels await.</p>
+<button class="btn" id="playBtn">Play</button>
+</div>
+</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="controls">
+<button class="btn alt" id="restartBtn">Restart</button>
+<button class="btn alt" id="hintBtn">Hint</button>
+<button class="btn alt" id="muteBtn">Sound: On</button>
+</div>
+<p class="help">Tap a gem then a neighbour, drag to swap, or use arrows + Enter (arrow again to swap) &bull; H hint &bull; M mute<br>Line gems clear a full row or column when matched. Bomb gems clear a 3x3 blast.</p>
+</main>
+<script>
+(function(){
+"use strict";
+var SIZE=8,TYPES=6;
+var LEVELS=[
+  {target:1200,moves:20},{target:1800,moves:20},{target:2500,moves:21},{target:3400,moves:21},
+  {target:4400,moves:22},{target:5600,moves:22},{target:7000,moves:23},{target:8600,moves:23},
+  {target:10400,moves:24},{target:12500,moves:25}
+];
+var GEMS=[
+  {name:"Ruby",light:"#fda4af",mid:"#f43f5e",dark:"#9f1239",shape:"diamond"},
+  {name:"Sapphire",light:"#93c5fd",mid:"#3b82f6",dark:"#1e3a8a",shape:"circle"},
+  {name:"Emerald",light:"#6ee7b7",mid:"#10b981",dark:"#065f46",shape:"hex"},
+  {name:"Topaz",light:"#fde68a",mid:"#f59e0b",dark:"#92400e",shape:"triangle"},
+  {name:"Amethyst",light:"#d8b4fe",mid:"#a855f7",dark:"#581c87",shape:"pentagon"},
+  {name:"Citrine",light:"#fef08a",mid:"#eab308",dark:"#854d0e",shape:"square"}
+];
+var els={};
+["score","best","level","moves","movesPill","target","bar","board","overlay","ovBadge","ovTitle","ovText","playBtn","restartBtn","hintBtn","muteBtn","toast"].forEach(function(id){els[id]=document.getElementById(id);});
+var best=parseInt(localStorage.getItem("kd36-gem-cascade-best")||"0",10)||0;
+var muted=localStorage.getItem("kd36-gem-cascade-muted")==="1";
+var audioCtx=null;
+function beep(freq,dur,type,vol,slide){
+  if(muted)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);
+    g.gain.setValueAtTime(vol||0.06,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function jingle(win){var notes=win?[523,659,784,1047]:[392,330,262,196];notes.forEach(function(n,i){setTimeout(function(){beep(n,0.18,"triangle",0.09);},i*130);});}
+function sleep(ms){return new Promise(function(res){setTimeout(res,ms);});}
+
+var board=[],playing=false,busy=false,over=false;
+var score=0,levelScore=0,level=1,movesLeft=20,levelStartScore=0;
+var selected=null,cursor={r:0,c:0},hintCells=[],toastTimer=0;
+
+function idx(r,c){return r*SIZE+c;}
+function inBoard(r,c){return r>=0&&r<SIZE&&c>=0&&c<SIZE;}
+function randType(){return Math.floor(Math.random()*TYPES);}
+function makeGem(type){return{type:type,special:null};}
+function toast(msg){
+  els.toast.textContent=msg;clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){els.toast.textContent="";},2400);
+}
+function syncHud(){
+  var cfg=LEVELS[level-1];
+  els.score.textContent=score;els.best.textContent=best;
+  els.level.textContent=level+"/10";els.moves.textContent=movesLeft;
+  els.target.textContent=levelScore+"/"+cfg.target;
+  els.bar.style.width=Math.min(100,levelScore/cfg.target*100)+"%";
+  els.movesPill.className="pill"+(movesLeft<=5&&playing?" warn":"");
+  els.muteBtn.textContent=muted?"Sound: Off":"Sound: On";
+}
+function saveBest(){if(score>best){best=score;localStorage.setItem("kd36-gem-cascade-best",String(best));}}
+
+function createsMatch(b,r,c,type){
+  var n=1,i;
+  for(i=c-1;i>=0&&b[idx(r,i)]&&b[idx(r,i)].type===type;i--)n++;
+  for(i=c+1;i<SIZE&&b[idx(r,i)]&&b[idx(r,i)].type===type;i++)n++;
+  if(n>=3)return true;
+  n=1;
+  for(i=r-1;i>=0&&b[idx(i,c)]&&b[idx(i,c)].type===type;i--)n++;
+  for(i=r+1;i<SIZE&&b[idx(i,c)]&&b[idx(i,c)].type===type;i++)n++;
+  return n>=3;
+}
+function findRuns(b){
+  var runs=[],r,c,len,type;
+  for(r=0;r<SIZE;r++){c=0;while(c<SIZE){
+    if(!b[idx(r,c)]){c++;continue;}
+    type=b[idx(r,c)].type;len=1;
+    while(c+len<SIZE&&b[idx(r,c+len)]&&b[idx(r,c+len)].type===type)len++;
+    if(len>=3){var cells=[];for(var k=0;k<len;k++)cells.push(idx(r,c+k));runs.push({cells:cells,dir:"row",type:type,len:len});}
+    c+=len;
+  }}
+  for(c=0;c<SIZE;c++){r=0;while(r<SIZE){
+    if(!b[idx(r,c)]){r++;continue;}
+    type=b[idx(r,c)].type;len=1;
+    while(r+len<SIZE&&b[idx(r+len,c)]&&b[idx(r+len,c)].type===type)len++;
+    if(len>=3){var cells2=[];for(var k2=0;k2<len;k2++)cells2.push(idx(r+k2,c));runs.push({cells:cells2,dir:"col",type:type,len:len});}
+    r+=len;
+  }}
+  return runs;
+}
+function findMove(b){
+  var dirs=[[0,1],[1,0]];
+  for(var r=0;r<SIZE;r++)for(var c=0;c<SIZE;c++)for(var d=0;d<2;d++){
+    var r2=r+dirs[d][0],c2=c+dirs[d][1];
+    if(!inBoard(r2,c2))continue;
+    var a=b[idx(r,c)],bb=b[idx(r2,c2)];
+    if(a&&bb&&(a.special==="bomb"||bb.special==="bomb"))return[idx(r,c),idx(r2,c2)];
+    b[idx(r,c)]=bb;b[idx(r2,c2)]=a;
+    var ok=findRuns(b).length>0;
+    b[idx(r,c)]=a;b[idx(r2,c2)]=bb;
+    if(ok)return[idx(r,c),idx(r2,c2)];
+  }
+  return null;
+}
+function freshBoard(){
+  var b;
+  do{
+    b=new Array(SIZE*SIZE);
+    for(var r=0;r<SIZE;r++)for(var c=0;c<SIZE;c++){
+      var t;
+      do{t=randType();b[idx(r,c)]=makeGem(t);}while(createsMatch(b,r,c,t));
+    }
+  }while(!findMove(b));
+  return b;
+}
+function gemSvg(gem,uid){
+  var g=GEMS[gem.type],gid="gg"+uid;
+  var shape="";
+  if(g.shape==="diamond")shape='<polygon points="50,4 92,50 50,96 8,50"/>';
+  else if(g.shape==="circle")shape='<circle cx="50" cy="50" r="44"/>';
+  else if(g.shape==="hex")shape='<polygon points="50,4 90,27 90,73 50,96 10,73 10,27"/>';
+  else if(g.shape==="triangle")shape='<polygon points="50,6 94,88 6,88"/>';
+  else if(g.shape==="pentagon")shape='<polygon points="50,4 94,38 77,92 23,92 6,38"/>';
+  else shape='<rect x="10" y="10" width="80" height="80" rx="20"/>';
+  var stripes="";
+  if(gem.special==="row")stripes='<rect x="6" y="42" width="88" height="16" rx="8" fill="#ffffff" opacity="0.92"/>';
+  else if(gem.special==="col")stripes='<rect x="42" y="6" width="16" height="88" rx="8" fill="#ffffff" opacity="0.92"/>';
+  else if(gem.special==="bomb")stripes='<circle cx="50" cy="50" r="17" fill="#ffffff"/><circle cx="50" cy="50" r="10" fill="#1e1b4b"/>';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="'+gid+'" cx="35%" cy="28%" r="85%">'
+    +'<stop offset="0%" stop-color="'+g.light+'"/><stop offset="55%" stop-color="'+g.mid+'"/><stop offset="100%" stop-color="'+g.dark+'"/>'
+    +'</radialGradient></defs><g fill="url(#'+gid+')">'+shape+'</g>'+stripes
+    +'<ellipse cx="34" cy="26" rx="15" ry="8" fill="#ffffff" opacity="0.75" transform="rotate(-28 34 26)"/></svg>';
+}
+function render(popSet,dropSet){
+  els.board.innerHTML="";
+  for(var r=0;r<SIZE;r++)for(var c=0;c<SIZE;c++){
+    (function(r,c){
+      var i=idx(r,c),gem=board[i];
+      var btn=document.createElement("button");
+      btn.className="cell";btn.setAttribute("role","gridcell");
+      btn.setAttribute("aria-label",gem?GEMS[gem.type].name+(gem.special?" special":"")+" gem row "+(r+1)+" column "+(c+1):"empty");
+      if(cursor.r===r&&cursor.c===c)btn.className+=" cursor";
+      if(selected===i)btn.className+=" selected";
+      if(hintCells.indexOf(i)>=0)btn.className+=" hint";
+      if(popSet&&popSet.has(i))btn.className+=" pop";
+      if(dropSet&&dropSet.has(i))btn.className+=" drop";
+      if(gem)btn.innerHTML='<span class="gem">'+gemSvg(gem,i)+'</span>'+(gem.special?'<span class="special-ring"></span>':"");
+      btn.addEventListener("pointerdown",function(ev){onPointerDown(ev,r,c);});
+      btn.addEventListener("pointerup",function(ev){onPointerUp(ev,r,c);});
+      els.board.appendChild(btn);
+    })(r,c);
+  }
+}
+function setupLevel(lv,keepScore){
+  level=lv;levelScore=0;movesLeft=LEVELS[lv-1].moves;
+  if(!keepScore)score=0;
+  levelStartScore=score;
+  board=freshBoard();selected=null;hintCells=[];cursor={r:0,c:0};over=false;busy=false;
+  syncHud();render();
+}
+function startGame(){
+  setupLevel(1,false);playing=true;els.overlay.hidden=true;
+  toast("Level 1 — reach "+LEVELS[0].target+" in "+LEVELS[0].moves+" moves");
+  beep(660,0.12,"triangle",0.08,220);syncHud();
+}
+function nextLevel(){
+  setupLevel(level+1,true);playing=true;els.overlay.hidden=true;
+  toast("Level "+level+" — reach "+LEVELS[level-1].target+" in "+LEVELS[level-1].moves+" moves");
+  beep(784,0.14,"triangle",0.08,200);
+}
+function endLevel(won){
+  if(over)return;over=true;playing=false;saveBest();jingle(won);syncHud();render();
+  if(won&&level>=10){
+    els.ovBadge.textContent="YOU WIN";els.ovTitle.textContent="Cascade Master!";
+    els.ovText.textContent="You cleared all 10 levels. Final score: "+score+"  •  Best: "+best;
+    els.playBtn.textContent="Play Again";els.playBtn.onclick=startGame;
+  }else if(won){
+    var bonus=movesLeft*50;score+=bonus;levelScore+=bonus;saveBest();syncHud();
+    els.ovBadge.textContent="LEVEL "+level+" CLEAR";els.ovTitle.textContent="Target Reached!";
+    els.ovText.textContent="Unused-move bonus: +"+bonus+". Score: "+score+"  •  Best: "+best+". Next target: "+LEVELS[level].target+" in "+LEVELS[level].moves+" moves.";
+    els.playBtn.textContent="Next Level";els.playBtn.onclick=nextLevel;
+  }else{
+    els.ovBadge.textContent="OUT OF MOVES";els.ovTitle.textContent="So Close!";
+    els.ovText.textContent="You scored "+levelScore+" of "+LEVELS[level-1].target+" on level "+level+". Score: "+score+"  •  Best: "+best;
+    els.playBtn.textContent="Play Again";
+    els.playBtn.onclick=function(){var lv=level;score=levelStartScore;setupLevel(lv,true);playing=true;els.overlay.hidden=true;toast("Level "+lv+" — try again");};
+  }
+  els.overlay.hidden=false;
+}
+
+function expandSpecials(clearSet){
+  var queue=Array.from(clearSet),seen=new Set();
+  while(queue.length){
+    var i=queue.pop();
+    if(seen.has(i))continue;seen.add(i);
+    var gem=board[i];if(!gem||!gem.special)continue;
+    var r=Math.floor(i/SIZE),c=i%SIZE,extra=[];
+    if(gem.special==="row"){for(var cc=0;cc<SIZE;cc++)extra.push(idx(r,cc));beep(1200,0.2,"sawtooth",0.05,-700);}
+    else if(gem.special==="col"){for(var rr2=0;rr2<SIZE;rr2++)extra.push(idx(rr2,c));beep(1200,0.2,"sawtooth",0.05,-700);}
+    else if(gem.special==="bomb"){
+      for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++)if(inBoard(r+dr,c+dc))extra.push(idx(r+dr,c+dc));
+      beep(160,0.35,"sawtooth",0.09,-80);
+    }
+    extra.forEach(function(j){if(!clearSet.has(j)){clearSet.add(j);queue.push(j);}});
+  }
+}
+function applyGravity(){
+  var dropped=new Set();
+  for(var c=0;c<SIZE;c++){
+    var write=SIZE-1;
+    for(var r=SIZE-1;r>=0;r--){
+      if(board[idx(r,c)]){
+        if(write!==r){board[idx(write,c)]=board[idx(r,c)];board[idx(r,c)]=null;dropped.add(idx(write,c));}
+        write--;
+      }
+    }
+    for(var r2=write;r2>=0;r2--){board[idx(r2,c)]=makeGem(randType());dropped.add(idx(r2,c));}
+  }
+  return dropped;
+}
+async function resolveBoard(swapCells){
+  var chain=0;
+  while(true){
+    var runs=findRuns(board);
+    if(!runs.length)break;
+    chain++;
+    var clearSet=new Set(),creations=[];
+    runs.forEach(function(run){
+      run.cells.forEach(function(i){clearSet.add(i);});
+      if(run.len>=4){
+        var at=run.cells[Math.floor(run.cells.length/2)];
+        if(swapCells)swapCells.forEach(function(s){if(run.cells.indexOf(s)>=0)at=s;});
+        creations.push({at:at,type:run.type,special:run.len>=5?"bomb":(run.dir==="row"?"col":"row")});
+      }
+    });
+    creations.forEach(function(cr){clearSet.delete(cr.at);});
+    expandSpecials(clearSet);
+    creations.forEach(function(cr){if(clearSet.has(cr.at))clearSet.delete(cr.at);});
+    var gained=clearSet.size*60*chain+(chain>1?chain*100:0);
+    score+=gained;levelScore+=gained;saveBest();syncHud();
+    beep(520+chain*110,0.14,"triangle",0.08,240);
+    if(chain>1)toast("Cascade x"+chain+"  +"+gained);
+    else if(creations.length)toast(creations[0].special==="bomb"?"Bomb gem forged!":"Line-clear gem forged!");
+    render(clearSet,null);
+    await sleep(310);
+    clearSet.forEach(function(i){board[i]=null;});
+    creations.forEach(function(cr){board[cr.at]={type:cr.type,special:cr.special};});
+    var dropped=applyGravity();
+    render(null,dropped);
+    await sleep(300);
+    swapCells=null;
+  }
+  render();
+  return chain;
+}
+async function trySwap(a,b){
+  if(!playing||busy||over)return;
+  var ra=Math.floor(a/SIZE),ca=a%SIZE,rb=Math.floor(b/SIZE),cb=b%SIZE;
+  if(Math.abs(ra-rb)+Math.abs(ca-cb)!==1)return;
+  busy=true;hintCells=[];selected=null;cursor={r:rb,c:cb};
+  var tmp=board[a];board[a]=board[b];board[b]=tmp;
+  render();beep(440,0.07,"sine",0.05,120);
+  await sleep(170);
+  var bombSwap=board[a].special==="bomb"||board[b].special==="bomb";
+  if(!bombSwap&&findRuns(board).length===0){
+    tmp=board[a];board[a]=board[b];board[b]=tmp;
+    render();beep(220,0.12,"sine",0.06,-60);toast("No match — swap undone");
+    await sleep(170);busy=false;render();return;
+  }
+  movesLeft--;syncHud();
+  if(bombSwap){
+    var bombAt=board[a].special==="bomb"?a:b;
+    var otherType=board[bombAt===a?b:a].type;
+    var clearSet=new Set([bombAt]);
+    board.forEach(function(g,i){if(g&&g.type===otherType)clearSet.add(i);});
+    expandSpecials(clearSet);
+    var gained=clearSet.size*60;score+=gained;levelScore+=gained;saveBest();syncHud();
+    toast("Bomb blast! +"+gained);beep(180,0.35,"sawtooth",0.09,-90);
+    render(clearSet,null);await sleep(310);
+    clearSet.forEach(function(i){board[i]=null;});
+    render(null,applyGravity());await sleep(300);
+  }
+  await resolveBoard([a,b]);
+  if(levelScore>=LEVELS[level-1].target){busy=false;endLevel(true);return;}
+  if(movesLeft<=0){busy=false;endLevel(false);return;}
+  if(!findMove(board)){
+    toast("No moves left — shuffling the board");
+    beep(700,0.16,"triangle",0.07,200);
+    await sleep(500);
+    var types=board.map(function(g){return g.type;});
+    var tries=0;
+    do{
+      for(var i=types.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=types[i];types[i]=types[j];types[j]=t;}
+      board=types.map(function(t){return makeGem(t);});
+      tries++;
+    }while((findRuns(board).length>0||!findMove(board))&&tries<200);
+    if(findRuns(board).length>0||!findMove(board))board=freshBoard();
+    render();
+  }
+  busy=false;syncHud();render();
+}
+function showHint(){
+  if(!playing||busy)return;
+  var mv=findMove(board);
+  if(!mv){toast("No moves — board will shuffle after your next swap");return;}
+  hintCells=mv;render();beep(990,0.1,"sine",0.06,160);
+  toast("Hint: swap the glowing gems");
+  setTimeout(function(){if(hintCells===mv){hintCells=[];render();}},2600);
+}
+var dragStart=null;
+function onPointerDown(ev,r,c){
+  ev.preventDefault();dragStart={r:r,c:c,x:ev.clientX,y:ev.clientY};
+  cursor={r:r,c:c};
+}
+function onPointerUp(ev,r,c){
+  if(!dragStart)return;
+  var dx=ev.clientX-dragStart.x,dy=ev.clientY-dragStart.y;
+  var sr=dragStart.r,sc=dragStart.c;dragStart=null;
+  if(!playing||busy)return;
+  if(Math.max(Math.abs(dx),Math.abs(dy))>24){
+    var dr=Math.abs(dy)>Math.abs(dx)?(dy>0?1:-1):0;
+    var dc=dr===0?(dx>0?1:-1):0;
+    if(inBoard(sr+dr,sc+dc))trySwap(idx(sr,sc),idx(sr+dr,sc+dc));
+    return;
+  }
+  var i=idx(r,c);
+  if(selected===null){selected=i;beep(620,0.06,"sine",0.04);render();}
+  else if(selected===i){selected=null;render();}
+  else{
+    var sr2=Math.floor(selected/SIZE),sc2=selected%SIZE;
+    if(Math.abs(sr2-r)+Math.abs(sc2-c)===1)trySwap(selected,i);
+    else{selected=i;render();}
+  }
+}
+document.addEventListener("keydown",function(ev){
+  var dirs={ArrowLeft:[0,-1],KeyA:[0,-1],ArrowRight:[0,1],KeyD:[0,1],ArrowUp:[-1,0],KeyW:[-1,0],ArrowDown:[1,0],KeyS:[1,0]};
+  if(dirs[ev.code]){
+    ev.preventDefault();
+    if(!playing||busy)return;
+    var d=dirs[ev.code];
+    if(selected!==null){
+      var sr=Math.floor(selected/SIZE),sc=selected%SIZE;
+      if(inBoard(sr+d[0],sc+d[1]))trySwap(selected,idx(sr+d[0],sc+d[1]));
+    }else{
+      cursor.r=Math.max(0,Math.min(SIZE-1,cursor.r+d[0]));
+      cursor.c=Math.max(0,Math.min(SIZE-1,cursor.c+d[1]));
+      render();
+    }
+    return;
+  }
+  if(ev.code==="Enter"||ev.code==="Space"){
+    ev.preventDefault();
+    if(!playing&&!els.overlay.hidden){els.playBtn.click();return;}
+    if(playing&&!busy){
+      var i=idx(cursor.r,cursor.c);
+      selected=(selected===i?null:i);beep(620,0.06,"sine",0.04);render();
+    }
+  }
+  if(ev.code==="KeyH")showHint();
+  if(ev.code==="KeyM")toggleMute();
+});
+function toggleMute(){muted=!muted;localStorage.setItem("kd36-gem-cascade-muted",muted?"1":"0");syncHud();if(!muted)beep(880,0.1,"sine",0.07);}
+els.playBtn.onclick=startGame;
+els.restartBtn.addEventListener("click",startGame);
+els.hintBtn.addEventListener("click",showHint);
+els.muteBtn.addEventListener("click",toggleMute);
+setupLevel(1,false);syncHud();
+})();
+</script></body></html>

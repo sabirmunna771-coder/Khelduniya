@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pool 8-Ball</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#052e16,#14532d 60%,#78350f);min-height:100vh;color:#1e293b}
+.wrap{max-width:520px;margin:0 auto;padding:12px}
+h1{margin:4px 0 8px;font-size:28px;text-align:center;color:#fff;text-shadow:0 3px 0 #0005}
+.hud{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.pill{background:#fff;border-radius:999px;padding:7px 12px;font-weight:800;box-shadow:0 4px 0 #0003,inset 0 2px 3px #fff;font-size:14px}
+.stage{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 14px 30px #0007,inset 0 2px 0 #fff}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:#14532d}
+.bar{height:18px;background:#fff;border-radius:999px;margin-top:10px;overflow:hidden;box-shadow:inset 0 2px 5px #0003}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);border-radius:999px}
+.row{display:flex;gap:8px;margin-top:10px}
+button{flex:1;border:0;border-radius:16px;padding:13px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#38bdf8,#0284c7);box-shadow:0 5px 0 #075985,inset 0 2px 3px #fff9;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #075985}
+.hint{text-align:center;font-weight:700;font-size:13px;margin:9px 4px;color:#dcfce7}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#052e16d9;color:#fff;text-align:center;padding:24px;z-index:5}
+.overlay h2{margin:0;font-size:34px}.overlay p{margin:0;line-height:1.5;font-weight:600}
+.overlay button{flex:none;width:min(260px,80%);background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:0 6px 0 #14532d,inset 0 2px 3px #fff9;font-size:20px}
+.hidden{display:none!important}
+</style></head><body><div class="wrap">
+<h1>Pool 8-Ball</h1>
+<div class="hud"><div class="pill">Shots <span id="shots">0</span></div><div class="pill">Left <span id="left">10</span></div><div class="pill">Fouls <span id="fouls">0</span></div><div class="pill">Best <span id="best">-</span></div></div>
+<div class="stage"><canvas id="cv" width="520" height="600" aria-label="Pool game canvas"></canvas>
+<div class="overlay" id="startOv"><h2>Pool 8-Ball</h2><p>Solo clear: pocket all 9 coloured balls, then the 8-ball last.<br>Move to aim. Press, drag back for power, release to strike.<br>Scratching the cue ball is a foul — it respots. Pocket the 8 early and you lose!</p><button id="playBtn">Play</button></div>
+<div class="overlay hidden" id="endOv"><h2 id="endTitle">Game Over</h2><p id="endText"></p><button id="againBtn">Play Again</button></div>
+</div>
+<div class="bar"><i id="powerFill"></i></div>
+<div class="row"><button id="restartBtn">Restart</button><button id="muteBtn">Sound: On</button></div>
+<p class="hint">Aim: mouse / touch / Left-Right &bull; Power: drag back or Up-Down &bull; Space to strike</p>
+</div>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var W=520,H=600,R=14;
+var T={x:52,y:64,w:416,h:472}; // play field inside cushions
+var pockets=[{x:T.x,y:T.y},{x:T.x+T.w,y:T.y},{x:T.x,y:T.y+T.h/2},{x:T.x+T.w,y:T.y+T.h/2},{x:T.x,y:T.y+T.h},{x:T.x+T.w,y:T.y+T.h}];
+var PR=24;
+var state='menu',balls=[],cue=null,shots=0,fouls=0,muted=false;
+var aimAngle=-Math.PI/2,power=45,drag=null,msg='',msgT=0,keys={};
+var turnActive=false,scratched=false,eightDown=false,pocketedThisTurn=0;
+var best=+(localStorage.getItem('pool-8-ball-best')||0);
+document.getElementById('best').textContent=best?best+' shots':'-';
+var AC=null;
+function beep(f,d,type){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.1));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.1));}catch(e){}}
+var DEFS=[
+ {n:1,c:'#facc15',stripe:false},{n:2,c:'#2563eb',stripe:false},{n:3,c:'#dc2626',stripe:false},
+ {n:4,c:'#7c3aed',stripe:false},{n:5,c:'#f97316',stripe:false},
+ {n:9,c:'#facc15',stripe:true},{n:10,c:'#2563eb',stripe:true},{n:11,c:'#dc2626',stripe:true},{n:12,c:'#7c3aed',stripe:true},
+ {n:8,c:'#111827',stripe:false}
+];
+function rack(){
+ balls=[];cue={x:260,y:452,vx:0,vy:0,n:0,c:'#f8fafc',stripe:false,cue:true,down:false};
+ balls.push(cue);
+ // triangle rack, apex toward cue; 8-ball placed near centre of rack
+ var order=[0,1,5,2,9,6,3,7,4,8]; // indices into DEFS, 8 (index 9) fifth
+ var apexX=260,apexY=196,rowH=R*1.78,colW=R*2.04,idx=0;
+ for(var row=0;row<4;row++){
+   for(var k=0;k<=row;k++){
+     if(idx>=order.length)break;
+     var d=DEFS[order[idx++]];
+     balls.push({x:apexX+(k-row/2)*colW,y:apexY-row*rowH,vx:0,vy:0,n:d.n,c:d.c,stripe:d.stripe,cue:false,down:false});
+   }
+ }
+}
+function remaining(){return balls.filter(function(b){return !b.cue&&!b.down;}).length;}
+function colouredLeft(){return balls.filter(function(b){return !b.cue&&!b.down&&b.n!==8;}).length;}
+function sync(){document.getElementById('shots').textContent=shots;document.getElementById('left').textContent=remaining();
+ document.getElementById('fouls').textContent=fouls;}
+function reset(){shots=0;fouls=0;power=45;aimAngle=-Math.PI/2;drag=null;msg='';turnActive=false;scratched=false;eightDown=false;
+ rack();sync();state='playing';
+ document.getElementById('startOv').classList.add('hidden');document.getElementById('endOv').classList.add('hidden');}
+function endGame(won,reason){
+ state='over';
+ if(won&&(!best||shots<best)){best=shots;localStorage.setItem('pool-8-ball-best',best);
+   document.getElementById('best').textContent=best+' shots';}
+ document.getElementById('endTitle').textContent=won?'You Win!':'You Lose';
+ document.getElementById('endText').innerHTML=reason+'<br>Shots: '+shots+' &bull; Fouls: '+fouls+(best?'<br>Best clear: '+best+' shots':'');
+ document.getElementById('endOv').classList.remove('hidden');
+ beep(won?880:220,.3,'triangle');setTimeout(function(){beep(won?1174:165,.35,'triangle');},170);
+}
+function anyMoving(){return balls.some(function(b){return !b.down&&(Math.abs(b.vx)>4||Math.abs(b.vy)>4);});}
+function strike(){
+ if(state!=='playing'||turnActive||anyMoving()||cue.down)return;
+ var sp=180+power*7.2;
+ cue.vx=Math.cos(aimAngle)*sp;cue.vy=Math.sin(aimAngle)*sp;
+ shots++;turnActive=true;scratched=false;eightDown=false;pocketedThisTurn=0;
+ beep(420,.06,'square');sync();
+}
+function respotCue(){
+ cue.down=false;cue.vx=0;cue.vy=0;
+ var spots=[[260,452],[260,420],[220,452],[300,452],[260,380],[180,452],[340,452],[260,300]];
+ for(var i=0;i<spots.length;i++){
+   var ok=true;
+   for(var j=0;j<balls.length;j++){var b=balls[j];if(b===cue||b.down)continue;
+     var dx=b.x-spots[i][0],dy=b.y-spots[i][1];if(dx*dx+dy*dy<(R*2.3)*(R*2.3))ok=false;}
+   if(ok){cue.x=spots[i][0];cue.y=spots[i][1];return;}
+ }
+ cue.x=260;cue.y=452;
+}
+function settleTurn(){
+ turnActive=false;
+ if(eightDown){
+   if(colouredLeft()===0&&!scratched){endGame(true,'You cleared the table and sank the 8-ball last.');return;}
+   endGame(false,scratched?'You sank the 8-ball but scratched on the same shot.':'You sank the 8-ball too early.');return;
+ }
+ if(scratched){fouls++;respotCue();msg='Foul — cue ball respotted';msgT=performance.now();beep(196,.2,'sawtooth');}
+ else if(pocketedThisTurn>0){msg='Pocketed '+pocketedThisTurn+'!';msgT=performance.now();}
+ if(colouredLeft()===0&&remaining()===1){msg='Now sink the 8-ball!';msgT=performance.now();}
+ sync();
+}
+function physics(dt){
+ var steps=4,sdt=dt/steps;
+ for(var s=0;s<steps;s++){
+   var i,j,b;
+   for(i=0;i<balls.length;i++){b=balls[i];if(b.down)continue;
+     b.x+=b.vx*sdt;b.y+=b.vy*sdt;
+     var fr=Math.pow(0.42,sdt); // rolling friction
+     b.vx*=fr;b.vy*=fr;
+     if(Math.abs(b.vx)<4&&Math.abs(b.vy)<4){b.vx=0;b.vy=0;}
+     // pockets
+     for(j=0;j<pockets.length;j++){var dx=b.x-pockets[j].x,dy=b.y-pockets[j].y;
+       if(dx*dx+dy*dy<PR*PR){b.down=true;b.vx=0;b.vy=0;
+         if(b.cue)scratched=true;
+         else if(b.n===8)eightDown=true;
+         else pocketedThisTurn++;
+         beep(b.cue?220:660,.14,'triangle');sync();break;}}
+     if(b.down)continue;
+     // cushions (with pocket mouths roughly honoured by pocket check above)
+     if(b.x<T.x+R){b.x=T.x+R;b.vx=Math.abs(b.vx)*.78;if(Math.abs(b.vx)>60)beep(160,.04,'sine');}
+     if(b.x>T.x+T.w-R){b.x=T.x+T.w-R;b.vx=-Math.abs(b.vx)*.78;if(Math.abs(b.vx)>60)beep(160,.04,'sine');}
+     if(b.y<T.y+R){b.y=T.y+R;b.vy=Math.abs(b.vy)*.78;if(Math.abs(b.vy)>60)beep(160,.04,'sine');}
+     if(b.y>T.y+T.h-R){b.y=T.y+T.h-R;b.vy=-Math.abs(b.vy)*.78;if(Math.abs(b.vy)>60)beep(160,.04,'sine');}
+   }
+   // ball-ball elastic collisions, equal mass
+   for(i=0;i<balls.length;i++){var a=balls[i];if(a.down)continue;
+     for(j=i+1;j<balls.length;j++){var c=balls[j];if(c.down)continue;
+       var ddx=c.x-a.x,ddy=c.y-a.y,d2=ddx*ddx+ddy*ddy,min=R*2;
+       if(d2<min*min&&d2>0.0001){
+         var d=Math.sqrt(d2),nx=ddx/d,ny=ddy/d,overlap=(min-d)/2;
+         a.x-=nx*overlap;a.y-=ny*overlap;c.x+=nx*overlap;c.y+=ny*overlap;
+         var rvx=c.vx-a.vx,rvy=c.vy-a.vy,vel=rvx*nx+rvy*ny;
+         if(vel<0){var imp=-vel*0.96;
+           a.vx-=imp*nx;a.vy-=imp*ny;c.vx+=imp*nx;c.vy+=imp*ny;
+           if(Math.abs(vel)>70)beep(520+Math.min(400,Math.abs(vel)),.045,'square');}
+       }else if(d2<=0.0001){c.x+=min*0.6;} // degenerate overlap: nudge apart
+     }}
+ }
+ if(turnActive&&!anyMoving())settleTurn();
+}
+function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function aimAt(p){if(cue&&!cue.down){var dx=p.x-cue.x,dy=p.y-cue.y;if(dx*dx+dy*dy>100)aimAngle=Math.atan2(dy,dx);}}
+cv.addEventListener('pointermove',function(e){
+ var p=pos(e);
+ if(drag){var dx=p.x-drag.x,dy=p.y-drag.y;power=Math.max(5,Math.min(100,Math.sqrt(dx*dx+dy*dy)*0.55));}
+ else if(state==='playing'&&!turnActive)aimAt(p);
+});
+cv.addEventListener('pointerdown',function(e){e.preventDefault();if(state!=='playing'||turnActive)return;
+ var p=pos(e);aimAt(p);drag={x:p.x,y:p.y};
+ cv.setPointerCapture&&e.pointerId!==undefined&&cv.setPointerCapture(e.pointerId);});
+function endDrag(){if(!drag)return;drag=null;strike();}
+cv.addEventListener('pointerup',endDrag);
+cv.addEventListener('pointercancel',function(){drag=null;});
+window.addEventListener('keydown',function(e){keys[e.key]=true;
+ if(e.code==='Space'){e.preventDefault();if(state==='menu'||state==='over')reset();else strike();}
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0)e.preventDefault();});
+window.addEventListener('keyup',function(e){keys[e.key]=false;});
+document.getElementById('playBtn').onclick=function(){beep(660,.1);reset();};
+document.getElementById('againBtn').onclick=function(){beep(660,.1);reset();};
+document.getElementById('restartBtn').onclick=function(){reset();};
+document.getElementById('muteBtn').onclick=function(){muted=!muted;this.textContent='Sound: '+(muted?'Off':'On');if(!muted)beep(660,.08);};
+function drawBall(b){
+ ctx.save();ctx.translate(b.x,b.y);
+ ctx.beginPath();ctx.ellipse(2,4,R,R*.9,0,0,7);ctx.fillStyle='#00000044';ctx.fill();
+ ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.clip();
+ ctx.fillStyle=b.stripe?'#f8fafc':b.c;ctx.fillRect(-R,-R,R*2,R*2);
+ if(b.stripe){ctx.fillStyle=b.c;ctx.fillRect(-R,-R*.55,R*2,R*1.1);}
+ var g=ctx.createRadialGradient(-R*.4,-R*.45,2,0,0,R*1.25);
+ g.addColorStop(0,'#ffffffcc');g.addColorStop(.35,'#ffffff22');g.addColorStop(1,'#00000055');
+ ctx.fillStyle=g;ctx.fillRect(-R,-R,R*2,R*2);
+ ctx.restore();
+ if(!b.cue){
+   ctx.beginPath();ctx.arc(b.x,b.y,R*.52,0,7);ctx.fillStyle='#f8fafc';ctx.fill();
+   ctx.fillStyle='#111827';ctx.font='900 '+(b.n>9?10:12)+'px system-ui';
+   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n,b.x,b.y+0.5);ctx.textBaseline='alphabetic';
+ }else{
+   ctx.beginPath();ctx.arc(b.x-4,b.y-5,3,0,7);ctx.fillStyle='#ffffff';ctx.fill();
+ }
+ ctx.beginPath();ctx.arc(b.x,b.y,R,0,7);ctx.strokeStyle='#00000033';ctx.lineWidth=1.5;ctx.stroke();
+}
+function draw(now){
+ ctx.clearRect(0,0,W,H);
+ // wooden rail
+ var wg=ctx.createLinearGradient(0,0,W,H);
+ wg.addColorStop(0,'#b45309');wg.addColorStop(.5,'#92400e');wg.addColorStop(1,'#78350f');
+ ctx.fillStyle=wg;ctx.beginPath();ctx.roundRect(14,26,W-28,H-52,34);ctx.fill();
+ ctx.fillStyle='#ffffff22';ctx.beginPath();ctx.roundRect(14,26,W-28,26,34);ctx.fill();
+ // cloth
+ var cg=ctx.createRadialGradient(260,300,60,260,300,420);
+ cg.addColorStop(0,'#22c55e');cg.addColorStop(.65,'#16a34a');cg.addColorStop(1,'#15803d');
+ ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(T.x-14,T.y-14,T.w+28,T.h+28,22);ctx.fill();
+ // head string + spots
+ ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.setLineDash([6,7]);
+ ctx.beginPath();ctx.moveTo(T.x,452);ctx.lineTo(T.x+T.w,452);ctx.stroke();ctx.setLineDash([]);
+ ctx.beginPath();ctx.arc(260,196,4,0,7);ctx.fillStyle='#ffffff88';ctx.fill();
+ // diamond sights
+ ctx.fillStyle='#fde68a';
+ for(var i=1;i<4;i++){[34,H-34].forEach(function(y){ctx.beginPath();ctx.arc(T.x+T.w*i/4,y,4,0,7);ctx.fill();});}
+ for(var j=1;j<6;j++){[34,W-34].forEach(function(x){ctx.beginPath();ctx.arc(x,T.y+T.h*j/6,4,0,7);ctx.fill();});}
+ // pockets
+ pockets.forEach(function(p){
+   ctx.beginPath();ctx.arc(p.x,p.y,PR,0,7);ctx.fillStyle='#451a03';ctx.fill();
+   ctx.beginPath();ctx.arc(p.x,p.y,PR-5,0,7);ctx.fillStyle='#0a0a0a';ctx.fill();
+   ctx.beginPath();ctx.arc(p.x-6,p.y-7,6,0,7);ctx.fillStyle='#ffffff2a';ctx.fill();});
+ // aim guide
+ if(state==='playing'&&!turnActive&&cue&&!cue.down){
+   var dx=Math.cos(aimAngle),dy=Math.sin(aimAngle);
+   // find first ball along ray for guide endpoint
+   var bestT=560,hit=null;
+   balls.forEach(function(b){if(b===cue||b.down)return;
+     var ox=b.x-cue.x,oy=b.y-cue.y,t=ox*dx+oy*dy;if(t<0)return;
+     var perp=Math.abs(ox*dy-oy*dx);if(perp<R*2){var tt=t-Math.sqrt(R*4-perp*perp);if(tt<bestT){bestT=tt;hit=b;}}});
+   ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2.5;ctx.setLineDash([8,8]);
+   ctx.beginPath();ctx.moveTo(cue.x+dx*(R+3),cue.y+dy*(R+3));
+   ctx.lineTo(cue.x+dx*Math.max(R+3,bestT),cue.y+dy*Math.max(R+3,bestT));ctx.stroke();ctx.setLineDash([]);
+   if(hit){ctx.beginPath();ctx.arc(cue.x+dx*bestT,cue.y+dy*bestT,R,0,7);
+     ctx.strokeStyle='#ffffff88';ctx.lineWidth=2;ctx.stroke();}
+   // cue stick behind ball
+   var back=R+10+power*.55;
+   ctx.strokeStyle='#d6a35c';ctx.lineWidth=7;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(cue.x-dx*back,cue.y-dy*back);
+   ctx.lineTo(cue.x-dx*(back+150),cue.y-dy*(back+150));ctx.stroke();
+   ctx.strokeStyle='#1e3a8a';ctx.lineWidth=7;
+   ctx.beginPath();ctx.moveTo(cue.x-dx*(back+112),cue.y-dy*(back+112));
+   ctx.lineTo(cue.x-dx*(back+150),cue.y-dy*(back+150));ctx.stroke();
+ }
+ balls.forEach(function(b){if(!b.down)drawBall(b);});
+ if(msg&&now-msgT<1500){ctx.font='900 25px system-ui';ctx.textAlign='center';
+   ctx.lineWidth=6;ctx.strokeStyle='#052e16';ctx.strokeText(msg,260,42);
+   ctx.fillStyle='#fde047';ctx.fillText(msg,260,42);}
+}
+rack();sync();
+var last=performance.now();
+function loop(now){
+ var dt=Math.min(.033,(now-last)/1000);last=now;
+ if(state==='playing'&&!turnActive){
+   if(keys.ArrowLeft)aimAngle-=dt*1.7;
+   if(keys.ArrowRight)aimAngle+=dt*1.7;
+   if(keys.ArrowUp)power=Math.min(100,power+dt*70);
+   if(keys.ArrowDown)power=Math.max(5,power-dt*70);
+ }
+ if(state==='playing')physics(dt);
+ document.getElementById('powerFill').style.width=power+'%';
+ draw(now);requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script></body></html>

@@ -17,7 +17,7 @@ Sara Khan `sara@khelduniya.test`, Hamza Malik `hamza@khelduniya.test`,
 password `Test1234` for all three. Each has 2 published playable games
 (Ali: Neon Snake, Memory Match; Sara: Bubble Pop, Reaction Tap; Hamza:
 Brick Breaker, Sky Hop) and a public profile at
-`/developer/<username>`. Playable Now has 24 games (full catalogue, zero coming soon). The `/developer`
+`/developer/<username>`. Playable Now has 36 games (full catalogue, zero coming soon). The `/developer`
 page explains the upload flow step by step: games are built outside
 (Unity/Godot/Construct/HTML5), exported as a web-build ZIP with
 `index.html` inside (max 50 MB), uploaded via Submit Game, QA reviewed,
@@ -36,10 +36,10 @@ Built and verified:
   Production build passes (83 static pages) and a runtime smoke check
   returned HTTP 200 for the homepage, a playable game page, a game build
   file, the sitemap and the analytics stub endpoint.
-- Seed catalogue of 24 games with full metadata, including the owner's
+- Seed catalogue of 36 games with full metadata, including the owner's
   Triple Tile, Parking Jam, Wool Connect, Sweet Pop, Bubble Shooter and
   Water Color Sort. Cover art is AI 3D-rendered key art embedded in SVG covers, with hover preview videos.
-- 24 playable HTML5 games shipped in the repo
+- 36 playable HTML5 games shipped in the repo
   (`apps/web/public/games/<slug>/index.html`), including the owner's
   6 games as real standalone web builds (Milestone 3): Triple Tile
   (30 levels), Parking Jam (20 BFS solver-verified levels), Wool
@@ -49,7 +49,10 @@ Built and verified:
   Neon Snake, Memory Match, Bubble Pop, Reaction Tap, Brick Breaker,
   Sky Hop, Block Blast, Fruit Merge, Sudoku Daily, Chess Master,
   Ludo Kingdom, City Parking 3D, Number Merge, Mine Finder,
-  Word Search, Fruit Slice, Tower Stack and Penalty Kick.
+  Word Search, Fruit Slice, Tower Stack, Penalty Kick, Checkers King, Solitaire Classic,
+  Mahjong Match, Pipe Connect, Neon Racer, Mountain Drive,
+  Archery Master, Basketball Hoops, Pool 8 Ball, Space Defender,
+  Frog Crossing and Gem Cascade.
 - First-party analytics helper posting to a Next.js stub route
   (`/api/events`) until the Laravel API is live.
 - Milestone 2 web: accounts (`/login`, `/register`, `/forgot-password`,

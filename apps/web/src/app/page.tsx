@@ -62,7 +62,7 @@ export default function HomePage() {
       href: "/games/puzzle",
       tint: "bg-teal-950/50",
       icon: chip(<BrainIcon className="h-4 w-4" />, "bg-teal-600"),
-      games: fill(pick(["sudoku-daily", "chess-master", "number-merge", "mine-finder", "word-search", "block-blast", "water-color-sort", "memory-match", "triple-tile", "parking-jam"]), 10, 2)
+      games: fill(pick(["checkers-king", "mahjong-match", "pipe-connect", "sudoku-daily", "chess-master", "number-merge", "mine-finder", "word-search", "block-blast", "gem-cascade"]), 10, 2)
     },
     {
       title: "Adrenaline rush",
@@ -70,7 +70,7 @@ export default function HomePage() {
       href: "/trending",
       tint: "bg-rose-950/50",
       icon: chip(<BoltIcon className="h-4 w-4" />, "bg-rose-600"),
-      games: fill(pick(["fruit-slice", "penalty-kick", "neon-snake", "sky-hop", "brick-breaker", "reaction-tap", "bubble-shooter", "city-parking-3d", "tower-stack", "sweet-pop"]), 10, 5)
+      games: fill(pick(["neon-racer", "space-defender", "fruit-slice", "penalty-kick", "mountain-drive", "frog-crossing", "basketball-hoops", "neon-snake", "brick-breaker", "archery-master"]), 10, 5)
     },
     {
       title: "With friends",
@@ -78,7 +78,7 @@ export default function HomePage() {
       href: "/games/board",
       tint: "bg-sky-950/50",
       icon: chip(<UsersIcon className="h-4 w-4" />, "bg-sky-600"),
-      games: fill(pick(["ludo-kingdom", "chess-master", "memory-match", "penalty-kick", "word-search", "bubble-pop", "sweet-pop", "fruit-merge", "sudoku-daily", "tower-stack"]), 10, 8)
+      games: fill(pick(["ludo-kingdom", "pool-8-ball", "checkers-king", "basketball-hoops", "memory-match", "penalty-kick", "word-search", "archery-master", "chess-master", "frog-crossing"]), 10, 8)
     },
     {
       title: "5-minute fun",
@@ -86,7 +86,7 @@ export default function HomePage() {
       href: "/playable",
       tint: "bg-amber-950/50",
       icon: chip(<ClockIcon className="h-4 w-4" />, "bg-amber-500"),
-      games: fill(pick(["tower-stack", "reaction-tap", "bubble-pop", "penalty-kick", "fruit-slice", "sky-hop", "number-merge", "block-blast", "mine-finder", "sweet-pop"]), 10, 3)
+      games: fill(pick(["basketball-hoops", "archery-master", "tower-stack", "reaction-tap", "bubble-pop", "frog-crossing", "fruit-slice", "sky-hop", "gem-cascade", "block-blast"]), 10, 3)
     },
     {
       title: "Silly fun",
@@ -94,7 +94,7 @@ export default function HomePage() {
       href: "/games/casual",
       tint: "bg-fuchsia-950/50",
       icon: chip(<SmileIcon className="h-4 w-4" />, "bg-fuchsia-600"),
-      games: fill(pick(["fruit-merge", "fruit-slice", "bubble-pop", "wool-connect", "sky-hop", "tower-stack", "sweet-pop", "water-color-sort", "reaction-tap", "penalty-kick"]), 10, 11)
+      games: fill(pick(["frog-crossing", "fruit-merge", "fruit-slice", "bubble-pop", "wool-connect", "sky-hop", "tower-stack", "gem-cascade", "sweet-pop", "mountain-drive"]), 10, 11)
     },
     {
       title: "Timeless classics",
@@ -102,7 +102,7 @@ export default function HomePage() {
       href: "/games/board",
       tint: "bg-violet-950/50",
       icon: chip(<CrownIcon className="h-4 w-4" />, "bg-violet-600"),
-      games: fill(pick(["chess-master", "ludo-kingdom", "sudoku-daily", "mine-finder", "number-merge", "brick-breaker", "neon-snake", "memory-match", "word-search", "block-blast"]), 10, 6)
+      games: fill(pick(["solitaire-classic", "checkers-king", "mahjong-match", "pool-8-ball", "chess-master", "ludo-kingdom", "frog-crossing", "mine-finder", "brick-breaker", "neon-snake"]), 10, 6)
     },
     {
       title: "Just relax",
@@ -110,7 +110,7 @@ export default function HomePage() {
       href: "/games/casual",
       tint: "bg-emerald-950/50",
       icon: chip(<LeafIcon className="h-4 w-4" />, "bg-emerald-600"),
-      games: fill(pick(["wool-connect", "water-color-sort", "fruit-merge", "word-search", "tower-stack", "sweet-pop", "triple-tile", "bubble-pop", "sudoku-daily", "number-merge"]), 10, 1)
+      games: fill(pick(["solitaire-classic", "mahjong-match", "wool-connect", "water-color-sort", "fruit-merge", "word-search", "pipe-connect", "tower-stack", "sweet-pop", "gem-cascade"]), 10, 1)
     },
     {
       title: "Deep progress",
@@ -118,7 +118,7 @@ export default function HomePage() {
       href: "/popular",
       tint: "bg-indigo-950/50",
       icon: chip(<ChartIcon className="h-4 w-4" />, "bg-indigo-600"),
-      games: fill(pick(["chess-master", "sudoku-daily", "block-blast", "triple-tile", "parking-jam", "ludo-kingdom", "city-parking-3d", "mine-finder", "number-merge", "water-color-sort"]), 10, 9)
+      games: fill(pick(["gem-cascade", "pipe-connect", "mahjong-match", "chess-master", "sudoku-daily", "block-blast", "triple-tile", "mountain-drive", "space-defender", "neon-racer"]), 10, 9)
     }
   ];
 

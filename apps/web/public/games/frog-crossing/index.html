@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Frog Crossing</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(120% 100% at 50% 0%,#14532d 0%,#0b2e2a 55%,#06201f 100%);color:#fff;min-height:100vh;display:flex;justify-content:center;padding:14px 10px 28px}
+.wrap{width:100%;max-width:520px}
+h1{margin:2px 0 4px;font-size:30px;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.sub{text-align:center;opacity:.88;font-size:13px;margin-bottom:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pill{flex:1;min-width:70px;text-align:center;background:linear-gradient(180deg,#ffffff2e,#ffffff12);border:1px solid #ffffff33;border-radius:16px;padding:8px 4px;box-shadow:inset 0 2px 0 #ffffff55,0 6px 14px #0006}
+.pill b{display:block;font-size:19px;line-height:1.1}.pill span{font-size:10px;letter-spacing:1.3px;opacity:.82;text-transform:uppercase}
+.pill.warn b{color:#fda4af}
+.stage{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 18px 40px #0009,inset 0 2px 0 #ffffff44;border:1px solid #ffffff2e;background:#0e4d64}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:radial-gradient(90% 90% at 50% 35%,#166534d9,#052e22ec)}
+.overlay[hidden]{display:none}
+.overlay h2{margin:0;font-size:34px;text-shadow:0 4px 0 #0007}
+.overlay p{margin:0;opacity:.94;line-height:1.55;font-size:15px;max-width:390px}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;color:#173a05;background:linear-gradient(180deg,#d9f99d,#84cc16);padding:14px 32px;border-radius:999px;font-size:18px;box-shadow:inset 0 3px 0 #ffffffcc,inset 0 -4px 0 #4d7c0f,0 10px 20px #0008;transition:transform .08s}
+.btn:active{transform:translateY(3px) scale(.98)}
+.btn.alt{background:linear-gradient(180deg,#a5f3fc,#22d3ee);color:#06303a;box-shadow:inset 0 3px 0 #ffffffcc,inset 0 -4px 0 #0891b2,0 10px 20px #0008}
+.controls{display:flex;gap:8px;margin-top:12px}.controls .btn{flex:1;padding:12px 6px;font-size:15px}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,52px);gap:6px;justify-content:center;margin-top:14px}
+.dpad button{appearance:none;border:1px solid #ffffff33;cursor:pointer;font:inherit;font-size:22px;font-weight:900;color:#fff;border-radius:16px;background:linear-gradient(180deg,#ffffff38,#ffffff14);box-shadow:inset 0 2px 0 #ffffff66,0 6px 12px #0007}
+.dpad button:active{transform:translateY(2px);background:linear-gradient(180deg,#bef264,#65a30d)}
+.dpad .blank{visibility:hidden}
+.help{text-align:center;font-size:13px;opacity:.82;line-height:1.6;margin-top:12px}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#ffffff22;border:1px solid #ffffff33;font-size:12px;font-weight:700}
+</style></head><body>
+<main class="wrap">
+<h1>Frog Crossing</h1><div class="sub">Hop the road, ride the logs, fill all 5 lily pads</div>
+<div class="hud">
+<div class="pill"><span>Score</span><b id="score">0</b></div>
+<div class="pill"><span>Best</span><b id="best">0</b></div>
+<div class="pill"><span>Level</span><b id="level">1</b></div>
+<div class="pill"><span>Lives</span><b id="lives">3</b></div>
+<div class="pill" id="timePill"><span>Time</span><b id="time">60</b></div>
+<div class="pill"><span>Pads</span><b id="pads">0/5</b></div>
+</div>
+<div class="stage">
+<canvas id="cv" width="480" height="560" aria-label="Frog Crossing game canvas"></canvas>
+<div class="overlay" id="overlay">
+<div class="badge" id="ovBadge">CLAY ARCADE</div>
+<h2 id="ovTitle">Frog Crossing</h2>
+<p id="ovText">Hop with arrow keys, WASD, swipe, or the buttons below. Dodge the cars, ride logs across the river, and land on each of the 5 lily pads before time runs out.</p>
+<button class="btn" id="playBtn">Play</button>
+</div>
+</div>
+<div class="controls">
+<button class="btn alt" id="restartBtn">Restart</button>
+<button class="btn alt" id="muteBtn">Sound: On</button>
+<button class="btn alt" id="pauseBtn">Pause</button>
+</div>
+<div class="dpad" aria-label="Direction buttons">
+<span class="blank"></span><button data-dir="up" aria-label="Hop up">&#9650;</button><span class="blank"></span>
+<button data-dir="left" aria-label="Hop left">&#9664;</button><button data-dir="down" aria-label="Hop down">&#9660;</button><button data-dir="right" aria-label="Hop right">&#9654;</button>
+<span class="blank"></span><span class="blank"></span><span class="blank"></span>
+</div>
+<p class="help">Arrows / WASD / swipe / tap a direction &bull; P pause &bull; M mute<br>Each level the traffic and river flow faster. Clear level 3 to win the pond.</p>
+</main>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var W=480,H=560,COLS=12,ROWS=14,CELL=W/COLS; // 40px cells
+var els={};
+["score","best","level","lives","time","timePill","pads","overlay","ovBadge","ovTitle","ovText","playBtn","restartBtn","muteBtn","pauseBtn"].forEach(function(id){els[id]=document.getElementById(id);});
+var best=parseInt(localStorage.getItem("kd36-frog-crossing-best")||"0",10)||0;
+var muted=localStorage.getItem("kd36-frog-crossing-muted")==="1";
+var audioCtx=null;
+function beep(freq,dur,type,vol,slide){
+  if(muted)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);
+    g.gain.setValueAtTime(vol||0.07,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function jingle(win){var notes=win?[523,659,784,1047]:[392,330,262,196];notes.forEach(function(n,i){setTimeout(function(){beep(n,0.18,"triangle",0.09);},i*130);});}
+
+/* Rows (0 top .. 13 bottom):
+   0 goal lily pads, 1-5 river logs, 6 median grass, 7-11 road cars, 12 grass, 13 start grass */
+var GOAL_COLS=[1,3,5,7,9]; // pad centres (col index), each pad spans ~1.6 cells visually
+var riverLanes=[
+  {row:1,dir:1,speed:52,len:3.2,gap:4.6},
+  {row:2,dir:-1,speed:68,len:2.4,gap:4.2},
+  {row:3,dir:1,speed:44,len:4.0,gap:5.2},
+  {row:4,dir:-1,speed:80,len:2.2,gap:4.8},
+  {row:5,dir:1,speed:58,len:3.0,gap:4.4}
+];
+var roadLanes=[
+  {row:7,dir:-1,speed:95,len:1.9,gap:4.6,hue:350},
+  {row:8,dir:1,speed:72,len:1.7,gap:4.2,hue:210},
+  {row:9,dir:-1,speed:118,len:2.3,gap:5.4,hue:28},
+  {row:10,dir:1,speed:84,len:1.8,gap:4.4,hue:275},
+  {row:11,dir:-1,speed:64,len:1.6,gap:4.0,hue:160}
+];
+var playing=false,paused=false,over=false,lastTs=0,elapsed=0,shake=0;
+var score=0,level=1,lives=3,timeLeft=60,padsFilled=[false,false,false,false,false],maxRow=13,deathTimer=0,deathKind="";
+var frog={col:6,row:13,x:0,y:0,dir:"up",hop:0,fromX:0,fromY:0,toX:0,toY:0,hopT:1,dead:false};
+var logs=[],cars=[],particles=[];
+function cellX(col){return (col+0.5)*CELL;}
+function cellY(row){return (row+0.5)*CELL;}
+function speedMul(){return 1+(level-1)*0.28;}
+
+function buildLanes(){
+  logs=[];cars=[];
+  riverLanes.forEach(function(lane,li){
+    var span=lane.len+lane.gap,count=Math.ceil((COLS+6)/span)+1;
+    for(var i=0;i<count;i++)logs.push({lane:lane,x:-3+i*span+((li*1.7)%span),len:lane.len});
+  });
+  roadLanes.forEach(function(lane,li){
+    var span=lane.len+lane.gap,count=Math.ceil((COLS+6)/span)+1;
+    for(var i=0;i<count;i++)cars.push({lane:lane,x:-3+i*span+((li*2.3)%span),len:lane.len,hue:(lane.hue+i*47)%360});
+  });
+}
+function syncHud(){
+  els.score.textContent=score;els.best.textContent=best;els.level.textContent=level;
+  els.lives.textContent=Math.max(0,lives);els.time.textContent=Math.max(0,Math.ceil(timeLeft));
+  els.pads.textContent=padsFilled.filter(Boolean).length+"/5";
+  els.timePill.className="pill"+(timeLeft<=10&&playing?" warn":"");
+  els.muteBtn.textContent=muted?"Sound: Off":"Sound: On";
+  els.pauseBtn.textContent=paused?"Resume":"Pause";
+}
+function saveBest(){if(score>best){best=score;localStorage.setItem("kd36-frog-crossing-best",String(best));}}
+function resetFrog(){
+  frog.col=6;frog.row=13;frog.dir="up";frog.dead=false;frog.hopT=1;
+  frog.x=cellX(frog.col);frog.y=cellY(frog.row);maxRow=13;timeLeft=60;
+}
+function resetGame(){
+  score=0;level=1;lives=3;padsFilled=[false,false,false,false,false];
+  particles=[];over=false;paused=false;deathTimer=0;
+  buildLanes();resetFrog();syncHud();
+}
+function startGame(){
+  resetGame();playing=true;els.overlay.hidden=true;beep(660,0.12,"triangle",0.08,220);syncHud();
+}
+function nextLevel(){
+  level++;padsFilled=[false,false,false,false,false];buildLanes();resetFrog();playing=true;els.overlay.hidden=true;syncHud();
+}
+function burst(x,y,hue,n){
+  for(var j=0;j<(n||18);j++){var a=Math.random()*Math.PI*2,sp=40+Math.random()*150;
+    particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-50,life:0.5+Math.random()*0.35,max:0.85,r:2+Math.random()*4.5,hue:hue+Math.random()*40-20});}
+}
+function die(kind){
+  if(frog.dead||over)return;
+  frog.dead=true;deathKind=kind;deathTimer=0.95;shake=kind==="car"?12:5;
+  burst(frog.x,frog.y,kind==="water"?200:(kind==="car"?15:48),26);
+  beep(kind==="water"?520:180,0.35,"sawtooth",0.09,kind==="water"?-380:-80);
+}
+function afterDeath(){
+  lives--;syncHud();
+  if(lives<=0){endGame(false);return;}
+  resetFrog();syncHud();
+}
+function endGame(won){
+  if(over)return;over=true;playing=false;saveBest();syncHud();jingle(won);
+  els.ovBadge.textContent=won?"YOU WIN":"GAME OVER";
+  els.ovTitle.textContent=won?"Pond Champion!":"No Frogs Left";
+  els.ovText.textContent=(won?"You filled every lily pad through level 3. ":"You reached level "+level+" with "+padsFilled.filter(Boolean).length+"/5 pads filled. ")+"Score: "+score+"  •  Best: "+best;
+  els.playBtn.textContent="Play Again";els.playBtn.onclick=startGame;els.overlay.hidden=false;
+}
+function levelComplete(){
+  playing=false;score+=500+Math.ceil(timeLeft)*10;saveBest();jingle(true);syncHud();
+  if(level>=3){endGame(true);return;}
+  els.ovBadge.textContent="LEVEL "+level+" CLEAR";
+  els.ovTitle.textContent="All Pads Filled!";
+  els.ovText.textContent="Score: "+score+"  •  Best: "+best+". Level "+(level+1)+" traffic and river flow faster.";
+  els.playBtn.textContent="Next Level";els.playBtn.onclick=nextLevel;els.overlay.hidden=false;
+}
+function landOnPad(idx){
+  padsFilled[idx]=true;score+=200+Math.ceil(timeLeft)*5;saveBest();
+  burst(cellX(GOAL_COLS[idx]),cellY(0),95,30);beep(1047,0.22,"triangle",0.1,300);syncHud();
+  if(padsFilled.every(Boolean)){levelComplete();return;}
+  resetFrog();syncHud();
+}
+function hop(dir){
+  if(!playing||paused||frog.dead||frog.hopT<1)return;
+  var dc=0,dr=0;
+  if(dir==="left")dc=-1;else if(dir==="right")dc=1;else if(dir==="up")dr=-1;else if(dir==="down")dr=1;
+  var nc=Math.round(frog.col)+dc,nr=frog.row+dr;
+  // frog.col can be fractional while riding a log; snap target to nearest whole column
+  nc=Math.max(0,Math.min(COLS-1,nc));nr=Math.max(0,Math.min(ROWS-1,nr));
+  if(nc===Math.round(frog.col)&&nr===frog.row&&dc!==0){beep(220,0.07,"sine",0.05);return;}
+  frog.dir=dir;frog.fromX=frog.x;frog.fromY=frog.y;
+  frog.col=nc;frog.row=nr;frog.toX=cellX(nc);frog.toY=cellY(nr);frog.hopT=0;
+  beep(480,0.09,"sine",0.06,260);
+  if(nr<maxRow){maxRow=nr;score+=10;saveBest();syncHud();}
+}
+function checkLanding(){
+  if(frog.row===0){
+    var bestIdx=-1,bestDist=99;
+    GOAL_COLS.forEach(function(c,i){var d=Math.abs(frog.col-c);if(d<bestDist){bestDist=d;bestIdx=i;}});
+    if(bestDist<=0.6&&!padsFilled[bestIdx])landOnPad(bestIdx);
+    else die("water");
+  }
+}
+function update(dt){
+  elapsed+=dt;
+  particles=particles.filter(function(p){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;return p.life>0;});
+  var mul=speedMul();
+  logs.forEach(function(l){
+    l.x+=l.lane.dir*l.lane.speed*mul*dt/CELL;
+    var span=l.lane.len+l.lane.gap,total=span*(Math.ceil((COLS+6)/span)+1);
+    if(l.lane.dir>0&&l.x>COLS+3)l.x-=total;
+    if(l.lane.dir<0&&l.x+l.len<-3)l.x+=total;
+  });
+  cars.forEach(function(c){
+    c.x+=c.lane.dir*c.lane.speed*mul*dt/CELL;
+    var span=c.lane.len+c.lane.gap,total=span*(Math.ceil((COLS+6)/span)+1);
+    if(c.lane.dir>0&&c.x>COLS+3)c.x-=total;
+    if(c.lane.dir<0&&c.x+c.len<-3)c.x+=total;
+  });
+  if(!playing||paused)return;
+  if(shake>0)shake=Math.max(0,shake-36*dt);
+  if(frog.dead){deathTimer-=dt;if(deathTimer<=0)afterDeath();return;}
+
+  timeLeft-=dt;
+  if(timeLeft<=0){timeLeft=0;syncHud();die("time");return;}
+  if(Math.ceil(timeLeft)!==parseInt(els.time.textContent,10))syncHud();
+
+  if(frog.hopT<1){
+    frog.hopT=Math.min(1,frog.hopT+dt/0.13);
+    var t=frog.hopT,e=1-Math.pow(1-t,2);
+    frog.x=frog.fromX+(frog.toX-frog.fromX)*e;
+    frog.y=frog.fromY+(frog.toY-frog.fromY)*e;
+    if(frog.hopT>=1){frog.x=frog.toX;frog.y=frog.toY;checkLanding();}
+    return;
+  }
+  // settled: river / road checks
+  var colF=frog.x/CELL-0.5;
+  if(frog.row>=1&&frog.row<=5){
+    var onLog=null;
+    logs.forEach(function(l){if(l.lane.row===frog.row&&colF+0.35>l.x&&colF-0.35<l.x+l.len)onLog=l;});
+    if(!onLog){die("water");return;}
+    frog.x+=onLog.lane.dir*onLog.lane.speed*mul*dt;
+    frog.col=frog.x/CELL-0.5;
+    if(frog.x<-8||frog.x>W+8){die("water");return;}
+  }
+  if(frog.row>=7&&frog.row<=11){
+    var hit=false;
+    cars.forEach(function(c){if(c.lane.row===frog.row&&colF+0.32>c.x&&colF-0.32<c.x+c.len)hit=true;});
+    if(hit)die("car");
+  }
+}
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function clayCircle(x,y,r,hue,light){
+  var g=ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r);
+  g.addColorStop(0,"hsl("+hue+",92%,"+(light||76)+"%)");g.addColorStop(0.55,"hsl("+hue+",84%,52%)");g.addColorStop(1,"hsl("+hue+",78%,34%)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.7)";ctx.beginPath();ctx.ellipse(x-r*0.34,y-r*0.42,r*0.3,r*0.16,-0.6,0,Math.PI*2);ctx.fill();
+}
+function drawBackground(){
+  // goal bank
+  var g=ctx.createLinearGradient(0,0,0,CELL);g.addColorStop(0,"#4ade80");g.addColorStop(1,"#22c55e");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,CELL);
+  // river
+  g=ctx.createLinearGradient(0,CELL,0,CELL*6);g.addColorStop(0,"#38bdf8");g.addColorStop(0.5,"#0284c7");g.addColorStop(1,"#0369a1");
+  ctx.fillStyle=g;ctx.fillRect(0,CELL,W,CELL*5);
+  ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;ctx.lineCap="round";
+  for(var r=1;r<=5;r++)for(var i=0;i<7;i++){
+    var wx=((i*83+r*47+elapsed*(riverLanes[r-1].dir*26))%(W+60))-30,wy=cellY(r)+((i%3)-1)*9;
+    ctx.beginPath();ctx.arc(wx,wy,9,Math.PI*1.08,Math.PI*1.72);ctx.stroke();
+  }
+  // median + start grass
+  [[6],[12],[13]].forEach(function(a){
+    var row=a[0],gg=ctx.createLinearGradient(0,row*CELL,0,(row+1)*CELL);
+    gg.addColorStop(0,"#86efac");gg.addColorStop(1,"#4ade80");ctx.fillStyle=gg;ctx.fillRect(0,row*CELL,W,CELL);
+  });
+  // grass tufts + flowers (deterministic)
+  for(var k=0;k<46;k++){
+    var gx=(k*67)%W,gy=[6,12,13][k%3]*CELL+8+((k*29)%24);
+    ctx.strokeStyle="rgba(21,101,52,.65)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx-3,gy-7);ctx.moveTo(gx+3,gy);ctx.lineTo(gx+5,gy-8);ctx.stroke();
+    if(k%6===0)clayCircle(gx+9,gy-4,3.4,[330,45,275][k%3],82);
+  }
+  // road
+  g=ctx.createLinearGradient(0,CELL*7,0,CELL*12);g.addColorStop(0,"#475569");g.addColorStop(1,"#334155");
+  ctx.fillStyle=g;ctx.fillRect(0,CELL*7,W,CELL*5);
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  for(var lane=8;lane<=11;lane++)for(var d=0;d<COLS;d++)ctx.fillRect(d*CELL+8,lane*CELL-2,CELL-16,4);
+  ctx.fillStyle="#fde68a";ctx.fillRect(0,CELL*7,W,4);ctx.fillRect(0,CELL*12-4,W,4);
+  // lily pads
+  GOAL_COLS.forEach(function(c,i){
+    var x=cellX(c),y=cellY(0);
+    ctx.save();ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=6;ctx.shadowOffsetY=3;
+    var pg=ctx.createRadialGradient(x-8,y-8,4,x,y,24);
+    pg.addColorStop(0,padsFilled[i]?"#bbf7d0":"#86efac");pg.addColorStop(1,padsFilled[i]?"#16a34a":"#22c55e");
+    ctx.fillStyle=pg;ctx.beginPath();ctx.moveTo(x,y);
+    ctx.arc(x,y,23,0.5,Math.PI*2-0.5);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.strokeStyle="rgba(21,101,52,.5)";ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-15,y+10);ctx.moveTo(x,y);ctx.lineTo(x+4,y+18);ctx.stroke();
+    if(padsFilled[i])drawFrogShape(x,y-2,0.72,"up",false);
+    else clayCircle(x+9,y-10,5,330,84);
+  });
+  // timer bar
+  ctx.fillStyle="rgba(0,0,0,.4)";rr(10,H-10,W-20,6,3);ctx.fill();
+  var pct=Math.max(0,timeLeft/60);
+  ctx.fillStyle=timeLeft<=10?"#fb7185":"#a3e635";if(pct>0){rr(11,H-9,(W-22)*pct,4,2);ctx.fill();}
+}
+function drawLogs(){
+  logs.forEach(function(l){
+    var x=l.x*CELL,y=l.lane.row*CELL+5,w=l.len*CELL,h=CELL-10;
+    ctx.save();ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=7;ctx.shadowOffsetY=4;
+    var g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,"#d6a05a");g.addColorStop(0.45,"#a16207");g.addColorStop(1,"#713f12");
+    ctx.fillStyle=g;rr(x+2,y,w-4,h,15);ctx.fill();ctx.restore();
+    ctx.fillStyle="rgba(255,255,255,.35)";rr(x+10,y+4,w-20,6,3);ctx.fill();
+    ctx.strokeStyle="rgba(69,26,3,.55)";ctx.lineWidth=2;
+    for(var i=1;i<l.len;i++){ctx.beginPath();ctx.moveTo(x+i*CELL,y+6);ctx.lineTo(x+i*CELL,y+h-6);ctx.stroke();}
+    clayCircle(x+13,y+h/2,8,32,72);clayCircle(x+w-13,y+h/2,8,32,72);
+    ctx.strokeStyle="rgba(69,26,3,.7)";ctx.beginPath();ctx.arc(x+13,y+h/2,4,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.arc(x+w-13,y+h/2,4,0,Math.PI*2);ctx.stroke();
+  });
+}
+function drawCars(){
+  cars.forEach(function(c){
+    var w=c.len*CELL-8,h=CELL-13,x=c.x*CELL+4,y=c.lane.row*CELL+6.5,dir=c.lane.dir;
+    ctx.save();ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=8;ctx.shadowOffsetY=5;
+    var g=ctx.createLinearGradient(0,y,0,y+h);
+    g.addColorStop(0,"hsl("+c.hue+",92%,74%)");g.addColorStop(0.5,"hsl("+c.hue+",86%,54%)");g.addColorStop(1,"hsl("+c.hue+",80%,36%)");
+    ctx.fillStyle=g;rr(x,y,w,h,13);ctx.fill();ctx.restore();
+    // cabin
+    var cabX=dir>0?x+w*0.34:x+w*0.2;
+    var cg=ctx.createLinearGradient(0,y+3,0,y+h-6);cg.addColorStop(0,"#e0f2fe");cg.addColorStop(1,"#38bdf8");
+    ctx.fillStyle=cg;rr(cabX,y+4,w*0.42,h-11,9);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.75)";rr(x+8,y+3,w-16,5,3);ctx.fill();
+    // wheels
+    [x+13,x+w-13].forEach(function(wx){clayCircle(wx,y+h-2,7,230,30);clayCircle(wx,y+2,7,230,30);});
+    // headlights
+    var hx=dir>0?x+w-4:x+4;
+    clayCircle(hx,y+7,4,48,86);clayCircle(hx,y+h-7,4,48,86);
+  });
+}
+function drawFrogShape(x,y,scale,dir,dead){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  var rot={up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2}[dir]||0;
+  ctx.rotate(rot);
+  if(dead)ctx.globalAlpha=0.55;
+  // feet
+  clayCircle(-14,12,7,105,62);clayCircle(14,12,7,105,62);
+  clayCircle(-15,-6,6,105,62);clayCircle(15,-6,6,105,62);
+  // body
+  var g=ctx.createRadialGradient(-6,-8,3,0,0,19);
+  g.addColorStop(0,"#d9f99d");g.addColorStop(0.55,"#84cc16");g.addColorStop(1,"#4d7c0f");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,2,16,17,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.8)";ctx.beginPath();ctx.ellipse(-6,-6,4,8,-0.4,0,Math.PI*2);ctx.fill();
+  // belly
+  ctx.fillStyle="#fef9c3";ctx.beginPath();ctx.ellipse(0,8,9,8,0,0,Math.PI*2);ctx.fill();
+  // eyes
+  [-8,8].forEach(function(off){
+    clayCircle(off,-13,6.5,95,70);
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(off,-14,4.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#1a2e05";ctx.beginPath();ctx.arc(off,-15,2.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(off-1,-16,1,0,Math.PI*2);ctx.fill();
+  });
+  // cheeks + smile
+  clayCircle(-10,-1,3.6,345,84);clayCircle(10,-1,3.6,345,84);
+  ctx.strokeStyle="#365314";ctx.lineWidth=2;ctx.lineCap="round";
+  ctx.beginPath();ctx.arc(0,-3,6,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
+  ctx.restore();
+}
+function draw(){
+  ctx.save();
+  if(shake>0)ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);
+  drawBackground();drawLogs();drawCars();
+  particles.forEach(function(p){ctx.globalAlpha=Math.max(0,p.life/p.max);clayCircle(p.x,p.y,p.r,p.hue,76);});
+  ctx.globalAlpha=1;
+  if(!frog.dead||deathKind!=="water"){
+    var lift=frog.hopT<1?Math.sin(frog.hopT*Math.PI)*13:0;
+    var squash=frog.hopT<1?1+Math.sin(frog.hopT*Math.PI)*0.14:1;
+    ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(frog.x,frog.y+15,15-lift*0.3,5,0,0,Math.PI*2);ctx.fill();
+    drawFrogShape(frog.x,frog.y-lift,squash,frog.dir,frog.dead);
+  }
+  if(paused&&playing){
+    ctx.fillStyle="rgba(4,30,24,.62)";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#fff";ctx.font="900 38px system-ui";ctx.textAlign="center";ctx.fillText("Paused",W/2,H/2);
+    ctx.font="600 15px system-ui";ctx.fillText("Press P or Resume to continue",W/2,H/2+32);
+  }
+  ctx.restore();
+}
+function frame(ts){
+  var dt=Math.min(0.033,lastTs?(ts-lastTs)/1000:0.016);lastTs=ts;
+  update(dt);draw();requestAnimationFrame(frame);
+}
+var keyMap={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down"};
+document.addEventListener("keydown",function(ev){
+  if(keyMap[ev.code]){hop(keyMap[ev.code]);ev.preventDefault();}
+  if(ev.code==="KeyP"&&playing){paused=!paused;syncHud();}
+  if(ev.code==="KeyM")toggleMute();
+  if((ev.code==="Enter"||ev.code==="Space")&&!playing&&!els.overlay.hidden){els.playBtn.click();ev.preventDefault();}
+});
+var touchStart=null;
+cv.addEventListener("pointerdown",function(ev){touchStart={x:ev.clientX,y:ev.clientY};});
+cv.addEventListener("pointerup",function(ev){
+  if(!touchStart)return;
+  var dx=ev.clientX-touchStart.x,dy=ev.clientY-touchStart.y;touchStart=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<18){hop("up");return;}
+  hop(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+});
+document.querySelectorAll(".dpad button").forEach(function(b){
+  b.addEventListener("pointerdown",function(ev){ev.preventDefault();hop(b.getAttribute("data-dir"));});
+});
+function toggleMute(){muted=!muted;localStorage.setItem("kd36-frog-crossing-muted",muted?"1":"0");syncHud();if(!muted)beep(880,0.1,"sine",0.07);}
+els.playBtn.onclick=startGame;
+els.restartBtn.addEventListener("click",startGame);
+els.muteBtn.addEventListener("click",toggleMute);
+els.pauseBtn.addEventListener("click",function(){if(playing){paused=!paused;syncHud();}});
+buildLanes();resetFrog();syncHud();requestAnimationFrame(frame);
+})();
+</script></body></html>

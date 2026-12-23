@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Archery Master</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#7dd3fc,#fef9c3 55%,#86efac);min-height:100vh;color:#1e293b}
+.wrap{max-width:520px;margin:0 auto;padding:12px}
+h1{margin:4px 0 8px;font-size:28px;text-align:center;letter-spacing:.5px;text-shadow:0 2px 0 #fff8}
+.hud{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.pill{background:#fff;border-radius:999px;padding:7px 12px;font-weight:800;box-shadow:0 4px 0 #0002,inset 0 2px 3px #fff;font-size:14px}
+.stage{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 14px 30px #0003,inset 0 2px 0 #fff}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:linear-gradient(180deg,#38bdf8,#bae6fd 45%,#4ade80 46%,#22c55e)}
+.bar{height:18px;background:#fff;border-radius:999px;margin-top:10px;overflow:hidden;box-shadow:inset 0 2px 5px #0003;position:relative}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);border-radius:999px}
+.bar em{position:absolute;top:0;bottom:0;left:62%;width:22%;background:#ffffff55;border-left:2px dashed #fff;border-right:2px dashed #fff}
+.row{display:flex;gap:8px;margin-top:10px}
+button{flex:1;border:0;border-radius:16px;padding:13px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#fb923c,#ea580c);box-shadow:0 5px 0 #9a3412,inset 0 2px 3px #fff9;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #9a3412}
+button.alt{background:linear-gradient(180deg,#38bdf8,#0284c7);box-shadow:0 5px 0 #075985,inset 0 2px 3px #fff9}
+.hint{text-align:center;font-weight:700;font-size:13px;margin:9px 4px;color:#334155}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0f172acc;color:#fff;text-align:center;padding:24px;z-index:5}
+.overlay h2{margin:0;font-size:34px}.overlay p{margin:0;line-height:1.5;font-weight:600}
+.overlay button{flex:none;width:min(260px,80%);background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:0 6px 0 #14532d,inset 0 2px 3px #fff9;font-size:20px}
+.hidden{display:none!important}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.dots span{width:34px;height:26px;border-radius:9px;background:#ffffffcc;display:grid;place-items:center;font-weight:900;font-size:13px;box-shadow:0 3px 0 #0002}
+</style></head><body><div class="wrap">
+<h1>Archery Master</h1>
+<div class="hud"><div class="pill">Arrow <span id="arrowNo">1</span>/10</div><div class="pill">Score <span id="score">0</span></div><div class="pill">Wind <span id="wind">0</span></div><div class="pill">Best <span id="best">0</span></div></div>
+<div class="stage"><canvas id="cv" width="520" height="520" aria-label="Archery game canvas"></canvas>
+<div class="overlay" id="startOv"><h2>Archery Master</h2><p>Aim with mouse, touch or arrow keys.<br>Hold to charge power, release in the dashed zone to shoot.<br>Watch the wind and target sway. 10 arrows, bullseye = 10.</p><button id="playBtn">Play</button></div>
+<div class="overlay hidden" id="endOv"><h2 id="endTitle">Finished</h2><p id="endText"></p><button id="againBtn">Play Again</button></div>
+</div>
+<div class="bar"><i id="powerFill"></i><em></em></div>
+<div class="dots" id="dots"></div>
+<div class="row"><button class="alt" id="restartBtn">Restart</button><button class="alt" id="muteBtn">Sound: On</button></div>
+<p class="hint">Move to aim &bull; Hold mouse / touch / Space to charge &bull; Release to loose the arrow</p>
+</div>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var W=520,H=520,cx=260,cy=235,R=165;
+var state='menu',score=0,arrowIdx=0,wind=0,shots=[];
+var aim={x:260,y:235},charging=false,power=0,powerDir=1,muted=false;
+var flying=null,msg='',msgT=0,t0=performance.now(),keys={};
+var best=+(localStorage.getItem('archery-master-best')||0);
+document.getElementById('best').textContent=best;
+var AC=null;
+function beep(f,d,type){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+function newWind(){wind=Math.round((Math.random()*16-8));document.getElementById('wind').textContent=(wind>0?'\u2192 +':wind<0?'\u2190 ':'')+wind;}
+function sync(){document.getElementById('score').textContent=score;document.getElementById('arrowNo').textContent=Math.min(arrowIdx+1,10);
+ var d=document.getElementById('dots');d.innerHTML='';for(var i=0;i<10;i++){var s=document.createElement('span');s.textContent=shots[i]===undefined?'-':shots[i];d.appendChild(s);}}
+function reset(){score=0;arrowIdx=0;shots=[];power=0;charging=false;flying=null;msg='';aim={x:260,y:235};newWind();sync();state='playing';
+ document.getElementById('startOv').classList.add('hidden');document.getElementById('endOv').classList.add('hidden');}
+function rating(s){return s>=85?'Legendary Archer':s>=70?'Master Archer':s>=55?'Sharpshooter':s>=40?'Skilled Bowman':s>=25?'Apprentice':'Keep Practising';}
+function finish(){state='over';if(score>best){best=score;localStorage.setItem('archery-master-best',best);document.getElementById('best').textContent=best;}
+ document.getElementById('endTitle').textContent=rating(score);
+ document.getElementById('endText').innerHTML='Total score: <b>'+score+' / 100</b><br>Best: '+best+'<br>'+(score>=55?'You win — fine shooting!':'Round over — aim for the gold next time.');
+ document.getElementById('endOv').classList.remove('hidden');beep(score>=55?880:330,.3,'triangle');setTimeout(function(){beep(score>=55?1174:262,.35,'triangle');},160);}
+function shoot(){
+ if(state!=='playing'||flying)return;
+ var swayX=Math.sin((performance.now()-t0)/620)*10,swayY=Math.cos((performance.now()-t0)/780)*7;
+ var ideal=73,err=(power-ideal)/100;
+ var hx=aim.x+wind*2.6+swayX+(Math.random()-.5)*Math.abs(err)*70;
+ var hy=aim.y+swayY+err*150+(Math.random()-.5)*Math.abs(err)*50;
+ flying={x:260,y:500,tx:hx,ty:hy,t:0,power:power};charging=false;beep(520,.08,'sawtooth');
+}
+function land(f){
+ var dx=f.tx-cx,dy=f.ty-cy,dist=Math.sqrt(dx*dx+dy*dy);
+ var pts=dist>R?0:Math.max(1,10-Math.floor(dist/(R/10)));
+ if(dist<=R/10)pts=10;
+ shots.push(pts);score+=pts;arrowIdx++;
+ msg=pts===10?'BULLSEYE! +10':pts===0?'Miss! +0':'+'+pts;msgT=performance.now();
+ beep(pts>=8?1046:pts>=5?784:pts>0?523:196,.18,'triangle');
+ power=0;flying=null;sync();
+ if(arrowIdx>=10)setTimeout(finish,650);else newWind();
+}
+function pos(e){var r=cv.getBoundingClientRect();var p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)*W/r.width,y:(p.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointermove',function(e){if(state==='playing'){var p=pos(e);aim.x=Math.max(20,Math.min(500,p.x));aim.y=Math.max(30,Math.min(430,p.y));}});
+cv.addEventListener('pointerdown',function(e){e.preventDefault();if(state!=='playing')return;var p=pos(e);aim.x=p.x;aim.y=p.y;charging=true;power=0;powerDir=1;cv.setPointerCapture&&e.pointerId!==undefined&&cv.setPointerCapture(e.pointerId);});
+window.addEventListener('pointerup',function(){if(charging)shoot();});
+window.addEventListener('keydown',function(e){keys[e.key]=true;
+ if(e.code==='Space'){e.preventDefault();if(state==='menu'||state==='over'){reset();}else if(!charging&&!flying){charging=true;power=0;powerDir=1;}}
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>=0)e.preventDefault();});
+window.addEventListener('keyup',function(e){keys[e.key]=false;if(e.code==='Space'&&charging)shoot();});
+document.getElementById('playBtn').onclick=function(){beep(660,.1);reset();};
+document.getElementById('againBtn').onclick=function(){beep(660,.1);reset();};
+document.getElementById('restartBtn').onclick=function(){reset();};
+document.getElementById('muteBtn').onclick=function(){muted=!muted;this.textContent='Sound: '+(muted?'Off':'On');if(!muted)beep(660,.08);};
+function circle(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=fill;ctx.fill();}
+function draw(now){
+ ctx.clearRect(0,0,W,H);
+ // hills, sun, clouds
+ circle(452,58,30,'#fde047');circle(452,58,38,'#fde04755');
+ ctx.fillStyle='#ffffffdd';[80,180,390].forEach(function(x,i){var y=48+i*22;circle(x,y,20,'#ffffffdd');circle(x+24,y+4,16,'#ffffffdd');circle(x-24,y+5,15,'#ffffffdd');});
+ ctx.fillStyle='#16a34a';ctx.beginPath();ctx.ellipse(80,540,260,95,0,0,7);ctx.fill();
+ ctx.fillStyle='#22c55e';ctx.beginPath();ctx.ellipse(450,545,270,105,0,0,7);ctx.fill();
+ // stand
+ ctx.strokeStyle='#92400e';ctx.lineWidth=13;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(cx-70,cy+120);ctx.lineTo(cx-105,470);ctx.moveTo(cx+70,cy+120);ctx.lineTo(cx+105,470);ctx.stroke();
+ // target rings 1..10
+ var cols=['#f8fafc','#1e293b','#38bdf8','#ef4444','#facc15'];
+ ctx.shadowColor='#0006';ctx.shadowBlur=18;ctx.shadowOffsetY=8;
+ for(var i=10;i>=1;i--){var col=cols[Math.floor((10-i)/2)];circle(cx,cy,R*i/10,col);}
+ ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ ctx.strokeStyle='#0003';ctx.lineWidth=1;for(var j=1;j<=10;j++){ctx.beginPath();ctx.arc(cx,cy,R*j/10,0,7);ctx.stroke();}
+ circle(cx-42,cy-58,52,'#ffffff33');
+ // stuck arrows from shots (decorative positions recomputed simply)
+ // wind flag
+ ctx.strokeStyle='#78350f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(42,430);ctx.lineTo(42,340);ctx.stroke();
+ ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(42,340);ctx.lineTo(42+(wind>=0?1:-1)*(26+Math.abs(wind)*3),352);ctx.lineTo(42,364);ctx.fill();
+ ctx.fillStyle='#1e293b';ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillText('WIND '+(wind>0?'+':'')+wind,42,452);
+ if(state==='playing'||state==='over'){
+   var swayX=Math.sin((now-t0)/620)*10,swayY=Math.cos((now-t0)/780)*7;
+   if(!flying&&state==='playing'){
+     var ax=aim.x+swayX,ay=aim.y+swayY;
+     ctx.strokeStyle='#0f172a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ax,ay,17,0,7);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(ax-26,ay);ctx.lineTo(ax+26,ay);ctx.moveTo(ax,ay-26);ctx.lineTo(ax,ay+26);ctx.stroke();
+     circle(ax,ay,3.5,'#ef4444');
+     // bow at bottom
+     ctx.strokeStyle='#92400e';ctx.lineWidth=8;ctx.beginPath();ctx.arc(260,505,58,Math.PI*1.18,Math.PI*1.82);ctx.stroke();
+     ctx.strokeStyle='#f8fafc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(212,472);ctx.lineTo(260,505+(charging?power*.28:0));ctx.lineTo(308,472);ctx.stroke();
+     ctx.strokeStyle='#78350f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(260,505+(charging?power*.28:0));ctx.lineTo(260,438);ctx.stroke();
+     ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(260,430);ctx.lineTo(251,446);ctx.lineTo(269,446);ctx.fill();
+   }
+ }
+ if(flying){
+   flying.t+=0.045;var t=Math.min(1,flying.t),e=1-Math.pow(1-t,2);
+   var fx=flying.x+(flying.tx-flying.x)*e,fy=flying.y+(flying.ty-flying.y)*e-Math.sin(t*Math.PI)*36;
+   var sc=1-t*.55;ctx.save();ctx.translate(fx,fy);ctx.rotate(Math.atan2(flying.ty-flying.y,flying.tx-flying.x)+Math.PI/2);ctx.scale(sc,sc);
+   ctx.strokeStyle='#78350f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,34);ctx.lineTo(0,-30);ctx.stroke();
+   ctx.fillStyle='#e2e8f0';ctx.beginPath();ctx.moveTo(0,-44);ctx.lineTo(-8,-28);ctx.lineTo(8,-28);ctx.fill();
+   ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(0,34);ctx.lineTo(-13,48);ctx.lineTo(0,42);ctx.lineTo(13,48);ctx.fill();ctx.restore();
+   if(t>=1)land(flying);
+ }
+ if(msg&&now-msgT<1100){ctx.font='900 34px system-ui';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#fff';ctx.strokeText(msg,260,92);ctx.fillStyle='#b45309';ctx.fillText(msg,260,92);}
+}
+var last=performance.now();
+function loop(now){
+ var dt=Math.min(50,now-last);last=now;
+ if(state==='playing'){
+   var sp=dt*.32;
+   if(keys.ArrowLeft)aim.x-=sp;if(keys.ArrowRight)aim.x+=sp;if(keys.ArrowUp)aim.y-=sp;if(keys.ArrowDown)aim.y+=sp;
+   aim.x=Math.max(20,Math.min(500,aim.x));aim.y=Math.max(30,Math.min(430,aim.y));
+   if(charging){power+=powerDir*dt*.11;if(power>=100){power=100;powerDir=-1;}if(power<=0){power=0;powerDir=1;}}
+ }
+ document.getElementById('powerFill').style.width=power+'%';
+ draw(now);requestAnimationFrame(loop);
+}
+sync();requestAnimationFrame(loop);
+})();
+</script></body></html>

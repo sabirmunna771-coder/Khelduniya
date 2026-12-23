@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mahjong Match</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(720px 430px at 12% -5%,rgba(255,209,102,.55),transparent 60%),
+      radial-gradient(720px 520px at 96% 8%,rgba(255,107,107,.4),transparent 60%),
+      linear-gradient(165deg,#3d0c02 0%,#7a1f1f 48%,#a4133c 100%);
+    color:#fff;min-height:100vh;display:flex;justify-content:center;padding:14px 8px 30px;
+  }
+  .wrap{width:100%;max-width:520px}
+  h1{margin:2px 0 2px;font-size:33px;text-align:center;letter-spacing:.5px;
+     text-shadow:0 3px 0 rgba(0,0,0,.25),0 8px 22px rgba(0,0,0,.35)}
+  h1 .gold{color:#ffd166}
+  .sub{text-align:center;opacity:.93;font-size:14px;margin:0 0 12px;font-weight:600}
+  .hud{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:10px}
+  .pill{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.10));
+    border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;
+    font-weight:800;font-size:13.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 14px rgba(0,0,0,.25)}
+  .pill b{color:#ffd166}
+  .msg{text-align:center;min-height:23px;font-weight:800;font-size:15px;margin:2px 0 10px;
+    text-shadow:0 2px 6px rgba(0,0,0,.45)}
+  .table{border-radius:26px;padding:16px 12px 20px;
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.18),transparent 55%),
+      linear-gradient(180deg,#14665a,#0a4a40);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -10px 24px rgba(0,0,0,.35),0 22px 44px rgba(0,0,0,.4)}
+  .board{position:relative;width:100%;margin:0 auto}
+  .tile{position:absolute;padding:2.5px;background:transparent;border:0;cursor:pointer}
+  .tile .face{width:100%;height:100%;border-radius:12%;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#ffffff 0%,#fff3da 55%,#ffe0ae 100%);
+    box-shadow:0 5px 0 #c98f4e,0 10px 16px rgba(0,0,0,.4),inset 0 2px 0 #fff,inset 0 -5px 9px rgba(214,160,80,.45);
+    transition:transform .13s ease,filter .13s ease;overflow:hidden}
+  .tile .face::after{content:"";position:absolute;left:9%;top:4%;width:56%;height:24%;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);
+    transform:rotate(-16deg);pointer-events:none}
+  .tile .glyph{font-size:clamp(19px,6.4vw,34px);line-height:1;font-weight:900;
+    text-shadow:0 2px 0 rgba(0,0,0,.14)}
+  .tile .letter{font-size:clamp(9px,2.6vw,13px);font-weight:900;letter-spacing:1.5px;opacity:.75;line-height:1.25}
+  .tile.blocked .face{filter:brightness(.82) saturate(.75)}
+  .tile.free:hover .face,.tile.free:active .face{transform:translateY(-4%)}
+  .tile.sel .face{outline:3.5px solid #ffd166;outline-offset:-1px;transform:translateY(-6%) scale(1.05);
+    box-shadow:0 8px 0 #c98f4e,0 0 0 5px rgba(255,209,102,.5),0 16px 26px rgba(0,0,0,.45)}
+  .tile.hintGlow .face{outline:3.5px solid #3ddc84;outline-offset:-1px;animation:pulse .55s ease-in-out infinite alternate}
+  @keyframes pulse{from{box-shadow:0 5px 0 #c98f4e,0 0 0 3px rgba(61,220,132,.4)}
+                   to{box-shadow:0 5px 0 #c98f4e,0 0 0 8px rgba(61,220,132,.75)}}
+  .tile.gone{pointer-events:none}
+  .tile.gone .face{transform:scale(.4);opacity:0;transition:transform .25s ease,opacity .25s ease}
+  .controls{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:15px;align-items:center}
+  button.btn,select.btn{font:inherit;font-weight:900;border:0;cursor:pointer;color:#fff;border-radius:16px;
+    padding:12px 16px;font-size:15px;background:linear-gradient(180deg,#ff9e4f,#f76707);
+    box-shadow:0 6px 0 #b34700,0 14px 24px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55)}
+  button.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b34700}
+  button.btn.alt{background:linear-gradient(180deg,#4cc9f0,#1971c2);box-shadow:0 6px 0 #0f4c81,0 14px 24px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55)}
+  button.btn.alt:active{box-shadow:0 2px 0 #0f4c81}
+  button.btn.urge{animation:urge .5s ease-in-out infinite alternate}
+  @keyframes urge{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+  select.btn{appearance:none;-webkit-appearance:none;padding-right:32px;
+    background:linear-gradient(180deg,#9775fa,#6741d9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center;
+    box-shadow:0 6px 0 #4527a0,0 14px 24px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.55)}
+  select.btn option{color:#222;font-weight:700}
+  .rules{text-align:center;font-size:13px;opacity:.9;margin:14px 6px 0;line-height:1.55;font-weight:600}
+  .overlay{position:fixed;inset:0;background:rgba(40,6,10,.68);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .overlay[hidden]{display:none}
+  .cardBox{width:100%;max-width:420px;text-align:center;border-radius:28px;padding:28px 24px 26px;color:#4a0e18;
+    background:linear-gradient(180deg,#fff7e6,#ffe3b3);
+    box-shadow:0 26px 60px rgba(0,0,0,.5),inset 0 2px 0 #fff}
+  .cardBox h2{margin:4px 0 8px;font-size:31px}
+  .cardBox p{margin:6px 0 14px;font-weight:650;line-height:1.55;color:#6b4250}
+  .tileRow{display:flex;justify-content:center;gap:9px;margin-bottom:6px}
+  .mini{width:46px;height:60px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    font-size:27px;font-weight:900;background:linear-gradient(160deg,#fff,#ffe0ae);
+    box-shadow:0 5px 0 #c98f4e,0 10px 16px rgba(0,0,0,.3),inset 0 2px 0 #fff}
+  .cardBox select{font:inherit;font-weight:900;border-radius:14px;border:3px solid #9775fa;padding:10px 14px;
+    margin:4px 0 16px;background:#fff;color:#4a0e18;cursor:pointer}
+  .cardBox .btn{font-size:17px;padding:13px 28px;border-radius:18px;margin:3px}
+  @media (max-width:380px){h1{font-size:27px}.pill{font-size:12px;padding:5px 9px}
+    button.btn,select.btn{padding:11px 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mahjong <span class="gold">Match</span></h1>
+  <p class="sub">Clear the layered board, one matching pair at a time.</p>
+  <div class="hud">
+    <span class="pill">Score <b id="hudScore">0</b></span>
+    <span class="pill">Best <b id="hudBest">0</b></span>
+    <span class="pill">Tiles <b id="hudTiles">0</b></span>
+    <span class="pill">Pairs <b id="hudPairs">0</b></span>
+    <span class="pill">Time <b id="hudTime">0:00</b></span>
+  </div>
+  <div class="msg" id="hudMsg" aria-live="polite">Tap two matching free tiles.</div>
+  <div class="table"><div class="board" id="boardEl" aria-label="Mahjong board"></div></div>
+  <div class="controls">
+    <button class="btn" id="btnRestart" type="button">Restart</button>
+    <button class="btn alt" id="btnHint" type="button">Hint</button>
+    <button class="btn alt" id="btnShuffle" type="button">Shuffle</button>
+    <select class="btn" id="selLevel" aria-label="Level">
+      <option value="0">Level 1</option>
+      <option value="1">Level 2</option>
+      <option value="2">Level 3</option>
+    </select>
+    <button class="btn alt" id="btnSound" type="button">Sound: On</button>
+  </div>
+  <p class="rules">A tile is free when nothing sits on top of it and its left or right side is open. Bright tiles are free; dim tiles are blocked. Match pairs to clear every layer. Keys: H hint, S shuffle, R restart, 1–3 level, M mute.</p>
+</div>
+
+<div class="overlay" id="startOverlay">
+  <div class="cardBox">
+    <div class="tileRow">
+      <div class="mini" style="color:#d81f26">&#9829;</div>
+      <div class="mini" style="color:#1971c2">&#9679;</div>
+      <div class="mini" style="color:#d81f26">&#9829;</div>
+    </div>
+    <h2>Mahjong Match</h2>
+    <p>Match free pairs and peel away the layers. A tile is free if nothing covers it and at least one side — left or right — is open.</p>
+    <label for="selLevelStart" style="font-weight:900">Level&nbsp;</label>
+    <select id="selLevelStart">
+      <option value="0">Level 1 — 32 tiles</option>
+      <option value="1">Level 2 — 48 tiles</option>
+      <option value="2">Level 3 — 66 tiles</option>
+    </select>
+    <br>
+    <button class="btn" id="btnPlay" type="button">Play</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay" hidden>
+  <div class="cardBox">
+    <div class="tileRow">
+      <div class="mini" style="color:#e8a100">&#9733;</div>
+      <div class="mini" style="color:#2b8a3e">&#9679;</div>
+      <div class="mini" style="color:#e8a100">&#9733;</div>
+    </div>
+    <h2 id="endTitle">Board Cleared!</h2>
+    <p id="endText"></p>
+    <button class="btn" id="btnNext" type="button">Next Level</button>
+    <button class="btn alt" id="btnAgain" type="button">Play Again</button>
+  </div>
+</div>
+
+<div class="overlay" id="stuckOverlay" hidden>
+  <div class="cardBox">
+    <div class="tileRow">
+      <div class="mini" style="color:#6741d9">&#9632;</div>
+      <div class="mini" style="color:#d81f26">&#9650;</div>
+    </div>
+    <h2>No Moves Left</h2>
+    <p id="stuckText">No two free tiles match. Shuffle the remaining tiles to keep going, or restart the level.</p>
+    <button class="btn" id="btnStuckShuffle" type="button">Shuffle Tiles</button>
+    <button class="btn alt" id="btnStuckRestart" type="button">Restart</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var GLYPHS=["\u25CF","\u25B2","\u25A0","\u25C6","\u2605","\u2665","\u2660","\u2666","\u2663",
+              "\u25CB","\u25B3","\u25A1","\u25C7","\u2606","\u2661","\u2664","\u2662","\u2667"];
+  var COLORS=["#1971c2","#e8590c","#6741d9","#0ca678","#e8a100","#d81f26","#232946","#e64980","#2b8a3e",
+              "#1098ad","#d9480f","#862e9c","#087f5b","#f08c00","#c2255c","#364fc7","#a61e4d","#5f3dc4"];
+  var LETTERS="ABCDEFGHIJKLMNOPQR";
+  /* layers: {w,h,x,y} rectangles stacked with z = layer index */
+  var LEVELS=[
+    {cols:6,rows:4,layers:[{w:6,h:4,x:0,y:0},{w:4,h:2,x:1,y:1}]},
+    {cols:8,rows:4,layers:[{w:8,h:4,x:0,y:0},{w:6,h:2,x:1,y:1},{w:2,h:2,x:3,y:1}]},
+    {cols:8,rows:5,layers:[{w:8,h:5,x:0,y:0},{w:6,h:3,x:1,y:1},{w:4,h:2,x:2,y:1}]}
+  ];
+
+  var boardEl=document.getElementById("boardEl");
+  var hudScore=document.getElementById("hudScore"),hudBest=document.getElementById("hudBest");
+  var hudTiles=document.getElementById("hudTiles"),hudPairs=document.getElementById("hudPairs");
+  var hudTime=document.getElementById("hudTime"),hudMsg=document.getElementById("hudMsg");
+  var selLevel=document.getElementById("selLevel"),selLevelStart=document.getElementById("selLevelStart");
+  var startOverlay=document.getElementById("startOverlay"),endOverlay=document.getElementById("endOverlay");
+  var stuckOverlay=document.getElementById("stuckOverlay"),btnShuffle=document.getElementById("btnShuffle");
+
+  var tiles=[],levelIdx=0,selectedId=-1,hintIds={},score=0,pairsDone=0,seconds=0;
+  var timerId=null,started=false,finished=false,lastMatchAt=0,combo=0;
+  var soundOn=true,audioCtx=null,best=0;
+  try{best=parseInt(localStorage.getItem("mahjongMatchBest")||"0",10)||0;}catch(e){best=0;}
+  try{soundOn=localStorage.getItem("mahjongMatchSound")!=="off";}catch(e){}
+
+  function beep(freq,dur,type,delay){
+    if(!soundOn)return;
+    try{
+      if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended")audioCtx.resume();
+      var t=audioCtx.currentTime+(delay||0);
+      var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=type||"sine";osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0.0001,t);
+      gain.gain.exponentialRampToValueAtTime(0.16,t+0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.1));
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(t);osc.stop(t+(dur||0.1)+0.03);
+    }catch(e){}
+  }
+  function sndPick(){beep(620,0.06,"triangle");}
+  function sndMatch(){beep(880,0.11,"triangle");beep(1319,0.16,"triangle",0.08);}
+  function sndBad(){beep(175,0.14,"square");}
+  function sndShuffle(){[440,554,659,880].forEach(function(f,i){beep(f,0.1,"triangle",i*0.06);});}
+  function sndWin(){[523,659,784,1047,1319,1568].forEach(function(f,i){beep(f,0.24,"triangle",i*0.12);});}
+
+  function setMsg(t){hudMsg.textContent=t;}
+  function fmtTime(s){return Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60);}
+  function aliveTiles(){return tiles.filter(function(t){return t.alive;});}
+
+  function isFree(tile){
+    if(!tile.alive)return false;
+    var leftBlocked=false,rightBlocked=false;
+    for(var i=0;i<tiles.length;i++){
+      var o=tiles[i];
+      if(!o.alive||o.id===tile.id)continue;
+      if(o.z>tile.z&&Math.abs(o.x-tile.x)<1&&Math.abs(o.y-tile.y)<1)return false; /* covered */
+      if(o.z===tile.z&&o.y===tile.y){
+        if(o.x===tile.x-1)leftBlocked=true;
+        if(o.x===tile.x+1)rightBlocked=true;
+      }
+    }
+    return !leftBlocked||!rightBlocked;
+  }
+  function freeTiles(){return aliveTiles().filter(isFree);}
+  function findPair(){
+    var free=freeTiles();
+    for(var i=0;i<free.length;i++)
+      for(var j=i+1;j<free.length;j++)
+        if(free[i].sym===free[j].sym)return [free[i],free[j]];
+    return null;
+  }
+  /* Guarantee at least one playable pair by swapping symbols (counts preserved). */
+  function ensurePlayable(){
+    if(findPair())return true;
+    var free=freeTiles(),alive=aliveTiles();
+    if(free.length<2||alive.length<2)return false;
+    var a=free[0],b=free[1];
+    for(var i=0;i<alive.length;i++){
+      var t=alive[i];
+      if(t.id!==a.id&&t.id!==b.id&&t.sym===a.sym){
+        var tmp=b.sym;b.sym=t.sym;t.sym=tmp;
+        return !!findPair();
+      }
+    }
+    return false;
+  }
+
+  function buildLevel(idx){
+    levelIdx=idx;
+    var def=LEVELS[idx],positions=[],id=0;
+    def.layers.forEach(function(layer,z){
+      for(var y=0;y<layer.h;y++)for(var x=0;x<layer.w;x++){
+        positions.push({id:id++,x:layer.x+x,y:layer.y+y,z:z,sym:0,alive:true});
+      }
+    });
+    var pairCount=positions.length/2,syms=[],i;
+    for(i=0;i<pairCount;i++){var s=i%GLYPHS.length;syms.push(s);syms.push(s);}
+    for(i=syms.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)),tmp=syms[i];syms[i]=syms[j];syms[j]=tmp;
+    }
+    positions.forEach(function(t,k){t.sym=syms[k];});
+    tiles=positions;
+    ensurePlayable();
+    selectedId=-1;hintIds={};score=0;pairsDone=0;seconds=0;finished=false;combo=0;lastMatchAt=0;
+    selLevel.value=String(idx);selLevelStart.value=String(idx);
+    btnShuffle.classList.remove("urge");
+    if(timerId)clearInterval(timerId);
+    timerId=setInterval(function(){
+      if(started&&!finished){seconds++;hudTime.textContent=fmtTime(seconds);}
+    },1000);
+    setMsg("Level "+(idx+1)+" — tap two matching free tiles.");
+    render();
+  }
+
+  function saveBest(){
+    if(score>best){
+      best=score;
+      try{localStorage.setItem("mahjongMatchBest",String(best));}catch(e){}
+    }
+  }
+
+  function render(){
+    var def=LEVELS[levelIdx];
+    boardEl.innerHTML="";
+    boardEl.style.aspectRatio=def.cols+" / "+(def.rows*1.34);
+    var sorted=tiles.slice().sort(function(a,b){return a.z-b.z||a.y-b.y||a.x-b.x;});
+    sorted.forEach(function(tile){
+      var el=document.createElement("button");
+      el.type="button";
+      var free=isFree(tile);
+      el.className="tile"+(tile.alive?(free?" free":" blocked"):" gone")+
+        (tile.id===selectedId?" sel":"")+(hintIds[tile.id]?" hintGlow":"");
+      el.style.left=(tile.x*100/def.cols)+"%";
+      el.style.top=(tile.y*100/def.rows)+"%";
+      el.style.width=(100/def.cols)+"%";
+      el.style.height=(100/def.rows)+"%";
+      el.style.zIndex=String(tile.z*100+tile.y*10+tile.x);
+      el.style.transform="translate("+(-tile.z*3)+"px,"+(-tile.z*4)+"px)";
+      el.setAttribute("aria-label","Tile "+LETTERS[tile.sym]+(free?", free":", blocked"));
+      el.innerHTML='<span class="face"><span class="glyph" style="color:'+COLORS[tile.sym]+'">'+
+        GLYPHS[tile.sym]+'</span><span class="letter" style="color:'+COLORS[tile.sym]+'">'+
+        LETTERS[tile.sym]+"</span></span>";
+      el.addEventListener("click",function(){onTile(tile.id);});
+      boardEl.appendChild(el);
+    });
+    hudScore.textContent=score;
+    hudBest.textContent=best;
+    hudTiles.textContent=aliveTiles().length;
+    hudPairs.textContent=pairsDone;
+    hudTime.textContent=fmtTime(seconds);
+    document.getElementById("btnSound").textContent="Sound: "+(soundOn?"On":"Off");
+  }
+
+  function checkState(){
+    var left=aliveTiles().length;
+    if(left===0){
+      finished=true;
+      var bonus=Math.max(0,900-seconds*2)+(levelIdx+1)*200;
+      score+=bonus;
+      saveBest();sndWin();
+      try{localStorage.setItem("mahjongMatchLevel",String(Math.min(2,levelIdx+1)));}catch(e){}
+      document.getElementById("endTitle").textContent="Board Cleared!";
+      document.getElementById("endText").textContent=
+        "Level "+(levelIdx+1)+" finished in "+fmtTime(seconds)+" with "+pairsDone+
+        " pairs. Time bonus +"+bonus+". Score: "+score+" (best "+best+").";
+      document.getElementById("btnNext").textContent=levelIdx<2?"Next Level":"Play Level 1";
+      setMsg("Every tile cleared — wonderful!");
+      render();
+      setTimeout(function(){endOverlay.hidden=false;},650);
+      return;
+    }
+    if(!findPair()){
+      btnShuffle.classList.add("urge");
+      setMsg("No matching free pair — shuffle to continue.");
+      sndBad();
+      render();
+      setTimeout(function(){if(!finished)stuckOverlay.hidden=false;},550);
+    }
+  }
+
+  function onTile(id){
+    if(!started||finished)return;
+    var tile=null,i;
+    for(i=0;i<tiles.length;i++)if(tiles[i].id===id)tile=tiles[i];
+    if(!tile||!tile.alive)return;
+    if(!isFree(tile)){
+      sndBad();
+      setMsg("That tile is blocked — it needs an open side and nothing on top.");
+      return;
+    }
+    hintIds={};
+    if(selectedId===id){selectedId=-1;render();return;}
+    if(selectedId===-1){
+      selectedId=id;sndPick();
+      setMsg("Now tap its matching twin.");
+      render();return;
+    }
+    var other=null;
+    for(i=0;i<tiles.length;i++)if(tiles[i].id===selectedId)other=tiles[i];
+    if(other&&other.sym===tile.sym){
+      other.alive=false;tile.alive=false;
+      selectedId=-1;pairsDone++;
+      var now=Date.now();
+      combo=(now-lastMatchAt<6000)?combo+1:0;
+      lastMatchAt=now;
+      var gained=100+combo*25+(tile.z+other.z)*10;
+      score+=gained;
+      saveBest();sndMatch();
+      setMsg("Match! +"+gained+(combo>0?" (combo x"+(combo+1)+")":""));
+      render();
+      checkState();
+    }else{
+      selectedId=id;
+      sndBad();
+      setMsg("Those do not match — new tile selected.");
+      render();
+    }
+  }
+
+  function showHint(){
+    if(!started||finished)return;
+    var pair=findPair();
+    if(!pair){
+      setMsg("No matching free pair — shuffle to continue.");
+      btnShuffle.classList.add("urge");
+      sndBad();render();return;
+    }
+    hintIds={};hintIds[pair[0].id]=true;hintIds[pair[1].id]=true;
+    score=Math.max(0,score-25);
+    beep(880,0.1,"triangle");
+    setMsg("Hint: the glowing pair matches (-25).");
+    render();
+  }
+  function shuffleTiles(){
+    if(!started||finished)return;
+    var alive=aliveTiles();
+    if(alive.length<2)return;
+    var syms=alive.map(function(t){return t.sym;});
+    var ok=false,attempt;
+    for(attempt=0;attempt<200&&!ok;attempt++){
+      for(var i=syms.length-1;i>0;i--){
+        var j=Math.floor(Math.random()*(i+1)),tmp=syms[i];syms[i]=syms[j];syms[j]=tmp;
+      }
+      alive.forEach(function(t,k){t.sym=syms[k];});
+      ok=!!findPair();
+    }
+    if(!ok)ensurePlayable();
+    selectedId=-1;hintIds={};
+    score=Math.max(0,score-50);
+    btnShuffle.classList.remove("urge");
+    stuckOverlay.hidden=true;
+    sndShuffle();
+    setMsg("Tiles shuffled (-50). Fresh eyes!");
+    render();
+  }
+
+  document.getElementById("btnPlay").addEventListener("click",function(){
+    startOverlay.hidden=true;started=true;
+    beep(660,0.1,"triangle");beep(880,0.14,"triangle",0.09);
+    buildLevel(parseInt(selLevelStart.value,10)||0);
+  });
+  document.getElementById("btnAgain").addEventListener("click",function(){
+    endOverlay.hidden=true;started=true;buildLevel(levelIdx);
+  });
+  document.getElementById("btnNext").addEventListener("click",function(){
+    endOverlay.hidden=true;started=true;buildLevel((levelIdx+1)%3);
+  });
+  document.getElementById("btnRestart").addEventListener("click",function(){
+    endOverlay.hidden=true;stuckOverlay.hidden=true;startOverlay.hidden=true;
+    started=true;buildLevel(levelIdx);
+  });
+  document.getElementById("btnHint").addEventListener("click",showHint);
+  btnShuffle.addEventListener("click",shuffleTiles);
+  document.getElementById("btnStuckShuffle").addEventListener("click",shuffleTiles);
+  document.getElementById("btnStuckRestart").addEventListener("click",function(){
+    stuckOverlay.hidden=true;started=true;buildLevel(levelIdx);
+  });
+  selLevel.addEventListener("change",function(){
+    if(started)buildLevel(parseInt(selLevel.value,10)||0);
+    else selLevelStart.value=selLevel.value;
+  });
+  selLevelStart.addEventListener("change",function(){selLevel.value=selLevelStart.value;});
+  function toggleSound(){
+    soundOn=!soundOn;
+    try{localStorage.setItem("mahjongMatchSound",soundOn?"on":"off");}catch(e){}
+    render();
+    if(soundOn)beep(740,0.1,"triangle");
+  }
+  document.getElementById("btnSound").addEventListener("click",toggleSound);
+  document.addEventListener("keydown",function(ev){
+    var k=(ev.key||"").toLowerCase();
+    if(!started&&k==="enter"){document.getElementById("btnPlay").click();return;}
+    if(k==="h")showHint();
+    if(k==="s")shuffleTiles();
+    if(k==="r"&&started){endOverlay.hidden=true;stuckOverlay.hidden=true;buildLevel(levelIdx);}
+    if(k==="1"||k==="2"||k==="3"){started=true;startOverlay.hidden=true;buildLevel(parseInt(k,10)-1);}
+    if(k==="m")toggleSound();
+  });
+
+  buildLevel(0); /* board visible behind the start overlay */
+  started=false;
+  if(timerId)clearInterval(timerId);
+  render();
+})();
+</script>
+</body>
+</html>

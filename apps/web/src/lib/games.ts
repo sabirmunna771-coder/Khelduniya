@@ -316,7 +316,139 @@ export const games: Game[] = [
     isNew: true, featured: true, buildPath: "/games/penalty-kick/index.html", gradient: ["#065F46", "#0EA5E9"], motif: "ball",
     developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
   }
-
+,
+  {
+    slug: "checkers-king", previewVideoUrl: "/previews/checkers-king.txt", title: "Checkers King",
+    shortDescription: "Outsmart the computer, chain captures and crown your kings.",
+    description: "Checkers King is the classic board battle against a smart computer opponent. Forced captures, multi-jumps and kinging keep every game tense. Three difficulties, playable right now on KhelDuniya, free in your browser.",
+    instructions: "Tap a piece to see its moves, tap a highlighted square to move. Captures are forced; chain jumps when you can. Reach the far side to crown a king.",
+    category: "board", tags: ["checkers", "strategy", "classic", "brain"],
+    rating: 4.7, ratingCount: 210, plays: 15200, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/checkers-king/index.html", gradient: ["#B91C1C", "#1F2937"], motif: "chess",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "solitaire-classic", previewVideoUrl: "/previews/solitaire-classic.txt", title: "Solitaire Classic",
+    shortDescription: "The timeless card game. Stack the suits from Ace to King.",
+    description: "Solitaire Classic is Klondike patience in your browser. Build alternating red-black columns, free the Aces, and stack every suit to the King. Undo, timer and move counter included. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Tap a card, then tap where it should go. Double-tap to send a card to its foundation. Tap the stock for a new card.",
+    category: "board", tags: ["cards", "solitaire", "classic", "relaxing"],
+    rating: 4.6, ratingCount: 320, plays: 21400, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/solitaire-classic/index.html", gradient: ["#065F46", "#0EA5E9"], motif: "cards",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "mahjong-match", previewVideoUrl: "/previews/mahjong-match.txt", title: "Mahjong Match",
+    shortDescription: "Match free ivory tiles and clear the layered board.",
+    description: "Mahjong Match stacks beautiful ivory tiles in layers. Find matching pairs that are free on the left or right and clear the whole board. Hints, shuffle and three layouts. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Tap two identical free tiles to remove them. A tile is free when nothing sits on it and one side is open.",
+    category: "puzzle", tags: ["mahjong", "tiles", "matching", "relaxing"],
+    rating: 4.7, ratingCount: 280, plays: 19800, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/mahjong-match/index.html", gradient: ["#0F766E", "#EC4899"], motif: "tiles",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "pipe-connect", previewVideoUrl: "/previews/pipe-connect.txt", title: "Pipe Connect",
+    shortDescription: "Rotate the pipes and guide the water home.",
+    description: "Pipe Connect is a plumbing puzzle. Rotate each pipe piece to build one unbroken path from the tap to the drain, then watch the water flow. Ten levels of rising trickiness. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Tap a pipe to rotate it. Connect the source to the drain with no leaks to win the level.",
+    category: "puzzle", tags: ["pipes", "logic", "brain", "water"],
+    rating: 4.5, ratingCount: 170, plays: 12100, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/pipe-connect/index.html", gradient: ["#0369A1", "#F97316"], motif: "tube",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "neon-racer", previewVideoUrl: "/previews/neon-racer.txt", title: "Neon Racer",
+    shortDescription: "Weave through neon traffic at full speed.",
+    description: "Neon Racer is a high-speed lane racer under city lights. Dodge traffic, grab coins, earn near-miss bonuses and survive as the speed climbs. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Steer with arrow keys, swipe or on-screen buttons. Dodge cars, collect coins, do not crash.",
+    category: "racing", tags: ["racing", "cars", "speed", "arcade"],
+    rating: 4.8, ratingCount: 430, plays: 31700, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, featured: true, buildPath: "/games/neon-racer/index.html", gradient: ["#6D28D9", "#06B6D4"], motif: "car2",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "mountain-drive", previewVideoUrl: "/previews/mountain-drive.txt", title: "Mountain Drive",
+    shortDescription: "Climb steep hills, mind your fuel and do not flip.",
+    description: "Mountain Drive sends your jeep over rolling mountain tracks. Balance gas and brake on the climbs, collect coins and fuel, and see how far you can go. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Hold gas to climb, brake to slow and balance in the air. Grab fuel cans or the run ends. Landing on your roof ends it too.",
+    category: "racing", tags: ["driving", "hills", "physics", "cars"],
+    rating: 4.6, ratingCount: 260, plays: 18900, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/mountain-drive/index.html", gradient: ["#65A30D", "#F97316"], motif: "car",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "archery-master", previewVideoUrl: "/previews/archery-master.txt", title: "Archery Master",
+    shortDescription: "Beat the wind and sway to hit the bullseye.",
+    description: "Archery Master tests your aim over ten arrows. Your bow sways, the wind pushes every shot, and only perfect timing finds the gold. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Move to aim, hold to charge power, release to loose. Watch the wind flag and the ideal-power zone.",
+    category: "arcade", tags: ["archery", "sports", "aim", "skill"],
+    rating: 4.5, ratingCount: 190, plays: 13400, orientation: "both",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/archery-master/index.html", gradient: ["#B45309", "#65A30D"], motif: "target",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "basketball-hoops", previewVideoUrl: "/previews/basketball-hoops.txt", title: "Basketball Hoops",
+    shortDescription: "Sixty seconds, one hoop. How many can you sink?",
+    description: "Basketball Hoops is a 60-second shooting challenge. Swipe to launch the ball, swish for bonus points and build your streak. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Swipe or drag upward and release to shoot. Swishes score 3, normal baskets 2, streaks add bonus.",
+    category: "arcade", tags: ["basketball", "sports", "aim", "reflex"],
+    rating: 4.7, ratingCount: 350, plays: 24300, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, featured: true, buildPath: "/games/basketball-hoops/index.html", gradient: ["#F97316", "#1E3A8A"], motif: "ball",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "pool-8-ball", previewVideoUrl: "/previews/pool-8-ball.txt", title: "Pool 8 Ball",
+    shortDescription: "Clear the table, then sink the 8-ball to win.",
+    description: "Pool 8 Ball is pocket billiards in your browser. Aim with the guide line, judge your power, clear every coloured ball and finish with the black. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Drag back to set power, release to strike. Pocket all coloured balls first; the 8-ball early loses. Scratching is a foul.",
+    category: "board", tags: ["pool", "billiards", "sports", "classic"],
+    rating: 4.6, ratingCount: 300, plays: 20700, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/pool-8-ball/index.html", gradient: ["#065F46", "#111827"], motif: "ball",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "space-defender", previewVideoUrl: "/previews/space-defender.txt", title: "Space Defender",
+    shortDescription: "Blast alien waves and guard the galaxy.",
+    description: "Space Defender is a retro space shooter. Dodge and blast waves of aliens, grab power-ups and face the boss every five waves. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Move with arrows or drag, fire with space or tap. Collect power-ups, protect your lives.",
+    category: "arcade", tags: ["space", "shooter", "aliens", "action"],
+    rating: 4.7, ratingCount: 390, plays: 27800, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, featured: true, buildPath: "/games/space-defender/index.html", gradient: ["#312E81", "#DB2777"], motif: "bolt",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "frog-crossing", previewVideoUrl: "/previews/frog-crossing.txt", title: "Frog Crossing",
+    shortDescription: "Hop the road, ride the logs, reach the lily pads.",
+    description: "Frog Crossing is the beloved hop-across challenge. Dodge cars, ride logs over the river and fill all five lily pads before time runs out. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Hop with arrow keys, swipe or tap. Avoid traffic, stay on logs, land on every lily pad.",
+    category: "arcade", tags: ["frog", "classic", "reflex", "jumping"],
+    rating: 4.6, ratingCount: 240, plays: 17600, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, buildPath: "/games/frog-crossing/index.html", gradient: ["#16A34A", "#0EA5E9"], motif: "hop",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  },
+  {
+    slug: "gem-cascade", previewVideoUrl: "/previews/gem-cascade.txt", title: "Gem Cascade",
+    shortDescription: "Swap gems, trigger cascades and smash the target.",
+    description: "Gem Cascade is a sparkling match-3 puzzle. Swap neighbouring gems, chain cascades, forge line-clearing special gems and beat each level target. Playable right now on KhelDuniya, free in your browser.",
+    instructions: "Drag a gem to swap it. Match 3 or more to clear. Match 4 or 5 for special gems. Hit the target before moves run out.",
+    category: "puzzle", tags: ["match-3", "gems", "jewels", "casual"],
+    rating: 4.8, ratingCount: 410, plays: 29600, orientation: "portrait",
+    supportsMobile: true, supportsDesktop: true, ageRating: "PEGI 3",
+    isNew: true, featured: true, buildPath: "/games/gem-cascade/index.html", gradient: ["#7C3AED", "#EC4899"], motif: "candy",
+    developer: "KhelDuniya Studio", publishedAt: "2026-12-23"
+  }
 ];
 
 export function getGame(slug: string): Game | undefined {
