@@ -44,7 +44,7 @@ function spawn(){
  const bomb=Math.random()<Math.min(.10+elapsed*.0012,.20);
  const t=TYPES[Math.random()*TYPES.length|0];
  const x=W*(.15+Math.random()*.7);
- fruits.push({x,y:H+60,vx:(W/2-x)*(.25+Math.random()*.5)+(Math.random()*120-60),vy:-(H*1.05+Math.random()*H*.28),r:bomb?30:t.r*(.9+Math.random()*.25),rot:Math.random()*6.28,vr:(Math.random()*4-2),type:t,bomb,sliced:false,seed:Math.random()*10});
+ fruits.push({x,y:H+60,vx:(W/2-x)*(.25+Math.random()*.5)+(Math.random()*120-60),vy:-(Math.sqrt(2*GRAV*(H*.8))+Math.random()*130),r:bomb?30:t.r*(.9+Math.random()*.25),rot:Math.random()*6.28,vr:(Math.random()*4-2),type:t,bomb,sliced:false,seed:Math.random()*10});
 }
 function burst(x,y,color,n=22,sp=340){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=sp*(.25+Math.random());parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,r:2+Math.random()*5,life:.55+Math.random()*.4,t:0,color})}}
 function addText(x,y,str,color='#fff',size=26){texts.push({x,y,str,color,size,t:0})}
