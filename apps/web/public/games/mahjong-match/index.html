@@ -422,6 +422,7 @@
     render();
   }
 
+  try{var savedLvl=parseInt(localStorage.getItem("mahjongMatchLevel")||"0",10)||0;if(savedLvl>0&&savedLvl<3)selLevelStart.value=String(savedLvl);}catch(e){}
   document.getElementById("btnPlay").addEventListener("click",function(){
     startOverlay.hidden=true;started=true;
     beep(660,0.1,"triangle");beep(880,0.14,"triangle",0.09);

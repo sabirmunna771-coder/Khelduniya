@@ -60,6 +60,9 @@ export default function Player({ game }: { game: Game }) {
     preview.hoverProps.onMouseLeave();
     if (!game.buildPath) return;
     setStarted(true);
+    requestAnimationFrame(() => {
+      frameWrapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     startedAtRef.current = Date.now();
     pushRecent(game.slug);
     track("play_start", { slug: game.slug });
