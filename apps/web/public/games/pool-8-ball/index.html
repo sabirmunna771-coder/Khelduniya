@@ -156,13 +156,21 @@ function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r
 function aimAt(p){if(cue&&!cue.down){var dx=p.x-cue.x,dy=p.y-cue.y;if(dx*dx+dy*dy>100)aimAngle=Math.atan2(dy,dx);}}
 cv.addEventListener('pointermove',function(e){
  var p=pos(e);
- if(drag){var dx=p.x-drag.x,dy=p.y-drag.y;power=Math.max(5,Math.min(100,Math.sqrt(dx*dx+dy*dy)*0.55));}
+ if(drag){var dx=p.x-drag.x,dy=p.y-drag.y;var dist=Math.sqrt(dx*dx+dy*dy);
+  power=Math.max(5,Math.min(100,dist*0.55));drag.dist=dist;
+  /* Touch has no hover aim: dragging back slingshots the aim opposite the drag. */
+  if(drag.touch&&dist>14&&cue&&!cue.down)aimAngle=Math.atan2(-dy,-dx);}
  else if(state==='playing'&&!turnActive)aimAt(p);
 });
 cv.addEventListener('pointerdown',function(e){e.preventDefault();if(state!=='playing'||turnActive)return;
- var p=pos(e);aimAt(p);drag={x:p.x,y:p.y};
- cv.setPointerCapture&&e.pointerId!==undefined&&cv.setPointerCapture(e.pointerId);});
-function endDrag(){if(!drag)return;drag=null;strike();}
+ var p=pos(e);var touch=e.pointerType==='touch';
+ if(!touch)aimAt(p); /* touch press must not steal the aim set by the last tap */
+ drag={x:p.x,y:p.y,dist:0,touch:touch};
+ try{cv.setPointerCapture(e.pointerId);}catch(err){}});
+function endDrag(e){if(!drag)return;var d=drag;drag=null;
+ if(d.dist<12){ /* a tap only aims (touch) / cancels (mouse); it must not strike */
+   if(e&&state==='playing'&&!turnActive)aimAt(pos(e));return;}
+ strike();}
 cv.addEventListener('pointerup',endDrag);
 cv.addEventListener('pointercancel',function(){drag=null;});
 window.addEventListener('keydown',function(e){keys[e.key]=true;
@@ -259,6 +267,13 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 })();
-</script><script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
-(function(){function fit(){try{document.documentElement.style.zoom='';var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var ih=window.innerHeight;if(h>ih+4){document.documentElement.style.zoom=Math.max(.55,ih/h*.92);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('load',function(){setTimeout(fit,60);setTimeout(fit,600);});setTimeout(fit,60);})();
+</script><style>/* kd-fix3: popup height cap + hold-button touch behaviour */
+.panel,.cardBox{max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay{overflow-y:auto}
+.stage .overlay{max-height:100%;justify-content:safe center}
+button{touch-action:manipulation}
+.pedal,.steer,.dpad button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
+<script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
+(function(){function fit(){try{var z=parseFloat(document.documentElement.style.zoom)||1;var b=document.body;if(!b)return;var cs=getComputedStyle(b);var h=b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)*z+(parseFloat(cs.marginBottom)||0)*z;var ih=window.innerHeight;if(!h||!ih)return;var nz=z*ih/h;if(nz>1)nz=1;if(nz<.55)nz=.55;if(Math.abs(nz-z)>.008)document.documentElement.style.zoom=nz<.999?String(nz):'';}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,150);setTimeout(fit,500);});window.addEventListener('load',function(){[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});});setTimeout(fit,60);})();
 </script></body></html>

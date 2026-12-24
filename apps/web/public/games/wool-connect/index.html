@@ -250,7 +250,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   background:radial-gradient(ellipse at 50% 38%,rgba(91,58,94,.5),rgba(35,18,45,.72));
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .overlay.open{display:flex}
-.sheet{border-radius:32px;width:100%;max-width:420px;max-height:92dvh;overflow:auto;
+#nextBtn{position:sticky;bottom:0;z-index:2}
+.sheet{border-radius:32px;width:100%;max-width:420px;max-height:92dvh;overflow-y:auto;
   padding:24px 21px;text-align:center;position:relative;
   background:linear-gradient(175deg,#fffdf6,#fff3dd 55%,#f7e2c0);
   border:2.5px solid rgba(255,255,255,.95);
@@ -802,7 +803,8 @@ function showCombo(){
 }
 function stagePoint(el, fx, fy){
   const s = stageEl.getBoundingClientRect(), r = el.getBoundingClientRect();
-  return { x: r.left - s.left + r.width*(fx==null?0.5:fx), y: r.top - s.top + r.height*(fy==null?0.5:fy) };
+  const z = parseFloat(document.documentElement.style.zoom)||1;
+  return { x: (r.left - s.left + r.width*(fx==null?0.5:fx))/z, y: (r.top - s.top + r.height*(fy==null?0.5:fy))/z };
 }
 /* One SOLID yarn strand: a single thick coloured curve, never dotted/dashed. */
 function drawStrand(fromEl, cellEl, colorHex, sway){
@@ -1046,7 +1048,34 @@ makeSpools(); renderAll();
   }, { passive: true });
 })();
 </script>
-<script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
-(function(){function fit(){try{document.documentElement.style.zoom='';var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var ih=window.innerHeight;if(h>ih+4){document.documentElement.style.zoom=Math.max(.55,ih/h*.92);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('load',function(){setTimeout(fit,60);setTimeout(fit,600);});setTimeout(fit,60);})();
+<script>/* kd-fit v2: scale portrait game to player height so controls/Next stay visible.
+   No zoom reset (that caused tap targets to jump): measure the zoomed size, refit after
+   load, clicks, DOM changes (level start / win overlay) and resize. Floor .34 so tall
+   games shrink to fit instead of clipping below the player. */
+(function(){var down=false,timer=null;
+function fit(){try{if(down)return;var de=document.documentElement,b=document.body;if(!b)return;
+var z0=parseFloat(de.style.zoom)||1,ih=window.innerHeight,iw=window.innerWidth;
+var br=b.getBoundingClientRect(),cs=getComputedStyle(b);
+var vh=Math.max(de.scrollHeight,br.height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));
+var vw=Math.max(de.scrollWidth,br.width+(parseFloat(cs.marginLeft)||0)+(parseFloat(cs.marginRight)||0));
+var z=z0;
+if(vh>ih+2)z=Math.min(z,z0*(ih-2)/vh);
+if(vw>iw+2)z=Math.min(z,z0*(iw-2)/vw);
+if(z===z0&&z0<1&&vh<ih-48&&vw<iw-8)z=Math.min(1,z0*Math.min((ih-6)/Math.max(vh,1),(iw-4)/Math.max(vw,1)));
+z=Math.max(.34,Math.min(1,z));
+if(Math.abs(z-z0)/z0>.004)de.style.zoom=z>=.999?'':String(Math.round(z*10000)/10000);
+}catch(e){}}
+function soon(ms){clearTimeout(timer);timer=setTimeout(fit,ms||250);}
+window.addEventListener('resize',function(){soon(80);});
+window.addEventListener('orientationchange',function(){soon(120);});
+window.addEventListener('load',function(){[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});});
+[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){soon(60);});
+document.addEventListener('pointerdown',function(){down=true;},true);
+document.addEventListener('pointerup',function(){down=false;soon(380);},true);
+document.addEventListener('pointercancel',function(){down=false;soon(380);},true);
+document.addEventListener('click',function(){soon(420);},true);
+try{new MutationObserver(function(){soon(280);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}catch(e){}
+})();
 </script></body>
 </html>

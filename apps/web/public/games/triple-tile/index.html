@@ -175,7 +175,7 @@
   }
   .overlay.hidden{opacity:0;pointer-events:none}
   .panel{
-    width:100%;max-width:430px;max-height:94dvh;overflow-y:auto;scrollbar-width:none;
+    width:100%;max-width:430px;max-height:92dvh;overflow-y:auto;scrollbar-width:none;
     border-radius:26px;padding:24px 22px;text-align:center;
     background:linear-gradient(170deg,rgba(94,44,128,.88),rgba(46,20,78,.94) 60%,rgba(30,12,56,.96));
     border:1.5px solid rgba(255,214,140,.55);
@@ -183,6 +183,7 @@
     animation:panelIn .4s cubic-bezier(.25,1.35,.45,1);
   }
   .panel::-webkit-scrollbar{display:none}
+  #nextBtn{position:sticky;bottom:0;z-index:2}
   @keyframes panelIn{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
   .game-title{
     font-size:42px;font-weight:900;letter-spacing:.5px;line-height:1.05;
@@ -1266,6 +1267,7 @@ function showCombo(text) {
   c.classList.add("show");
 }
 function burst(x, y, colors) {
+  var _z=parseFloat(document.documentElement.style.zoom)||1; x=x/_z; y=y/_z;
   for (var i = 0; i < 28; i++) {
     var s = document.createElement("div");
     s.className = "spark";
@@ -1311,16 +1313,17 @@ function takeTile(tile, el) {
   var to = slotEl ? slotEl.getBoundingClientRect() : from;
   var clone = el.cloneNode(true);
   clone.className = "tile fly-clone";
-  clone.style.left = from.left + "px"; clone.style.top = from.top + "px";
-  clone.style.width = from.width + "px"; clone.style.height = from.height + "px";
+  var _z = parseFloat(document.documentElement.style.zoom)||1;
+  clone.style.left = (from.left/_z) + "px"; clone.style.top = (from.top/_z) + "px";
+  clone.style.width = (from.width/_z) + "px"; clone.style.height = (from.height/_z) + "px";
   clone.style.animation = "none";
   document.body.appendChild(clone);
   el.style.visibility = "hidden";
   requestAnimationFrame(function () {
-    clone.style.left = (to.left + to.width * 0.04) + "px";
-    clone.style.top = (to.top + to.height * 0.04) + "px";
-    clone.style.width = (to.width * 0.92) + "px";
-    clone.style.height = (to.height * 0.92) + "px";
+    clone.style.left = ((to.left + to.width * 0.04)/_z) + "px";
+    clone.style.top = ((to.top + to.height * 0.04)/_z) + "px";
+    clone.style.width = ((to.width * 0.92)/_z) + "px";
+    clone.style.height = ((to.height * 0.92)/_z) + "px";
     if (clone.animate && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       clone.animate([
         { transform: "perspective(620px) translateY(0) rotateY(0deg) rotate(0deg) scale(1)", filter: "drop-shadow(0 10px 8px rgba(0,0,0,.5))" },
@@ -1671,7 +1674,34 @@ function confettiRain() {
   });
 })();
 </script>
-<script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
-(function(){function fit(){try{document.documentElement.style.zoom='';var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var ih=window.innerHeight;if(h>ih+4){document.documentElement.style.zoom=Math.max(.55,ih/h*.92);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('load',function(){setTimeout(fit,60);setTimeout(fit,600);});setTimeout(fit,60);})();
+<script>/* kd-fit v2: scale portrait game to player height so controls/Next stay visible.
+   No zoom reset (that caused tap targets to jump): measure the zoomed size, refit after
+   load, clicks, DOM changes (level start / win overlay) and resize. Floor .34 so tall
+   games shrink to fit instead of clipping below the player. */
+(function(){var down=false,timer=null;
+function fit(){try{if(down)return;var de=document.documentElement,b=document.body;if(!b)return;
+var z0=parseFloat(de.style.zoom)||1,ih=window.innerHeight,iw=window.innerWidth;
+var br=b.getBoundingClientRect(),cs=getComputedStyle(b);
+var vh=Math.max(de.scrollHeight,br.height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));
+var vw=Math.max(de.scrollWidth,br.width+(parseFloat(cs.marginLeft)||0)+(parseFloat(cs.marginRight)||0));
+var z=z0;
+if(vh>ih+2)z=Math.min(z,z0*(ih-2)/vh);
+if(vw>iw+2)z=Math.min(z,z0*(iw-2)/vw);
+if(z===z0&&z0<1&&vh<ih-48&&vw<iw-8)z=Math.min(1,z0*Math.min((ih-6)/Math.max(vh,1),(iw-4)/Math.max(vw,1)));
+z=Math.max(.34,Math.min(1,z));
+if(Math.abs(z-z0)/z0>.004)de.style.zoom=z>=.999?'':String(Math.round(z*10000)/10000);
+}catch(e){}}
+function soon(ms){clearTimeout(timer);timer=setTimeout(fit,ms||250);}
+window.addEventListener('resize',function(){soon(80);});
+window.addEventListener('orientationchange',function(){soon(120);});
+window.addEventListener('load',function(){[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});});
+[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){soon(60);});
+document.addEventListener('pointerdown',function(){down=true;},true);
+document.addEventListener('pointerup',function(){down=false;soon(380);},true);
+document.addEventListener('pointercancel',function(){down=false;soon(380);},true);
+document.addEventListener('click',function(){soon(420);},true);
+try{new MutationObserver(function(){soon(280);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}catch(e){}
+})();
 </script></body>
 </html>

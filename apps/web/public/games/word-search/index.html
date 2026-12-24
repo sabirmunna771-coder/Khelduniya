@@ -47,6 +47,12 @@ background:linear-gradient(180deg,#e0f2fe,#38bdf8);box-shadow:inset 0 4px 0 #fff
 .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(560px) rotate(640deg);opacity:.15}}
 .hintline{text-align:center;opacity:.88;font-size:13px;margin-top:12px;line-height:1.55}
+
+/* kd-fix3: win/start popup always fits player, Next reachable without page scroll */
+.overlay .panel,.overlay .card{max-height:92dvh;overflow-y:auto}
+@media(max-height:500px){.overlay{padding:8px}.overlay .panel,.overlay .card{padding:14px 16px}.overlay h1,.overlay h2{font-size:22px!important;margin:4px 0}.overlay p{font-size:13px;line-height:1.35;margin:6px 0 10px}.overlay .big{font-size:30px!important}.overlay .stars{font-size:26px}}
+
+@media(max-height:500px){.overlay .logo-blocks,.overlay .mini-grid{display:none}.overlay #logoCanvas{height:42px;width:auto}.overlay .big-btn{padding:10px 26px;font-size:17px}.overlay .start-diffs{margin:6px 0}}
 </style></head><body><main class="wrap">
 <h1>Word Search</h1><p class="sub">Drag across the letters to find all 8 hidden words.</p>
 <div class="top">
@@ -190,7 +196,7 @@ function tileAt(x,y){const el=document.elementFromPoint(x,y);
  return t&&bd.contains(t)?+t.dataset.i:null;}
 bd.addEventListener("pointerdown",e=>{const i=tileAt(e.clientX,e.clientY);
  if(i===null||!playing)return;dragging=true;selStart=i;selCells=[i];sndSel();render();
- bd.setPointerCapture&&e.pointerId!==undefined&&bd.setPointerCapture(e.pointerId);});
+ try{bd.setPointerCapture(e.pointerId);}catch(_){}});
 bd.addEventListener("pointermove",e=>{if(!dragging)return;
  const i=tileAt(e.clientX,e.clientY);if(i===null)return;
  const cells=lineCells(selStart,i);
@@ -209,5 +215,5 @@ bd.addEventListener("keydown",e=>{const t=e.target.closest(".tile");if(!t)return
   else{selCells=lineCells(kbStart,i);kbStart=null;submitSelection();bd.children[i]&&bd.children[i].focus();}}});
 muteIcon();newPuzzle();
 </script><script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
-(function(){function fit(){try{document.documentElement.style.zoom='';var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var ih=window.innerHeight;if(h>ih+4){document.documentElement.style.zoom=Math.max(.55,ih/h*.92);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('load',function(){setTimeout(fit,60);setTimeout(fit,600);});setTimeout(fit,60);})();
+(function(){function fit(){try{var ih=window.innerHeight;var de=document.documentElement;var cur=parseFloat(de.style.zoom)||1;var r=document.body?document.body.getBoundingClientRect():null;if(!r)return;var cs=getComputedStyle(document.body);var h=r.height+(parseFloat(cs.marginTop)||0)*cur+(parseFloat(cs.marginBottom)||0)*cur;if(h>ih+4){de.style.zoom=Math.max(.25,cur*ih/h*.97);}else if(cur<1&&h<ih*.8){de.style.zoom=Math.min(1,cur*ih/Math.max(h,1)*.97);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});})();
 </script></body></html>

@@ -219,7 +219,7 @@
   }
   .overlay.open { display:flex; }
   .panel {
-    position:relative; width:100%; max-width:430px; max-height:92dvh; overflow:auto;
+    position:relative; width:100%; max-width:430px; max-height:92dvh; overflow-y:auto;
     border-radius:26px; padding:24px 22px 22px; text-align:center;
     background:linear-gradient(170deg,rgba(38,53,92,.92),rgba(16,26,49,.95));
     border:1px solid rgba(255,255,255,.16);
@@ -250,7 +250,7 @@
     font-size:12px; font-weight:900; letter-spacing:.14em; text-transform:uppercase;
     box-shadow:0 8px 18px rgba(217,164,65,.4);
   }
-  .panel-btns { display:flex; gap:9px; }
+  .panel-btns { display:flex; gap:9px; position:sticky; bottom:0; z-index:2; }
   .panel-btns .btn { padding:14px 8px; }
   .close-x {
     position:absolute; top:12px; right:12px; width:36px; height:36px; border-radius:12px;
@@ -1180,7 +1180,7 @@ function animateSlide(i, to, done){
   animating = true; updateHUD();
   v.el.classList.add('sliding');
   clearOverlays();
-  var px = dist * cellPx();
+  var px = dist * cellPx() / (parseFloat(document.documentElement.style.zoom)||1);
   v.el.style.transition = 'transform ' + Math.min(560, 170 + Math.abs(dist) * 85) + 'ms cubic-bezier(.22,.9,.28,1), opacity .45s ease';
   v.el.style.transform = v.d === 0 ? 'translateX(' + px + 'px)' : 'translateY(' + px + 'px)';
   if (to === 6) v.el.style.opacity = '0';
@@ -1413,7 +1413,7 @@ function attachCarHandlers(el, i){
     el.classList.add('dragging');
     el.style.setProperty('--dragrot', ((v.d === 0 ? deltaPx > 0 : deltaPx < 0) ? 1.7 : -1.7) + 'deg');
     clearOverlays();
-    var px = drag.offsetCells * cellPx();
+    var px = drag.offsetCells * cellPx() / (parseFloat(document.documentElement.style.zoom)||1);
     el.style.transform = v.d === 0 ? 'translateX(' + px + 'px)' : 'translateY(' + px + 'px)';
     if (i === 0 && drag.canExit) {
       el.style.opacity = clamped > 4.55 ? '0.35' : '1';
@@ -1629,7 +1629,34 @@ document.addEventListener('DOMContentLoaded', function(){
 })();
 
 </script>
-<script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
-(function(){function fit(){try{document.documentElement.style.zoom='';var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var ih=window.innerHeight;if(h>ih+4){document.documentElement.style.zoom=Math.max(.55,ih/h*.92);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('load',function(){setTimeout(fit,60);setTimeout(fit,600);});setTimeout(fit,60);})();
+<script>/* kd-fit v2: scale portrait game to player height so controls/Next stay visible.
+   No zoom reset (that caused tap targets to jump): measure the zoomed size, refit after
+   load, clicks, DOM changes (level start / win overlay) and resize. Floor .34 so tall
+   games shrink to fit instead of clipping below the player. */
+(function(){var down=false,timer=null;
+function fit(){try{if(down)return;var de=document.documentElement,b=document.body;if(!b)return;
+var z0=parseFloat(de.style.zoom)||1,ih=window.innerHeight,iw=window.innerWidth;
+var br=b.getBoundingClientRect(),cs=getComputedStyle(b);
+var vh=Math.max(de.scrollHeight,br.height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));
+var vw=Math.max(de.scrollWidth,br.width+(parseFloat(cs.marginLeft)||0)+(parseFloat(cs.marginRight)||0));
+var z=z0;
+if(vh>ih+2)z=Math.min(z,z0*(ih-2)/vh);
+if(vw>iw+2)z=Math.min(z,z0*(iw-2)/vw);
+if(z===z0&&z0<1&&vh<ih-48&&vw<iw-8)z=Math.min(1,z0*Math.min((ih-6)/Math.max(vh,1),(iw-4)/Math.max(vw,1)));
+z=Math.max(.34,Math.min(1,z));
+if(Math.abs(z-z0)/z0>.004)de.style.zoom=z>=.999?'':String(Math.round(z*10000)/10000);
+}catch(e){}}
+function soon(ms){clearTimeout(timer);timer=setTimeout(fit,ms||250);}
+window.addEventListener('resize',function(){soon(80);});
+window.addEventListener('orientationchange',function(){soon(120);});
+window.addEventListener('load',function(){[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});});
+[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){soon(60);});
+document.addEventListener('pointerdown',function(){down=true;},true);
+document.addEventListener('pointerup',function(){down=false;soon(380);},true);
+document.addEventListener('pointercancel',function(){down=false;soon(380);},true);
+document.addEventListener('click',function(){soon(420);},true);
+try{new MutationObserver(function(){soon(280);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}catch(e){}
+})();
 </script></body>
 </html>

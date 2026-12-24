@@ -340,8 +340,9 @@
     background:rgba(3,7,22,.68);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
   }
   .overlay.open{display:grid;}
+  #winOverlay .btn-row{position:sticky;bottom:0;z-index:2}
   .sheet{
-    width:min(420px,100%);max-height:88dvh;overflow:auto;border-radius:26px;padding:24px 22px 22px;
+    width:min(420px,100%);max-height:92dvh;overflow-y:auto;border-radius:26px;padding:24px 22px 22px;
     background:
       radial-gradient(420px 240px at 50% -4%, rgba(96,165,250,.38), transparent 66%),
       linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.03) 36%,rgba(0,0,0,.28)),
@@ -996,16 +997,17 @@ async function doPour(src, dst, amt){
   clone.classList.add("pour-clone");
   clone.classList.remove("selected", "can-receive", "nudge");
   clone.removeAttribute("data-i");
-  clone.style.left = sRect.left + "px";
-  clone.style.top = sRect.top + "px";
-  clone.style.width = sRect.width + "px";
-  clone.style.height = sRect.height + "px";
+  const _z = parseFloat(document.documentElement.style.zoom)||1;
+  clone.style.left = (sRect.left/_z) + "px";
+  clone.style.top = (sRect.top/_z) + "px";
+  clone.style.width = (sRect.width/_z) + "px";
+  clone.style.height = (sRect.height/_z) + "px";
   document.body.appendChild(clone);
   srcEl.classList.add("pour-hidden");
 
   const dir = (dRect.left + dRect.width/2) >= (sRect.left + sRect.width/2) ? 1 : -1;
-  const dx = (dRect.left + dRect.width/2) - (sRect.left + sRect.width/2) - dir * sRect.width * 0.92;
-  const dy = (dRect.top - sRect.top) - sRect.height * 0.60;
+  const dx = ((dRect.left + dRect.width/2) - (sRect.left + sRect.width/2) - dir * sRect.width * 0.92)/_z;
+  const dy = ((dRect.top - sRect.top) - sRect.height * 0.60)/_z;
   const tilted = "translate(" + dx + "px," + dy + "px) rotate(" + (dir*63) + "deg)";
   clone.style.transformOrigin = "50% 18%";
 
@@ -1022,9 +1024,9 @@ async function doPour(src, dst, amt){
   const surfaceY = dRect.bottom - ((tubes[dst].length + amt) / CAPACITY) * (dRect.height - 12) - 4;
   const stream = document.createElement("div");
   stream.className = "stream";
-  stream.style.left = (dRect.left + dRect.width/2 - 4) + "px";
-  stream.style.top = streamTop + "px";
-  stream.style.height = Math.max(18, surfaceY - streamTop) + "px";
+  stream.style.left = ((dRect.left + dRect.width/2 - 4)/_z) + "px";
+  stream.style.top = (streamTop/_z) + "px";
+  stream.style.height = (Math.max(18, surfaceY - streamTop)/_z) + "px";
   stream.style.background = "linear-gradient(90deg," + c.dark + ",#ffffff 30%," + c.light + " 48%," + c.main + " 78%," + c.dark + ")";
   /* glossy splash droplets where the stream lands */
   for(let di = 0; di < 13; di++){
@@ -1032,8 +1034,8 @@ async function doPour(src, dst, amt){
     drop.className = "splash-drop";
     const ds = 5 + Math.random()*6;
     drop.style.width = ds + "px"; drop.style.height = ds + "px";
-    drop.style.left = (dRect.left + dRect.width/2 - ds/2) + "px";
-    drop.style.top = (surfaceY - ds/2) + "px";
+    drop.style.left = ((dRect.left + dRect.width/2 - ds/2)/_z) + "px";
+    drop.style.top = ((surfaceY - ds/2)/_z) + "px";
     drop.style.background = "radial-gradient(circle at 32% 28%, #ffffff, " + c.light + " 45%, " + c.main + " 80%, " + c.dark + ")";
     document.body.appendChild(drop);
     const dx2 = (Math.random() - 0.5) * dRect.width * 0.85;
@@ -1050,8 +1052,8 @@ async function doPour(src, dst, amt){
     ring.className = "splash-ring";
     const rw = dRect.width * (0.42 + ri * 0.2);
     ring.style.width = rw + "px"; ring.style.height = (rw * 0.34) + "px";
-    ring.style.left = (dRect.left + dRect.width/2 - rw/2) + "px";
-    ring.style.top = (surfaceY - rw * 0.17) + "px";
+    ring.style.left = ((dRect.left + dRect.width/2 - rw/2)/_z) + "px";
+    ring.style.top = ((surfaceY - rw * 0.17)/_z) + "px";
     ring.style.borderColor = c.light;
     document.body.appendChild(ring);
     ring.animate([
@@ -1306,7 +1308,34 @@ window.addEventListener("resize", () => {
 /* resume where the player left off (never beyond what is unlocked) */
 startLevel(Math.min(save.lastLevel, save.unlocked) - 1);
 </script>
-<script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
-(function(){function fit(){try{document.documentElement.style.zoom='';var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var ih=window.innerHeight;if(h>ih+4){document.documentElement.style.zoom=Math.max(.55,ih/h*.92);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('load',function(){setTimeout(fit,60);setTimeout(fit,600);});setTimeout(fit,60);})();
+<script>/* kd-fit v2: scale portrait game to player height so controls/Next stay visible.
+   No zoom reset (that caused tap targets to jump): measure the zoomed size, refit after
+   load, clicks, DOM changes (level start / win overlay) and resize. Floor .34 so tall
+   games shrink to fit instead of clipping below the player. */
+(function(){var down=false,timer=null;
+function fit(){try{if(down)return;var de=document.documentElement,b=document.body;if(!b)return;
+var z0=parseFloat(de.style.zoom)||1,ih=window.innerHeight,iw=window.innerWidth;
+var br=b.getBoundingClientRect(),cs=getComputedStyle(b);
+var vh=Math.max(de.scrollHeight,br.height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));
+var vw=Math.max(de.scrollWidth,br.width+(parseFloat(cs.marginLeft)||0)+(parseFloat(cs.marginRight)||0));
+var z=z0;
+if(vh>ih+2)z=Math.min(z,z0*(ih-2)/vh);
+if(vw>iw+2)z=Math.min(z,z0*(iw-2)/vw);
+if(z===z0&&z0<1&&vh<ih-48&&vw<iw-8)z=Math.min(1,z0*Math.min((ih-6)/Math.max(vh,1),(iw-4)/Math.max(vw,1)));
+z=Math.max(.34,Math.min(1,z));
+if(Math.abs(z-z0)/z0>.004)de.style.zoom=z>=.999?'':String(Math.round(z*10000)/10000);
+}catch(e){}}
+function soon(ms){clearTimeout(timer);timer=setTimeout(fit,ms||250);}
+window.addEventListener('resize',function(){soon(80);});
+window.addEventListener('orientationchange',function(){soon(120);});
+window.addEventListener('load',function(){[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});});
+[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){soon(60);});
+document.addEventListener('pointerdown',function(){down=true;},true);
+document.addEventListener('pointerup',function(){down=false;soon(380);},true);
+document.addEventListener('pointercancel',function(){down=false;soon(380);},true);
+document.addEventListener('click',function(){soon(420);},true);
+try{new MutationObserver(function(){soon(280);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}catch(e){}
+})();
 </script></body>
 </html>

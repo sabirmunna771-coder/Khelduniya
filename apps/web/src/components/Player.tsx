@@ -23,7 +23,8 @@ import {
 } from "./icons";
 
 export default function Player({ game }: { game: Game }) {
-  const [started, setStarted] = useState(false);
+  // Auto-start: game loads straight into the player (no double Play gate).
+  const [started, setStarted] = useState(true);
   const [muted, setMuted] = useState(false);
   const [favorite, setFavorite] = useState(false);
   const [rating, setRating] = useState(0);
@@ -125,7 +126,9 @@ export default function Player({ game }: { game: Game }) {
           <div
             className={
               game.orientation === "landscape"
-                ? "relative aspect-[16/9] w-full"
+                ? // Tall enough on phones that controls + win/Next panel stay
+                  // on screen (16/9 was ~219px tall and clipped them).
+                  "relative mx-auto h-[min(78dvh,640px)] w-full max-w-[900px]"
                 : "relative mx-auto h-[min(86dvh,780px)] w-full max-w-[520px]"
             }
           >

@@ -92,6 +92,32 @@
   .stars .off{color:rgba(255,255,255,.28)}
   .kbdHint{font-size:12px;opacity:.75;text-align:center;margin-top:10px}
   @media (max-width:420px){.ctl{width:58px;height:58px}.btn{padding:10px 13px;font-size:14px}}
+
+/* kd-fix3: win/start popup always fits player, Next reachable without page scroll */
+.overlay .panel,.overlay .card{max-height:92dvh;overflow-y:auto}
+@media(max-height:500px){.overlay{padding:8px}.overlay .panel,.overlay .card{padding:14px 16px}.overlay h1,.overlay h2{font-size:22px!important;margin:4px 0}.overlay p{font-size:13px;line-height:1.35;margin:6px 0 10px}.overlay .big{font-size:30px!important}.overlay .stars{font-size:26px}}
+
+/* kd-fix3: short landscape player (219px) - controls overlay the lot, nothing below fold */
+@media(max-height:480px){
+  body{padding:6px}
+  header,.kbdHint,#levels{display:none}
+  .panel{position:relative;padding:6px;border-radius:16px}
+  .hud{position:absolute;top:10px;left:10px;width:58%;z-index:6;margin:0;pointer-events:none}
+  .chip:nth-child(4){display:none}
+  .chip{min-width:0;padding:3px 2px}.chip b{font-size:13px}.chip small{font-size:8px}
+  #stage{border-width:3px}
+  canvas{height:calc(100dvh - 16px);width:auto;max-width:100%;margin:0 auto}
+  .status{position:absolute;left:0;right:0;bottom:64px;z-index:6;margin:0;font-size:12px;min-height:0;pointer-events:none}
+  .controls{position:absolute;left:10px;right:10px;bottom:10px;z-index:7;margin:0}
+  .ctl{width:54px;height:54px}
+  .panel .row{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:7;margin:0}
+  #muteBtn{display:none}
+  .panel .row .btn{padding:6px 10px;font-size:11px}
+  #startOverlay .card p{display:none}
+  #startOverlay #recordLine{display:block;font-size:12px}
+}
+
+@media(max-height:500px){.overlay .logo-blocks,.overlay .mini-grid{display:none}.overlay #logoCanvas{height:42px;width:auto}.overlay .big-btn{padding:10px 26px;font-size:17px}.overlay .start-diffs{margin:6px 0}}
 </style>
 </head>
 <body>
@@ -671,12 +697,14 @@ if (typeof document !== 'undefined') (function(){
   /* ---------- controls ---------- */
   function bindHold(id,key){
     var el=$(id);
-    function on(e){ e.preventDefault(); keys[key]=true; el.classList.add('held'); }
+    function on(e){ e.preventDefault(); keys[key]=true; el.classList.add('held');
+      try{el.setPointerCapture(e.pointerId);}catch(_){} }
     function off(e){ if(e)e.preventDefault(); keys[key]=false; el.classList.remove('held'); }
     el.addEventListener('pointerdown',on);
     el.addEventListener('pointerup',off);
     el.addEventListener('pointerleave',off);
     el.addEventListener('pointercancel',off);
+    el.addEventListener('lostpointercapture',function(){keys[key]=false;el.classList.remove('held');});
     el.addEventListener('contextmenu',function(e){e.preventDefault();});
   }
   bindHold('btnLeft','left'); bindHold('btnRight','right');
@@ -725,6 +753,6 @@ if (typeof module !== 'undefined' && module.exports) {
 }
 </script>
 <script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
-(function(){function fit(){try{document.documentElement.style.zoom='';var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var ih=window.innerHeight;if(h>ih+4){document.documentElement.style.zoom=Math.max(.55,ih/h*.92);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('load',function(){setTimeout(fit,60);setTimeout(fit,600);});setTimeout(fit,60);})();
+(function(){function fit(){try{var ih=window.innerHeight;var de=document.documentElement;var cur=parseFloat(de.style.zoom)||1;var r=document.body?document.body.getBoundingClientRect():null;if(!r)return;var cs=getComputedStyle(document.body);var h=r.height+(parseFloat(cs.marginTop)||0)*cur+(parseFloat(cs.marginBottom)||0)*cur;if(h>ih+4){de.style.zoom=Math.max(.25,cur*ih/h*.97);}else if(cur<1&&h<ih*.8){de.style.zoom=Math.min(1,cur*ih/Math.max(h,1)*.97);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});})();
 </script></body>
 </html>

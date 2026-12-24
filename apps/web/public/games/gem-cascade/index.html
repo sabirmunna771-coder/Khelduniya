@@ -228,9 +228,12 @@ function setupLevel(lv,keepScore){
   board=freshBoard();selected=null;hintCells=[];cursor={r:0,c:0};over=false;busy=false;
   syncHud();render();
 }
+var savedLevel=1;
+try{savedLevel=Math.min(10,Math.max(1,parseInt(localStorage.getItem("kd36-gem-cascade-level")||"1",10)||1));}catch(e){}
+function saveLevel(lv){savedLevel=lv;try{localStorage.setItem("kd36-gem-cascade-level",String(lv));}catch(e){}}
 function startGame(){
-  setupLevel(1,false);playing=true;els.overlay.hidden=true;
-  toast("Level 1 — reach "+LEVELS[0].target+" in "+LEVELS[0].moves+" moves");
+  setupLevel(savedLevel,false);playing=true;els.overlay.hidden=true;
+  toast("Level "+savedLevel+" — reach "+LEVELS[savedLevel-1].target+" in "+LEVELS[savedLevel-1].moves+" moves");
   beep(660,0.12,"triangle",0.08,220);syncHud();
 }
 function nextLevel(){
@@ -240,6 +243,7 @@ function nextLevel(){
 }
 function endLevel(won){
   if(over)return;over=true;playing=false;saveBest();jingle(won);syncHud();render();
+  if(won)saveLevel(level>=10?1:level+1);
   if(won&&level>=10){
     els.ovBadge.textContent="YOU WIN";els.ovTitle.textContent="Cascade Master!";
     els.ovText.textContent="You cleared all 10 levels. Final score: "+score+"  •  Best: "+best;
@@ -436,6 +440,13 @@ els.hintBtn.addEventListener("click",showHint);
 els.muteBtn.addEventListener("click",toggleMute);
 setupLevel(1,false);syncHud();
 })();
-</script><script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
-(function(){function fit(){try{document.documentElement.style.zoom='';var h=Math.max(document.body?document.body.scrollHeight:0,document.documentElement.scrollHeight);var ih=window.innerHeight;if(h>ih+4){document.documentElement.style.zoom=Math.max(.55,ih/h*.92);}}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('load',function(){setTimeout(fit,60);setTimeout(fit,600);});setTimeout(fit,60);})();
+</script><style>/* kd-fix3: popup height cap + hold-button touch behaviour */
+.panel,.cardBox{max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay{overflow-y:auto}
+.stage .overlay{max-height:100%;justify-content:safe center}
+button{touch-action:manipulation}
+.pedal,.steer,.dpad button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
+<script>/* kd-fit: scale portrait game to player height so controls/Next stay visible */
+(function(){function fit(){try{var z=parseFloat(document.documentElement.style.zoom)||1;var b=document.body;if(!b)return;var cs=getComputedStyle(b);var h=b.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)*z+(parseFloat(cs.marginBottom)||0)*z;var ih=window.innerHeight;if(!h||!ih)return;var nz=z*ih/h;if(nz>1)nz=1;if(nz<.55)nz=.55;if(Math.abs(nz-z)>.008)document.documentElement.style.zoom=nz<.999?String(nz):'';}catch(e){}}window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,150);setTimeout(fit,500);});window.addEventListener('load',function(){[60,300,900,2000].forEach(function(t){setTimeout(fit,t);});});setTimeout(fit,60);})();
 </script></body></html>
