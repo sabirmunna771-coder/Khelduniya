@@ -69,7 +69,7 @@
   select.btn option{color:#222;font-weight:700}
   .rules{text-align:center;font-size:13px;opacity:.9;margin:14px 6px 0;line-height:1.55;font-weight:600}
   .overlay{position:fixed;inset:0;background:rgba(40,6,10,.68);backdrop-filter:blur(4px);
-    display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+    display:flex;align-items:center;justify-content:center;padding:18px;z-index:1000}
   .overlay[hidden]{display:none}
   .cardBox{width:100%;max-width:420px;text-align:center;border-radius:28px;padding:28px 24px 26px;color:#4a0e18;
     background:linear-gradient(180deg,#fff7e6,#ffe3b3);
@@ -342,7 +342,7 @@
       setMsg("No matching free pair — shuffle to continue.");
       sndBad();
       render();
-      setTimeout(function(){if(!finished)stuckOverlay.hidden=false;},550);
+      setTimeout(function(){if(!finished&&!findPair())stuckOverlay.hidden=false;},550);
     }
   }
 
